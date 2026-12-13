@@ -35,6 +35,7 @@ interface Profile {
   beta_features: string[];
   account_id: string | null;
   account_role: AccountRole | null;
+  is_suspended?: boolean;
 }
 
 interface AccountSummary {
@@ -43,6 +44,7 @@ interface AccountSummary {
   /** Default deal currency (ISO-4217). NOT NULL DEFAULT 'USD' in the
    *  DB (migration 021); narrowed to DEFAULT_CURRENCY when absent. */
   default_currency: string;
+  status?: "active" | "suspended";
 }
 
 /**
@@ -59,6 +61,8 @@ export type AccountStatus =
   | "loading"
   /** Account + role resolved; normal operation. */
   | "ready"
+  /** Workspace or user is suspended by platform administration. */
+  | "suspended"
   /** Signed in, but no profile row / no account / no role on it. */
   | "unlinked"
   /** The profile lookup itself failed after retrying. */
@@ -152,6 +156,7 @@ interface ProfileRow {
   beta_features: string[] | null;
   account_id: string | null;
   account_role: string | null;
+  is_suspended?: boolean | null;
 }
 
 /**
@@ -192,7 +197,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const result = await supabase
           .from("profiles")
           .select(
-            "id, full_name, email, avatar_url, role, beta_features, account_id, account_role",
+            "id, full_name, email, avatar_url, role, beta_features, account_id, account_role, is_suspended",
           )
           .eq("user_id", userId)
           .maybeSingle();
@@ -239,7 +244,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .from("accounts")
             // default_currency added in migration 021; narrowed to the
             // USD fallback below for older schemas where it reads null.
-            .select("id, name, default_currency")
+            .select("id, name, default_currency, status")
             .eq("id", data.account_id)
             .maybeSingle();
           if (accountErr) {
@@ -254,6 +259,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               id: account.id,
               name: account.name,
               default_currency: account.default_currency ?? DEFAULT_CURRENCY,
+              status:
+                (account as { status?: string | null }).status === "suspended"
+                  ? "suspended"
+                  : "active",
             };
           }
         }
@@ -280,6 +289,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           beta_features: data.beta_features ?? [],
           account_id: data.account_id ?? null,
           account_role: accountRole,
+          is_suspended: data.is_suspended === true,
         });
         setAccount(accountRow);
         if (!data.account_id || !accountRole) {
@@ -421,9 +431,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ? "loading"
       : !profile
         ? "error"
-        : derived.accountId && derived.accountRole
-          ? "ready"
-          : "unlinked";
+        : profile.is_suspended || account?.status === "suspended"
+          ? "suspended"
+          : derived.accountId && derived.accountRole
+            ? "ready"
+            : "unlinked";
 
   return (
     <AuthContext.Provider

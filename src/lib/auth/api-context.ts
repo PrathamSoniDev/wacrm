@@ -103,11 +103,23 @@ export async function requireApiKey(
     throw forbidden(`This API key is missing the '${scope}' scope`);
   }
 
+  const admin = supabaseAdmin();
+  if (typeof admin?.from === 'function') {
+    const { data: acct } = await admin
+      .from('accounts')
+      .select('status')
+      .eq('id', row.account_id)
+      .maybeSingle();
+    if (acct && (acct as { status?: string | null }).status === 'suspended') {
+      throw forbidden('This workspace is currently suspended');
+    }
+  }
+
   touchLastUsed(row.id);
 
   return {
     authType: 'api_key',
-    supabase: supabaseAdmin(),
+    supabase: admin,
     accountId: row.account_id,
     keyId: row.id,
     scopes: row.scopes,

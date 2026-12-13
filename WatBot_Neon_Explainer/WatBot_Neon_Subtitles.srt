@@ -1,0 +1,28 @@
+1
+00:00:00,200 --> 00:00:06,110
+Nine customer chats waiting. One agent. And a new lead just walked away.
+
+2
+00:00:06,860 --> 00:00:10,829
+With WatBot, every WhatsApp chat lands in one shared inbox.
+
+3
+00:00:11,429 --> 00:00:15,546
+Assign it in one tap, and track every lead through your sales pipeline.
+
+4
+00:00:16,146 --> 00:00:21,171
+AI drafts the reply from your knowledge base. You review, and send.
+
+5
+00:00:21,771 --> 00:00:25,717
+Your contacts, tags and conversations stay in your own workspace.
+
+6
+00:00:26,367 --> 00:00:29,542
+Broadcasts and smart workflows run on autopilot.
+
+7
+00:00:30,292 --> 00:00:35,117
+WatBot. Chat. Automate. Grow!
+

@@ -1,0 +1,160 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f8fafc;
+      font-family: 'Inter', sans-serif;
+    }
+    .s05-hd {
+      position: absolute;
+      left: 120px;
+      top: 296px;
+      width: 650px;
+    }
+    .s05-kicker {
+      font-size: 28px;
+      font-weight: 800;
+      color: #15803d;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .s05-title {
+      font-size: 52px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+    .s05-card {
+      position: absolute;
+      left: 120px;
+      top: 432px;
+      width: 650px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    }
+    .s05-cust-msg {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .s05-who {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .s05-q {
+      font-size: 29px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .s05-kb {
+      background: #dcfce7;
+      border: 2px solid #16a34a;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 28px;
+      font-weight: 800;
+      color: #166534;
+      margin-bottom: 16px;
+    }
+    .s05-draft {
+      background: #f0fdf4;
+      border: 2px solid #22c55e;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .s05-draft-lbl {
+      font-size: 28px;
+      font-weight: 800;
+      color: #15803d;
+      margin-bottom: 6px;
+    }
+    .s05-draft-txt {
+      font-size: 29px;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+    .s05-actions {
+      position: relative;
+      height: 76px;
+    }
+    .s05-btn-send {
+      position: absolute;
+      inset: 0;
+      background: #16a34a;
+      color: #ffffff;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 31px;
+      font-weight: 900;
+    }
+    .s05-sent-pill {
+      position: absolute;
+      inset: 0;
+      background: #0f172a;
+      color: #4ade80;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 31px;
+      font-weight: 900;
+    }
+  </style>
+  <div id="root" data-composition-id="scene05" data-width="1080" data-height="1920">
+    <div id="s05-hd" class="s05-hd">
+      <div class="s05-kicker">AI + Knowledge Base</div>
+      <div class="s05-title">Draft Ready to Approve</div>
+    </div>
+
+    <div id="s05-card" class="s05-card">
+      <div class="s05-cust-msg">
+        <div class="s05-who">Rahul Sharma asks:</div>
+        <div class="s05-q">"Do you include setup and API?"</div>
+      </div>
+
+      <div id="s05-kb" class="clip s05-kb" data-start="0.7" data-duration="4.41">
+        KB Match: Onboarding &amp; API FAQ
+      </div>
+
+      <div id="s05-draft" class="clip s05-draft" data-start="1.45" data-duration="3.66">
+        <div class="s05-draft-lbl">AI Draft Reply</div>
+        <div class="s05-draft-txt">"Yes! Cloud API setup, inbox routing &amp; REST API keys are included."</div>
+      </div>
+
+      <div class="s05-actions">
+        <div id="s05-btn" class="clip s05-btn-send" data-start="2.1" data-duration="1.85">
+          Approve &amp; Send
+        </div>
+        <div id="s05-sent" class="clip s05-sent-pill" data-start="3.95" data-duration="1.167">
+          Sent to Rahul ✓✓
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s05-hd", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0);
+    tl.fromTo("#s05-card", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.08);
+    tl.fromTo("#s05-kb", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.28, ease: "power2.out" }, 0.7);
+    tl.fromTo("#s05-draft", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 1.45);
+    tl.fromTo("#s05-btn", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.24, ease: "power2.out" }, 2.1);
+    tl.to("#s05-btn", { scale: 0.96, duration: 0.12, ease: "power2.in" }, 3.72);
+    tl.fromTo("#s05-sent", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.22, ease: "power2.out" }, 3.95);
+    window.__timelines["scene05"] = tl;
+  </script>
+</template>

@@ -119,7 +119,7 @@ export async function getCurrentAccount(): Promise<AccountContext> {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("account_id, account_role")
+    .select("account_id, account_role, is_suspended")
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -132,6 +132,9 @@ export async function getCurrentAccount(): Promise<AccountContext> {
     // signup trigger. The user is authenticated but the app has
     // no way to scope their queries — treat as forbidden.
     throw new ForbiddenError(t("notLinked"));
+  }
+  if ((data as { is_suspended?: boolean | null }).is_suspended === true) {
+    throw new ForbiddenError("Your user account is currently suspended.");
   }
   if (!isAccountRole(data.account_role)) {
     // The DB enum should make this impossible, but a future
@@ -152,7 +155,7 @@ export async function getCurrentAccount(): Promise<AccountContext> {
   // RLS, so it stays robust against cache staleness and older schemas.
   const { data: account, error: accountErr } = await supabase
     .from("accounts")
-    .select("id, name")
+    .select("id, name, status")
     .eq("id", data.account_id)
     .maybeSingle();
 
@@ -164,6 +167,9 @@ export async function getCurrentAccount(): Promise<AccountContext> {
     // account_id points at no readable account row — orphaned profile
     // or an RLS gap. Same "can't scope this user" outcome as above.
     throw new ForbiddenError(t("notLinked"));
+  }
+  if ((account as { status?: string | null }).status === "suspended") {
+    throw new ForbiddenError("This workspace is currently suspended.");
   }
 
   return {

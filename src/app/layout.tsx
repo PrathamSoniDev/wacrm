@@ -6,6 +6,8 @@ import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { ThemedToaster } from "@/components/themed-toaster";
+import { FloatingWhatsAppButton } from "@/components/support/floating-whatsapp-button";
+import { BRAND, getCanonicalUrl, getSiteUrl } from "@/lib/brand";
 import {
   DEFAULT_MODE,
   DEFAULT_THEME,
@@ -22,30 +24,41 @@ const inter = Inter({
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
+  const siteUrl = getSiteUrl();
+  const description = t("description");
   return {
-    ...metadata,
-    description: t("description"),
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: `${BRAND.name} – WhatsApp CRM & Business Automation | ${BRAND.companyName}`,
+      template: `%s | ${BRAND.name}`,
+    },
+    description,
+    applicationName: BRAND.name,
+    authors: [{ name: BRAND.companyName, url: BRAND.website }],
+    creator: BRAND.companyName,
+    publisher: BRAND.companyName,
+    alternates: {
+      canonical: "/",
+    },
+    openGraph: {
+      type: "website",
+      url: getCanonicalUrl("/"),
+      siteName: BRAND.fullName,
+      title: `${BRAND.name} – WhatsApp CRM & Business Automation | ${BRAND.companyName}`,
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${BRAND.name} – WhatsApp CRM & Business Automation`,
+      description,
+    },
+    formatDetection: {
+      email: false,
+      address: false,
+      telephone: false,
+    },
   };
 }
-
-const metadata: Metadata = {
-  title: {
-    default: "wacrm",
-    template: "%s — wacrm",
-  },
-  robots: {
-    index: false,
-    follow: false,
-  },
-  icons: {
-    icon: [{ url: "/icon" }],
-  },
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-};
 
 export const viewport: Viewport = {
   themeColor: "#020617",
@@ -118,6 +131,7 @@ export default async function RootLayout({
         <NextIntlClientProvider messages={messages} locale={locale}>
           <ThemeProvider>
             {children}
+            <FloatingWhatsAppButton />
             <ThemedToaster />
           </ThemeProvider>
         </NextIntlClientProvider>

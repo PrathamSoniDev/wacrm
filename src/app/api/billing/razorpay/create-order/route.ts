@@ -1,0 +1,155 @@
+import crypto from "node:crypto";
+import { NextResponse } from "next/server";
+import { supabaseAdmin } from "@/lib/flows/admin-client";
+import {
+  ANNUAL_SUBSCRIPTION,
+  createRazorpayOrder,
+  getRazorpayConfig,
+  isRazorpayConfigured,
+} from "@/lib/billing/razorpay";
+
+export const dynamic = "force-dynamic";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export async function POST(request: Request) {
+  try {
+    let body: {
+      fullName?: unknown;
+      email?: unknown;
+      workspaceName?: unknown;
+    };
+    try {
+      body = (await request.json()) as {
+        fullName?: unknown;
+        email?: unknown;
+        workspaceName?: unknown;
+      };
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
+
+    const fullName =
+      typeof body.fullName === "string" ? body.fullName.trim() : "";
+    const email =
+      typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const workspaceName =
+      typeof body.workspaceName === "string"
+        ? body.workspaceName.trim().slice(0, 120)
+        : "";
+
+    if (!fullName || fullName.length < 2) {
+      return NextResponse.json(
+        { error: "Full name is required." },
+        { status: 400 },
+      );
+    }
+
+    if (!EMAIL_RE.test(email)) {
+      return NextResponse.json(
+        { error: "Please enter a valid email address." },
+        { status: 400 },
+      );
+    }
+
+    const config = getRazorpayConfig();
+    if (!isRazorpayConfigured(config)) {
+      return NextResponse.json(
+        {
+          error:
+            "Razorpay payment gateway is not configured on this server yet. Please configure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.",
+        },
+        { status: 503 },
+      );
+    }
+
+    const admin = supabaseAdmin();
+    const { data: existingProfile, error: profileErr } = await admin
+      .from("profiles")
+      .select("id")
+      .ilike("email", email)
+      .maybeSingle();
+
+    if (profileErr) {
+      console.error("[POST /api/billing/razorpay/create-order] lookup error:", profileErr);
+      return NextResponse.json(
+        { error: "Unable to verify account availability." },
+        { status: 500 },
+      );
+    }
+
+    if (existingProfile) {
+      return NextResponse.json(
+        {
+          error:
+            "An account with this email already exists. Please sign in instead.",
+        },
+        { status: 409 },
+      );
+    }
+
+    const receipt = `wb_${crypto.randomBytes(6).toString("hex")}_${Date.now()
+      .toString(36)
+      .slice(-6)}`;
+
+    const order = await createRazorpayOrder({
+      receipt,
+      notes: {
+        plan_code: ANNUAL_SUBSCRIPTION.planCode,
+        billing_period: ANNUAL_SUBSCRIPTION.billingPeriod,
+        email,
+        full_name: fullName.slice(0, 100),
+        ...(workspaceName ? { workspace_name: workspaceName.slice(0, 100) } : {}),
+      },
+      config,
+    });
+
+    const { error: insertErr } = await admin.from("subscription_orders").insert({
+      razorpay_order_id: order.id,
+      email,
+      full_name: fullName,
+      workspace_name: workspaceName || null,
+      plan_code: ANNUAL_SUBSCRIPTION.planCode,
+      billing_period: ANNUAL_SUBSCRIPTION.billingPeriod,
+      amount_paise: ANNUAL_SUBSCRIPTION.amountPaise,
+      currency: ANNUAL_SUBSCRIPTION.currency,
+      status: "created",
+    });
+
+    if (insertErr) {
+      console.error(
+        "[POST /api/billing/razorpay/create-order] DB insert error:",
+        insertErr,
+      );
+      return NextResponse.json(
+        {
+          error:
+            "Subscription order table is unavailable. Ensure database migration 062_razorpay_subscriptions.sql is applied.",
+        },
+        { status: 500 },
+      );
+    }
+
+    return NextResponse.json({
+      orderId: order.id,
+      amount: ANNUAL_SUBSCRIPTION.amountPaise,
+      amountInr: ANNUAL_SUBSCRIPTION.amountInr,
+      currency: ANNUAL_SUBSCRIPTION.currency,
+      keyId: config.keyId,
+      planName: ANNUAL_SUBSCRIPTION.planName,
+      billingPeriod: ANNUAL_SUBSCRIPTION.billingPeriod,
+      formattedPrice: ANNUAL_SUBSCRIPTION.formattedPrice,
+    });
+  } catch (err) {
+    console.error("[POST /api/billing/razorpay/create-order] error:", err);
+    return NextResponse.json(
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : "Failed to initialize Razorpay checkout.",
+      },
+      { status: 500 },
+    );
+  }
+}

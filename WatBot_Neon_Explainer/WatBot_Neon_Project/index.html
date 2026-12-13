@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"
+  data-composition-variables='[
+    {"id":"color-ground","type":"color","label":"Background","default":"#09090D"},
+    {"id":"color-ink","type":"color","label":"Text","default":"#FFFFFF"},
+    {"id":"color-accent","type":"color","label":"Emerald accent","default":"#22C55E"},
+    {"id":"color-gold","type":"color","label":"Gold accent","default":"#E6C667"},
+    {"id":"font-display","type":"string","label":"Display font","default":"Inter"}
+  ]'>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WatBot – Neon Dark-Stage Explainer</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: #09090D; font-family: 'Inter', sans-serif; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--color-ground, #09090D); }
+      .scene-host { position: absolute; inset: 0; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="37.5" data-width="1080" data-height="1920">
+      <div id="scene01" class="scene-host" data-composition-id="scene01" data-composition-src="compositions/scene01.html"
+        data-start="0.0" data-duration="6.485" data-track-kind="graphics" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="scene02" class="scene-host" data-composition-id="scene02" data-composition-src="compositions/scene02.html"
+        data-start="6.485" data-duration="4.644" data-track-kind="graphics" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="scene03" class="scene-host" data-composition-id="scene03" data-composition-src="compositions/scene03.html"
+        data-start="11.129" data-duration="4.717" data-track-kind="graphics" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="scene04" class="scene-host" data-composition-id="scene04" data-composition-src="compositions/scene04.html"
+        data-start="15.846" data-duration="5.625" data-track-kind="graphics" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="scene05" class="scene-host" data-composition-id="scene05" data-composition-src="compositions/scene05.html"
+        data-start="21.471" data-duration="4.571" data-track-kind="graphics" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="scene06" class="scene-host" data-composition-id="scene06" data-composition-src="compositions/scene06.html"
+        data-start="26.042" data-duration="3.875" data-track-kind="graphics" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="scene07" class="scene-host" data-composition-id="scene07" data-composition-src="compositions/scene07.html"
+        data-start="29.917" data-duration="7.583" data-track-kind="graphics" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="captions" class="scene-host" data-composition-id="captions" data-composition-src="compositions/captions.html"
+        data-start="0" data-duration="37.5" data-track-kind="captions" data-track-index="2" data-width="1080" data-height="1920" data-layout-allow-overlap="true"></div>
+      <audio id="neon-master-audio" src="assets/audio/WatBot_Neon_Audio_Mix.wav" data-start="0" data-duration="37.5" data-track-index="3"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["hnd1"],
+  "schedules": {
+    "monthly-reports": {
+      "schedule": "30 * 1 * *",
+      "path": "/api/reports/cron",
+      "requestMethod": "GET"
+    },
+    "automations-drain": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/automations/cron",
+      "requestMethod": "GET"
+    },
+    "flows-timeout-sweep": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/flows/cron",
+      "requestMethod": "GET"
+    }
+  }
+}

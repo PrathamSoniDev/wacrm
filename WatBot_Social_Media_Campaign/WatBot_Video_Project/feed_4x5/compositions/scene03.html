@@ -1,0 +1,77 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #030806; font-family: 'Inter', sans-serif; }
+    .s3-bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 35%, rgba(0,200,117,0.18) 0%, rgba(0,59,41,0.62) 44%, #030806 88%); z-index: 1; }
+    .s3-grid { position: absolute; inset: 0; background-image: linear-gradient(to right, rgba(0,200,117,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,200,117,0.08) 1px, transparent 1px); background-size: 80px 80px; z-index: 2; }
+    .s3-head-zone { position: absolute; left: 90px; top: 56px; width: 900px; height: 175px; display: flex; align-items: center; justify-content: center; text-align: center; z-index: 8; }
+    .s3-hl { position: absolute; width: 100%; display: flex; flex-direction: column; align-items: center; }
+    .s3-one-plat { font-size: 92px; font-weight: 900; color: #ffffff; letter-spacing: -0.03em; text-transform: uppercase; }
+    .s3-every-conv { font-size: 72px; font-weight: 900; color: #39ff71; letter-spacing: -0.025em; text-transform: uppercase; text-shadow: 0 0 32px rgba(57,255,113,0.45); }
+    .s3-dashboard {
+      position: absolute; left: 90px; top: 245px; width: 900px; border-radius: 30px;
+      background: linear-gradient(160deg, rgba(8,26,20,0.96), rgba(3,10,7,0.98));
+      border: 2px solid rgba(0,200,117,0.48); box-shadow: 0 28px 80px rgba(0,0,0,0.8);
+      padding: 24px; display: flex; flex-direction: column; gap: 16px; z-index: 7;
+    }
+    .s3-topbar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid rgba(168,181,174,0.18); }
+    .s3-brand { display: flex; align-items: center; gap: 12px; color: #ffffff; font-size: 32px; font-weight: 800; }
+    .s3-brand img { width: 38px; height: 38px; }
+    .s3-live-pill { padding: 8px 18px; border-radius: 999px; background: rgba(57,255,113,0.16); border: 1px solid rgba(57,255,113,0.5); color: #39ff71; font-size: 29px; font-weight: 700; }
+    .s3-inbox-list { display: flex; flex-direction: column; gap: 12px; }
+    .s3-row { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.1); }
+    .s3-av { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg,#00c875,#003b29); color: #fff; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .s3-meta { flex: 1; min-width: 0; }
+    .s3-name { color: #ffffff; font-size: 31px; font-weight: 800; }
+    .s3-sub { color: #c8d6ce; font-size: 29px; font-weight: 500; }
+    .s3-tag { padding: 7px 14px; border-radius: 10px; background: rgba(0,59,41,0.85); border: 1px solid rgba(57,255,113,0.42); color: #39ff71; font-size: 29px; font-weight: 700; }
+    .s3-profile-card { border-radius: 20px; background: rgba(0,59,41,0.45); border: 1.5px solid rgba(57,255,113,0.48); padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; }
+    .s3-prof-row { display: flex; align-items: center; justify-content: space-between; }
+    .s3-prof-label { color: #a8b5ae; font-size: 29px; font-weight: 600; }
+    .s3-prof-val { color: #ffffff; font-size: 30px; font-weight: 800; }
+    .s3-prof-val.neon { color: #39ff71; }
+    .s3-badges-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .s3-feat-badge { padding: 14px 10px; border-radius: 16px; background: rgba(6,22,16,0.92); border: 1.5px solid rgba(57,255,113,0.42); color: #ffffff; font-size: 29px; font-weight: 800; text-align: center; text-transform: uppercase; }
+  </style>
+  <div id="root" data-composition-id="scene03" data-width="1080" data-height="1350">
+    <div class="s3-bg" data-layout-ignore></div>
+    <div class="s3-grid" data-layout-ignore></div>
+    <div class="s3-head-zone">
+      <div class="s3-hl" data-layout-allow-overlap><div id="s3-one-plat" class="s3-one-plat">ONE PLATFORM.</div></div>
+      <div class="s3-hl" data-layout-allow-overlap><div id="s3-every-conv" class="s3-every-conv">EVERY CONVERSATION.</div></div>
+    </div>
+    <div id="s3-dash" class="s3-dashboard" data-layout-allow-caption-zone>
+      <div class="s3-topbar"><div class="s3-brand"><img src="assets/brand/watbot-icon.png" alt="WatBot" /><span>Shared Team Inbox</span></div><div class="s3-live-pill">Cloud API</div></div>
+      <div class="s3-inbox-list">
+        <div id="s3-r1" class="s3-row"><div class="s3-av">A</div><div class="s3-meta"><div class="s3-name">Aarav Kapoor</div><div class="s3-sub">Enterprise demo request</div></div><div class="s3-tag">Lead</div></div>
+        <div id="s3-r2" class="s3-row"><div class="s3-av">P</div><div class="s3-meta"><div class="s3-name">Priya Sharma</div><div class="s3-sub">Pricing follow-up</div></div><div class="s3-tag">Open</div></div>
+      </div>
+      <div id="s3-prof" class="s3-profile-card">
+        <div class="s3-prof-row"><span class="s3-prof-label">Contact Stage</span><span class="s3-prof-val neon">Qualified Lead</span></div>
+        <div class="s3-prof-row"><span class="s3-prof-label">Assigned Agent</span><span id="s3-agent" class="s3-prof-val">Neha R. (Sales)</span></div>
+      </div>
+      <div class="s3-badges-row">
+        <div id="s3-b1" class="s3-feat-badge">MANAGE CUSTOMERS.</div>
+        <div id="s3-b2" class="s3-feat-badge">ORGANIZE LEADS.</div>
+        <div id="s3-b3" class="s3-feat-badge">TEAM COLLAB.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s3-dash", { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.44, ease: "expo.out" }, 0.04);
+      tl.fromTo("#s3-one-plat", { opacity: 0, scale: 0.80, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.34, ease: "expo.out" }, 0.05);
+      tl.fromTo("#s3-one-plat", { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.08, filter: "blur(8px)", duration: 0.14, ease: "power2.in", immediateRender: false }, 1.68);
+      tl.fromTo("#s3-every-conv", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 1.78);
+      tl.fromTo("#s3-r1", { borderColor: "rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.04)" }, { borderColor: "#39ff71", background: "rgba(0,200,117,0.18)", duration: 0.22 }, 0.72);
+      tl.fromTo("#s3-prof", { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "power3.out" }, 1.25);
+      tl.fromTo("#s3-agent", { color: "#ffffff" }, { color: "#39ff71", duration: 0.22 }, 2.35);
+      tl.fromTo("#s3-b1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out" }, 0.45);
+      tl.fromTo("#s3-b2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out" }, 1.05);
+      tl.fromTo("#s3-b3", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out" }, 1.65);
+      tl.fromTo("#s3-dash", { x: 0, opacity: 1 }, { x: -180, opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power3.in", immediateRender: false }, 3.82);
+      tl.fromTo("#s3-every-conv", { opacity: 1, x: 0 }, { opacity: 0, x: -140, duration: 0.16, ease: "power3.in", immediateRender: false }, 3.82);
+      window.__timelines = window.__timelines || {}; window.__timelines["scene03"] = tl; tl.seek(0);
+    })();
+  </script>
+</template>

@@ -1,0 +1,428 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 5,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 19 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_UGC_Campaign\\WatBot_UGC_Project\\compositions\\captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s02-c4\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s02-c4",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_UGC_Campaign\\WatBot_UGC_Project\\compositions\\scene02.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 3.2s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 5 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_UGC_Campaign\\WatBot_UGC_Project\\compositions\\scene02.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 6 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_UGC_Campaign\\WatBot_UGC_Project\\compositions\\scene03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 6 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_UGC_Campaign\\WatBot_UGC_Project\\compositions\\scene05.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      }
+    ],
+    "filesScanned": 8
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": false,
+    "errorCount": 1,
+    "warningCount": 1,
+    "infoCount": 4,
+    "findings": [
+      {
+        "code": "content_overlap",
+        "severity": "error",
+        "time": 23.799,
+        "selector": "div.s05-draft-txt",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 168,
+          "top": 724,
+          "right": 701.56,
+          "bottom": 796.69,
+          "width": 533.56,
+          "height": 72.69
+        },
+        "containerSelector": "#s05-sent",
+        "text": "\"Yes! Cloud API setup, inbox routing & REST API keys are included.\"",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene05.html",
+        "bbox": {
+          "x": 168,
+          "y": 724,
+          "width": 533.56,
+          "height": 72.69
+        },
+        "firstSeen": 23.799,
+        "lastSeen": 24.637,
+        "occurrences": 6,
+        "heldMs": 838.0000000000009,
+        "times": [
+          23.799,
+          23.966,
+          24.134,
+          24.302,
+          24.469,
+          24.637
+        ]
+      },
+      {
+        "selector": "#s02-c4 > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 693.47,
+          "y": 935.5,
+          "width": 94.53,
+          "height": 34
+        },
+        "time": 8.333,
+        "rect": {
+          "left": 693.47,
+          "top": 935.5,
+          "right": 788,
+          "bottom": 969.5,
+          "width": 94.53,
+          "height": 34
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Urgent",
+        "message": "<span> \"Urgent\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 8.333,
+        "lastSeen": 8.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8.333
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 1.667,
+        "selector": "#s01-bg-wrap",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -42.11,
+          "top": -51.7,
+          "right": 1113.86,
+          "bottom": 1965.1,
+          "width": 1155.97,
+          "height": 2016.81
+        },
+        "containerSelector": "#scene01 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 42.11,
+          "right": 33.86,
+          "top": 51.7,
+          "bottom": 45.1
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene01.html",
+        "bbox": {
+          "x": -42.11,
+          "y": -51.7,
+          "width": 1155.97,
+          "height": 2016.81
+        },
+        "firstSeen": 1.667,
+        "lastSeen": 1.667,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.667
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 5,
+        "selector": "#s02-bg",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -74.04,
+          "top": -101.99,
+          "right": 1140.91,
+          "bottom": 2011.34,
+          "width": 1214.95,
+          "height": 2113.33
+        },
+        "containerSelector": "#scene02 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 74.04,
+          "right": 60.91,
+          "top": 101.99,
+          "bottom": 91.34
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": -74.04,
+          "y": -101.99,
+          "width": 1214.95,
+          "height": 2113.33
+        },
+        "firstSeen": 5,
+        "lastSeen": 8.333,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          5,
+          8.333
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 24.804,
+        "selector": "div.s05-q",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 167,
+          "top": 513,
+          "right": 622.48,
+          "bottom": 548,
+          "width": 455.48,
+          "height": 35
+        },
+        "containerSelector": "#s05-sent",
+        "text": "\"Do you include setup and API?\"",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene05.html",
+        "bbox": {
+          "x": 167,
+          "y": 513,
+          "width": 455.48,
+          "height": 35
+        },
+        "firstSeen": 24.804,
+        "lastSeen": 24.804,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          24.804
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 25,
+        "selector": "#s06-photo",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -1.84,
+          "top": -3.26,
+          "right": 1081.84,
+          "bottom": 1923.26,
+          "width": 1083.67,
+          "height": 1926.53
+        },
+        "containerSelector": "#scene06 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 3.26,
+          "bottom": 3.26
+        },
+        "dataAttributes": {
+          "data-start": "0",
+          "data-duration": "2.35"
+        },
+        "sourceFile": "compositions/scene06.html",
+        "bbox": {
+          "x": -1.84,
+          "y": -3.26,
+          "width": 1083.67,
+          "height": 1926.53
+        },
+        "firstSeen": 25,
+        "lastSeen": 25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          25
+        ]
+      }
+    ],
+    "duration": 30,
+    "samples": [
+      1.667,
+      5,
+      8.333,
+      11.667,
+      15,
+      18.333,
+      21.667,
+      25,
+      28.333,
+      29.967
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 6,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.667,
+      8.333,
+      15,
+      21.667,
+      28.333
+    ],
+    "checked": 58,
+    "passed": 58
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 240
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

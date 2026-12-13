@@ -1,0 +1,129 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+    }
+    .s02-bg-wrap {
+      position: absolute;
+      inset: -28px;
+    }
+    .s02-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .s02-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.34);
+    }
+    .s02-badge {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      background: #b91c1c;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px 24px;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      box-shadow: 0 14px 32px rgba(185, 28, 28, 0.38);
+    }
+    .s02-card {
+      position: absolute;
+      left: 120px;
+      width: 600px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 2px solid #cbd5e1;
+      border-radius: 22px;
+      padding: 20px 26px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+    }
+    .s02-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .s02-name {
+      font-size: 31px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .s02-tag {
+      font-size: 28px;
+      font-weight: 800;
+      color: #b91c1c;
+    }
+    .s02-msg {
+      font-size: 29px;
+      font-weight: 600;
+      color: #334155;
+      line-height: 1.28;
+    }
+  </style>
+  <div id="root" data-composition-id="scene02" data-width="1080" data-height="1920">
+    <div id="s02-bg" class="s02-bg-wrap" data-layout-allow-overflow="true">
+      <img class="s02-bg-img" src="assets/visuals/ugc-desk-chaos.jpg" alt="Sunlit desk phone overload" />
+      <div class="s02-scrim"></div>
+    </div>
+
+    <div id="s02-badge" class="s02-badge">
+      4 UNREAD LEADS SLIPPING
+    </div>
+
+    <div id="s02-c1" class="clip s02-card" style="top:396px;" data-start="0.08" data-duration="4.92">
+      <div class="s02-row-top">
+        <span class="s02-name">Rahul Sharma</span>
+        <span class="s02-tag">Pricing</span>
+      </div>
+      <div class="s02-msg">"Hey, price for 25 seats?"</div>
+    </div>
+
+    <div id="s02-c2" class="clip s02-card" style="top:568px;" data-start="1.05" data-duration="3.95">
+      <div class="s02-row-top">
+        <span class="s02-name">Priya Verma</span>
+        <span class="s02-tag">Orders</span>
+      </div>
+      <div class="s02-msg">"Any update on order #408?"</div>
+    </div>
+
+    <div id="s02-c3" class="clip s02-card" style="top:740px;" data-start="2.10" data-duration="2.90">
+      <div class="s02-row-top">
+        <span class="s02-name">Amit Mehta</span>
+        <span class="s02-tag">Demo</span>
+      </div>
+      <div class="s02-msg">"Can we book a demo today?"</div>
+    </div>
+
+    <div id="s02-c4" class="clip s02-card" style="top:912px; border-color:#16a34a;" data-start="3.20" data-duration="1.80">
+      <div class="s02-row-top">
+        <span class="s02-name">Neha Gupta</span>
+        <span class="s02-tag" style="color:#b45309;">Urgent</span>
+      </div>
+      <div class="s02-msg">"Who is handling our account?"</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      "#s02-bg",
+      { scale: 1.06, x: -10, y: -8 },
+      { scale: 1.11, x: 8, y: 6, duration: 5.0, ease: "none" },
+      0
+    );
+    tl.fromTo("#s02-c1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out" }, 0.08);
+    tl.fromTo("#s02-c2", { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: "power3.out" }, 1.05);
+    tl.fromTo("#s02-c3", { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: "power3.out" }, 2.10);
+    tl.fromTo("#s02-c4", { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: "power3.out" }, 3.20);
+    // Tap pulse into WatBot right at scene end (avoid redundant fromTo baseline)
+    tl.to("#s02-c4", { scale: 0.96, duration: 0.12, ease: "power2.in" }, 4.72);
+    tl.to("#s02-c4", { scale: 1.02, duration: 0.14, ease: "power2.out" }, 4.84);
+    window.__timelines["scene02"] = tl;
+  </script>
+</template>

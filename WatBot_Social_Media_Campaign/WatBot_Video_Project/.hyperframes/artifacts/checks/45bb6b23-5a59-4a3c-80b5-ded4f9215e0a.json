@@ -1,0 +1,1590 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": false,
+    "errorCount": 2,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "gsap_fullscreen_overlay_starts_visible",
+        "severity": "error",
+        "message": "Full-frame overlay \"#s4-d2\" starts visible before its first GSAP opacity tween at 1.86s. It will cover earlier render frames, often as a blank/white video.",
+        "selector": "#s4-d2",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\compositions\\scene04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 0` to \"#s4-d2\" in CSS/inline styles, or add an immediate `gsap.set(\"#s4-d2\", { opacity: 0 })` (outside the timeline) before the reveal tween."
+      },
+      {
+        "code": "gsap_fullscreen_overlay_starts_visible",
+        "severity": "error",
+        "message": "Full-frame overlay \"#s4-d3\" starts visible before its first GSAP opacity tween at 3.38s. It will cover earlier render frames, often as a blank/white video.",
+        "selector": "#s4-d3",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\compositions\\scene04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 0` to \"#s4-d3\" in CSS/inline styles, or add an immediate `gsap.set(\"#s4-d3\", { opacity: 0 })` (outside the timeline) before the reveal tween."
+      }
+    ],
+    "filesScanned": 9
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 27,
+    "infoCount": 0,
+    "findings": [
+      {
+        "selector": "#s1-n2 > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene01.html",
+        "bbox": {
+          "x": 761.98,
+          "y": 807.5,
+          "width": 67.02,
+          "height": 35
+        },
+        "time": 1.611,
+        "rect": {
+          "left": 761.98,
+          "top": 807.5,
+          "right": 829,
+          "bottom": 842.5,
+          "width": 67.02,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Wait",
+        "message": "<div> \"Wait\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.611,
+        "lastSeen": 1.611,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.611
+        ]
+      },
+      {
+        "selector": "#s1-n3 > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene01.html",
+        "bbox": {
+          "x": 758.7,
+          "y": 931.5,
+          "width": 70.3,
+          "height": 35
+        },
+        "time": 1.611,
+        "rect": {
+          "left": 758.7,
+          "top": 931.5,
+          "right": 829,
+          "bottom": 966.5,
+          "width": 70.3,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Lead",
+        "message": "<div> \"Lead\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.611,
+        "lastSeen": 1.611,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.611
+        ]
+      },
+      {
+        "selector": "#captions",
+        "dataAttributes": {
+          "data-composition-file": "compositions/captions.html",
+          "data-composition-id": "captions",
+          "data-start": "0",
+          "data-width": "1080",
+          "data-height": "1920",
+          "data-track-index": "1",
+          "data-track-kind": "captions",
+          "data-hf-authored-duration": "29"
+        },
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 211,
+          "y": 1416.25,
+          "width": 657.98,
+          "height": 46
+        },
+        "time": 1.611,
+        "rect": {
+          "left": 211,
+          "top": 1416.25,
+          "right": 868.98,
+          "bottom": 1462.25,
+          "width": 657.98,
+          "height": 46
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Too many customer conversations?",
+        "message": "<div> \"Too many customer conversations?\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.611,
+        "lastSeen": 27.389,
+        "occurrences": 8,
+        "heldMs": 0,
+        "times": [
+          1.611,
+          4.833,
+          11.278,
+          14.5,
+          17.722,
+          20.944,
+          24.167,
+          27.389
+        ]
+      },
+      {
+        "selector": "div.s2-pm-title",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 661.78,
+          "y": 764.58,
+          "width": 243.14,
+          "height": 34.87
+        },
+        "time": 4.833,
+        "rect": {
+          "left": 661.78,
+          "top": 764.58,
+          "right": 904.92,
+          "bottom": 799.45,
+          "width": 243.14,
+          "height": 34.87
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "WhatsApp Cloud",
+        "message": "<div> \"WhatsApp Cloud\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 4.833,
+        "lastSeen": 4.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          4.833
+        ]
+      },
+      {
+        "selector": "div.s2-bubble-in",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 675.73,
+          "y": 841.8,
+          "width": 217.19,
+          "height": 34.88
+        },
+        "time": 4.833,
+        "rect": {
+          "left": 675.73,
+          "top": 841.8,
+          "right": 892.92,
+          "bottom": 876.68,
+          "width": 217.19,
+          "height": 34.88
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Need demo slot",
+        "message": "<div> \"Need demo slot\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 4.833,
+        "lastSeen": 4.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          4.833
+        ]
+      },
+      {
+        "selector": "div.s2-bubble-out",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 676.72,
+          "y": 931.99,
+          "width": 244.32,
+          "height": 34.88
+        },
+        "time": 4.833,
+        "rect": {
+          "left": 676.72,
+          "top": 931.99,
+          "right": 921.04,
+          "bottom": 966.87,
+          "width": 244.32,
+          "height": 34.88
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Booked & Synced",
+        "message": "<div> \"Booked & Synced\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 4.833,
+        "lastSeen": 4.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          4.833
+        ]
+      },
+      {
+        "selector": "#s3-every-conv",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 116.69,
+          "y": 256.2,
+          "width": 846.61,
+          "height": 87
+        },
+        "time": 11.278,
+        "rect": {
+          "left": 116.69,
+          "top": 256.2,
+          "right": 963.3,
+          "bottom": 343.2,
+          "width": 846.61,
+          "height": 87
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "EVERY CONVERSATION.",
+        "message": "<div> \"EVERY CONVERSATION.\" is outside the safe area: TikTok (left and right edges), Instagram Reels (top edge), YouTube Shorts (top and right edges).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11.278,
+        "lastSeen": 11.278,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.278
+        ]
+      },
+      {
+        "selector": "div.s3-live-pill",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 784.11,
+          "y": 467,
+          "width": 138.89,
+          "height": 35
+        },
+        "time": 11.278,
+        "rect": {
+          "left": 784.11,
+          "top": 467,
+          "right": 923,
+          "bottom": 502,
+          "width": 138.89,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Cloud API",
+        "message": "<div> \"Cloud API\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11.278,
+        "lastSeen": 11.278,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.278
+        ]
+      },
+      {
+        "selector": "#s3-r1 > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 838.92,
+          "y": 580.5,
+          "width": 69.08,
+          "height": 35
+        },
+        "time": 11.278,
+        "rect": {
+          "left": 838.92,
+          "top": 580.5,
+          "right": 908,
+          "bottom": 615.5,
+          "width": 69.08,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Lead",
+        "message": "<div> \"Lead\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11.278,
+        "lastSeen": 11.278,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.278
+        ]
+      },
+      {
+        "selector": "#s3-r2 > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 832.03,
+          "y": 700.5,
+          "width": 75.97,
+          "height": 35
+        },
+        "time": 11.278,
+        "rect": {
+          "left": 832.03,
+          "top": 700.5,
+          "right": 908,
+          "bottom": 735.5,
+          "width": 75.97,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Open",
+        "message": "<div> \"Open\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11.278,
+        "lastSeen": 11.278,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.278
+        ]
+      },
+      {
+        "selector": "span.s3-prof-val.neon",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 704.94,
+          "y": 811,
+          "width": 214.06,
+          "height": 36
+        },
+        "time": 11.278,
+        "rect": {
+          "left": 704.94,
+          "top": 811,
+          "right": 919,
+          "bottom": 847,
+          "width": 214.06,
+          "height": 36
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Qualified Lead",
+        "message": "<span> \"Qualified Lead\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11.278,
+        "lastSeen": 11.278,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.278
+        ]
+      },
+      {
+        "selector": "#s3-agent",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 694.92,
+          "y": 861,
+          "width": 224.08,
+          "height": 36
+        },
+        "time": 11.278,
+        "rect": {
+          "left": 694.92,
+          "top": 861,
+          "right": 919,
+          "bottom": 897,
+          "width": 224.08,
+          "height": 36
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Neha R. (Sales)",
+        "message": "<span> \"Neha R. (Sales)\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11.278,
+        "lastSeen": 11.278,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.278
+        ]
+      },
+      {
+        "selector": "#s3-b3",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 666.58,
+          "y": 951,
+          "width": 262.44,
+          "height": 70
+        },
+        "time": 11.278,
+        "rect": {
+          "left": 666.58,
+          "top": 951,
+          "right": 929.02,
+          "bottom": 1021,
+          "width": 262.44,
+          "height": 70
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "TEAM COLLABORATION.",
+        "message": "<div> \"TEAM COLLABORATION.\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11.278,
+        "lastSeen": 11.278,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.278
+        ]
+      },
+      {
+        "selector": "#s4-h2 > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene04.html",
+        "bbox": {
+          "x": 302.19,
+          "y": 195.55,
+          "width": 475.62,
+          "height": 44
+        },
+        "time": 14.5,
+        "rect": {
+          "left": 302.19,
+          "top": 195.55,
+          "right": 777.81,
+          "bottom": 239.55,
+          "width": 475.62,
+          "height": 44
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "LESS MANUAL WORK",
+        "message": "<div> \"LESS MANUAL WORK\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 14.5,
+        "lastSeen": 14.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          14.5
+        ]
+      },
+      {
+        "selector": "#s4-h2 > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene04.html",
+        "bbox": {
+          "x": 327,
+          "y": 238.55,
+          "width": 425.98,
+          "height": 90
+        },
+        "time": 14.5,
+        "rect": {
+          "left": 327,
+          "top": 238.55,
+          "right": 752.98,
+          "bottom": 328.55,
+          "width": 425.98,
+          "height": 90
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "WHATSAPP",
+        "message": "<div> \"WHATSAPP\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 14.5,
+        "lastSeen": 14.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          14.5
+        ]
+      },
+      {
+        "selector": "#s4-d2 > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene04.html",
+        "bbox": {
+          "x": 643.7,
+          "y": 474,
+          "width": 277.3,
+          "height": 35
+        },
+        "time": 14.5,
+        "rect": {
+          "left": 643.7,
+          "top": 474,
+          "right": 921,
+          "bottom": 509,
+          "width": 277.3,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Approved Template",
+        "message": "<div> \"Approved Template\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 14.5,
+        "lastSeen": 14.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          14.5
+        ]
+      },
+      {
+        "selector": "div.s4-bc-tpl-body",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene04.html",
+        "bbox": {
+          "x": 165,
+          "y": 851.66,
+          "width": 700.55,
+          "height": 78.84
+        },
+        "time": 14.5,
+        "rect": {
+          "left": 165,
+          "top": 851.66,
+          "right": 865.55,
+          "bottom": 930.5,
+          "width": 700.55,
+          "height": 78.84
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Hello {{name}}, your WatBot onboarding slot is o",
+        "message": "<div> \"Hello {{name}}, your WatBot onboarding slot is o\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 14.5,
+        "lastSeen": 14.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          14.5
+        ]
+      },
+      {
+        "selector": "#s4-bc-btn",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene04.html",
+        "bbox": {
+          "x": 286.14,
+          "y": 1136,
+          "width": 507.7,
+          "height": 39
+        },
+        "time": 14.5,
+        "rect": {
+          "left": 286.14,
+          "top": 1136,
+          "right": 793.84,
+          "bottom": 1175,
+          "width": 507.7,
+          "height": 39
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Schedule & Send Broadcast",
+        "message": "<div> \"Schedule & Send Broadcast\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 14.5,
+        "lastSeen": 14.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          14.5
+        ]
+      },
+      {
+        "selector": "#s5-make-comm",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene05.html",
+        "bbox": {
+          "x": 143.06,
+          "y": 256.84,
+          "width": 793.86,
+          "height": 80
+        },
+        "time": 17.722,
+        "rect": {
+          "left": 143.06,
+          "top": 256.84,
+          "right": 936.92,
+          "bottom": 336.84,
+          "width": 793.86,
+          "height": 80
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "MAKE COMMUNICATION",
+        "message": "<div> \"MAKE COMMUNICATION\" is outside the safe area: Instagram Reels (top edge), YouTube Shorts (top and right edges).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 17.722,
+        "lastSeen": 17.722,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          17.722
+        ]
+      },
+      {
+        "selector": "div.s5-ai-tag",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene05.html",
+        "bbox": {
+          "x": 816.13,
+          "y": 467,
+          "width": 106.87,
+          "height": 35
+        },
+        "time": 17.722,
+        "rect": {
+          "left": 816.13,
+          "top": 467,
+          "right": 923,
+          "bottom": 502,
+          "width": 106.87,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "AI Draft",
+        "message": "<div> \"AI Draft\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 17.722,
+        "lastSeen": 20.944,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          17.722,
+          20.944
+        ]
+      },
+      {
+        "selector": "#s5-intelligent",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene05.html",
+        "bbox": {
+          "x": 250.28,
+          "y": 244.5,
+          "width": 579.42,
+          "height": 106
+        },
+        "time": 20.944,
+        "rect": {
+          "left": 250.28,
+          "top": 244.5,
+          "right": 829.7,
+          "bottom": 350.5,
+          "width": 579.42,
+          "height": 106
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "INTELLIGENT.",
+        "message": "<div> \"INTELLIGENT.\" is outside the safe area: Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 20.944,
+        "lastSeen": 20.944,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          20.944
+        ]
+      },
+      {
+        "selector": "#s5-reply",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene05.html",
+        "bbox": {
+          "x": 209.25,
+          "y": 773,
+          "width": 679.36,
+          "height": 75.59
+        },
+        "time": 20.944,
+        "rect": {
+          "left": 209.25,
+          "top": 773,
+          "right": 888.61,
+          "bottom": 848.59,
+          "width": 679.36,
+          "height": 75.59
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "AI Draft: Open Settings → WhatsApp Setup to link",
+        "message": "<div> \"AI Draft: Open Settings → WhatsApp Setup to link\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 20.944,
+        "lastSeen": 20.944,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          20.944
+        ]
+      },
+      {
+        "selector": "#s5-send",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene05.html",
+        "bbox": {
+          "x": 616.72,
+          "y": 901.19,
+          "width": 254.56,
+          "height": 35
+        },
+        "time": 20.944,
+        "rect": {
+          "left": 616.72,
+          "top": 901.19,
+          "right": 871.28,
+          "bottom": 936.19,
+          "width": 254.56,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Approve & Send",
+        "message": "<div> \"Approve & Send\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 20.944,
+        "lastSeen": 20.944,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          20.944
+        ]
+      },
+      {
+        "selector": "#s5-b2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene05.html",
+        "bbox": {
+          "x": 561.19,
+          "y": 980.19,
+          "width": 364.61,
+          "height": 35
+        },
+        "time": 20.944,
+        "rect": {
+          "left": 561.19,
+          "top": 980.19,
+          "right": 925.8,
+          "bottom": 1015.19,
+          "width": 364.61,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "SMARTER AUTOMATION.",
+        "message": "<div> \"SMARTER AUTOMATION.\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 20.944,
+        "lastSeen": 20.944,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          20.944
+        ]
+      },
+      {
+        "selector": "#s6-workspace",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene06.html",
+        "bbox": {
+          "x": 278.9,
+          "y": 213.82,
+          "width": 522.2,
+          "height": 166.41
+        },
+        "time": 24.167,
+        "rect": {
+          "left": 278.9,
+          "top": 213.82,
+          "right": 801.1,
+          "bottom": 380.23,
+          "width": 522.2,
+          "height": 166.41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "ONE WORKSPACE. SMARTER",
+        "message": "<div> \"ONE WORKSPACE. SMARTER\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 24.167,
+        "lastSeen": 24.167,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          24.167
+        ]
+      },
+      {
+        "selector": "div.s6-graph-hdr > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene06.html",
+        "bbox": {
+          "x": 647.22,
+          "y": 777,
+          "width": 267.78,
+          "height": 35
+        },
+        "time": 24.167,
+        "rect": {
+          "left": 647.22,
+          "top": 777,
+          "right": 915,
+          "bottom": 812,
+          "width": 267.78,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Real-Time Insights",
+        "message": "<span> \"Real-Time Insights\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 24.167,
+        "lastSeen": 24.167,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          24.167
+        ]
+      },
+      {
+        "selector": "#s7-cta",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene07.html",
+        "bbox": {
+          "x": 286.99,
+          "y": 860.38,
+          "width": 506.02,
+          "height": 38.97
+        },
+        "time": 27.389,
+        "rect": {
+          "left": 286.99,
+          "top": 860.38,
+          "right": 793.01,
+          "bottom": 899.35,
+          "width": 506.02,
+          "height": 38.97
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "GET STARTED WITH WATBOT",
+        "message": "<div> \"GET STARTED WITH WATBOT\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 27.389,
+        "lastSeen": 27.389,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          27.389
+        ]
+      }
+    ],
+    "duration": 29,
+    "samples": [
+      1.611,
+      4.833,
+      8.056,
+      11.278,
+      14.5,
+      17.722,
+      20.944,
+      24.167,
+      27.389
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 27,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.611,
+      8.056,
+      14.5,
+      20.944,
+      27.389
+    ],
+    "checked": 54,
+    "passed": 54
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 7,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Hello {{name}}, your WatBot onboarding slot is open. Tap ...\" (14 words) is on screen 1.46 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Hello {{name}}, your WatBot onboarding slot is open. Tap below to confirm your session.",
+        "selector": "div.s4-bc-tpl-body",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene04.html",
+        "bbox": {
+          "x": 175.19,
+          "y": 851.66,
+          "width": 700.55,
+          "height": 78.84000000000003
+        },
+        "time": 13.906,
+        "words": 14,
+        "seconds": 1.461,
+        "floorSeconds": 3.525,
+        "measured": [
+          {
+            "time": 13.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.875,
+            "opacity": 0.13,
+            "heightPx": 79
+          },
+          {
+            "time": 14,
+            "opacity": 0.95,
+            "heightPx": 79
+          },
+          {
+            "time": 14.125,
+            "opacity": 1,
+            "heightPx": 79
+          },
+          {
+            "time": 14.25,
+            "opacity": 1,
+            "heightPx": 79
+          },
+          {
+            "time": 14.375,
+            "opacity": 1,
+            "heightPx": 79
+          },
+          {
+            "time": 14.875,
+            "opacity": 1,
+            "heightPx": 79
+          },
+          {
+            "time": 15,
+            "opacity": 1,
+            "heightPx": 79
+          },
+          {
+            "time": 15.125,
+            "opacity": 1,
+            "heightPx": 79
+          },
+          {
+            "time": 15.25,
+            "opacity": 1,
+            "heightPx": 79
+          },
+          {
+            "time": 15.375,
+            "opacity": 0.46,
+            "heightPx": 79
+          },
+          {
+            "time": 15.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.625,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Assign Agent & Reply\" (3 words) is on screen 0.70 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Assign Agent & Reply",
+        "selector": "#s4-fn3 > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene04.html",
+        "bbox": {
+          "x": 589.49,
+          "y": 1008.62,
+          "width": 322,
+          "height": 36.760000000000105
+        },
+        "time": 16.305,
+        "words": 3,
+        "seconds": 0.695,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 16,
+            "opacity": 0.4,
+            "heightPx": 36
+          },
+          {
+            "time": 16.125,
+            "opacity": 0.4,
+            "heightPx": 36
+          },
+          {
+            "time": 16.25,
+            "opacity": 0.4,
+            "heightPx": 36
+          },
+          {
+            "time": 16.375,
+            "opacity": 0.9,
+            "heightPx": 37
+          },
+          {
+            "time": 16.5,
+            "opacity": 1,
+            "heightPx": 37
+          },
+          {
+            "time": 16.625,
+            "opacity": 1,
+            "heightPx": 37
+          },
+          {
+            "time": 16.75,
+            "opacity": 1,
+            "heightPx": 37
+          },
+          {
+            "time": 16.875,
+            "opacity": 1,
+            "heightPx": 37
+          },
+          {
+            "time": 17,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"AI Draft: Open Settings → WhatsApp Setup to link your ver...\" (15 words) is on screen 3.16 s (±0.01 s), under its 3.75 s floor: hold it about 0.5 s + 0.3 s a word (5.00 s here) before it leaves or changes; see references/motion.md.",
+        "text": "AI Draft: Open Settings → WhatsApp Setup to link your verified Cloud API number in minutes.",
+        "selector": "#s5-reply",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene05.html",
+        "bbox": {
+          "x": 216.17,
+          "y": 773,
+          "width": 679.36,
+          "height": 75.59000000000003
+        },
+        "time": 18.836,
+        "words": 15,
+        "seconds": 3.164,
+        "floorSeconds": 3.75,
+        "measured": [
+          {
+            "time": 18.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.875,
+            "opacity": 0.77,
+            "heightPx": 76
+          },
+          {
+            "time": 19,
+            "opacity": 0.99,
+            "heightPx": 76
+          },
+          {
+            "time": 19.125,
+            "opacity": 1,
+            "heightPx": 76
+          },
+          {
+            "time": 19.25,
+            "opacity": 1,
+            "heightPx": 76
+          },
+          {
+            "time": 21.5,
+            "opacity": 1,
+            "heightPx": 76
+          },
+          {
+            "time": 21.625,
+            "opacity": 1,
+            "heightPx": 76
+          },
+          {
+            "time": 21.75,
+            "opacity": 1,
+            "heightPx": 76
+          },
+          {
+            "time": 21.875,
+            "opacity": 1,
+            "heightPx": 76
+          },
+          {
+            "time": 22,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 22.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 22.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"ONE SMARTER WORKSPACE.\" (3 words) is on screen 0.96 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "ONE SMARTER WORKSPACE.",
+        "selector": "#s6-workspace",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene06.html",
+        "bbox": {
+          "x": 282.78,
+          "y": 215.06,
+          "width": 514.44,
+          "height": 163.95
+        },
+        "time": 24.039,
+        "words": 3,
+        "seconds": 0.961,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 23.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 24,
+            "opacity": 0.33,
+            "heightPx": 142
+          },
+          {
+            "time": 24.125,
+            "opacity": 0.92,
+            "heightPx": 164
+          },
+          {
+            "time": 24.25,
+            "opacity": 1,
+            "heightPx": 167
+          },
+          {
+            "time": 24.375,
+            "opacity": 1,
+            "heightPx": 167
+          },
+          {
+            "time": 24.5,
+            "opacity": 1,
+            "heightPx": 167
+          },
+          {
+            "time": 24.625,
+            "opacity": 1,
+            "heightPx": 167
+          },
+          {
+            "time": 24.75,
+            "opacity": 1,
+            "heightPx": 167
+          },
+          {
+            "time": 24.875,
+            "opacity": 1,
+            "heightPx": 167
+          },
+          {
+            "time": 25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 25.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 25.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"GET STARTED WITH WATBOT\" (4 words) is on screen 1.77 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "GET STARTED WITH WATBOT",
+        "selector": "#s7-cta",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene07.html",
+        "bbox": {
+          "x": 291.67,
+          "y": 867.51,
+          "width": 496.66,
+          "height": 38.24000000000001
+        },
+        "time": 27.234,
+        "words": 4,
+        "seconds": 1.77,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 26.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27.25,
+            "opacity": 0.68,
+            "heightPx": 38
+          },
+          {
+            "time": 27.375,
+            "opacity": 0.98,
+            "heightPx": 39
+          },
+          {
+            "time": 27.5,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 27.625,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 28.5,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 28.625,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 28.75,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 28.875,
+            "opacity": 1,
+            "heightPx": 39
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"BY SELL TECH IND. PRODUCTIONS\" (5 words) is on screen 1.46 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "BY SELL TECH IND. PRODUCTIONS",
+        "selector": "#s7-company",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene07.html",
+        "bbox": {
+          "x": 225.23,
+          "y": 954.42,
+          "width": 629.52,
+          "height": 36
+        },
+        "time": 27.539,
+        "words": 5,
+        "seconds": 1.465,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 27.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27.5,
+            "opacity": 0.49,
+            "heightPx": 36
+          },
+          {
+            "time": 27.625,
+            "opacity": 0.92,
+            "heightPx": 36
+          },
+          {
+            "time": 27.75,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 27.875,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 28,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 28.5,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 28.625,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 28.75,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 28.875,
+            "opacity": 1,
+            "heightPx": 36
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"GROW.\" (1 word) is on screen 1.20 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "GROW.",
+        "selector": "#s7-w3",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene07.html",
+        "bbox": {
+          "x": 711.95,
+          "y": 740.66,
+          "width": 178.14,
+          "height": 59
+        },
+        "time": 27.805,
+        "words": 1,
+        "seconds": 1.199,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 27.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27.875,
+            "opacity": 0.93,
+            "heightPx": 59
+          },
+          {
+            "time": 28,
+            "opacity": 1,
+            "heightPx": 59
+          },
+          {
+            "time": 28.125,
+            "opacity": 1,
+            "heightPx": 59
+          },
+          {
+            "time": 28.25,
+            "opacity": 1,
+            "heightPx": 59
+          },
+          {
+            "time": 28.5,
+            "opacity": 1,
+            "heightPx": 59
+          },
+          {
+            "time": 28.625,
+            "opacity": 1,
+            "heightPx": 59
+          },
+          {
+            "time": 28.75,
+            "opacity": 1,
+            "heightPx": 59
+          },
+          {
+            "time": 28.875,
+            "opacity": 1,
+            "heightPx": 59
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 232
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

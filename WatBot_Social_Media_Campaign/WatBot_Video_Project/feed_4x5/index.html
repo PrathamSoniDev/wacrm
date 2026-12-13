@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1350" />
+    <title>WatBot – Social Feed (4:5) | By Sell Tech IND. Productions</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #030806;
+        --font-display: 'Inter', sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        width: 1080px;
+        height: 1350px;
+        overflow: hidden;
+        background: var(--bg);
+        font-family: var(--font-display);
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1350px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="watbot-feed-4x5" data-start="0" data-duration="29" data-width="1080" data-height="1350" data-fps="30">
+      <div id="scene01" class="clip" data-composition-id="scene01" data-composition-src="compositions/scene01.html" data-start="0" data-duration="4" data-width="1080" data-height="1350" data-track-index="0" data-track-kind="graphics" style="z-index: 1;"></div>
+      <div id="scene02" class="clip" data-composition-id="scene02" data-composition-src="compositions/scene02.html" data-start="4" data-duration="4" data-width="1080" data-height="1350" data-track-index="0" data-track-kind="graphics" style="z-index: 1;"></div>
+      <div id="scene03" class="clip" data-composition-id="scene03" data-composition-src="compositions/scene03.html" data-start="8" data-duration="4" data-width="1080" data-height="1350" data-track-index="0" data-track-kind="graphics" style="z-index: 1;"></div>
+      <div id="scene04" class="clip" data-composition-id="scene04" data-composition-src="compositions/scene04.html" data-start="12" data-duration="5" data-width="1080" data-height="1350" data-track-index="0" data-track-kind="graphics" style="z-index: 1;"></div>
+      <div id="scene05" class="clip" data-composition-id="scene05" data-composition-src="compositions/scene05.html" data-start="17" data-duration="5" data-width="1080" data-height="1350" data-track-index="0" data-track-kind="graphics" style="z-index: 1;"></div>
+      <div id="scene06" class="clip" data-composition-id="scene06" data-composition-src="compositions/scene06.html" data-start="22" data-duration="3" data-width="1080" data-height="1350" data-track-index="0" data-track-kind="graphics" style="z-index: 1;"></div>
+      <div id="scene07" class="clip" data-composition-id="scene07" data-composition-src="compositions/scene07.html" data-start="25" data-duration="4" data-width="1080" data-height="1350" data-track-index="0" data-track-kind="graphics" style="z-index: 1;"></div>
+      <div id="captions" class="clip" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="29" data-width="1080" data-height="1350" data-track-index="1" data-track-kind="captions" style="z-index: 50;"></div>
+      <audio id="master-audio-mix" class="clip" src="assets/audio/WatBot_Final_Audio_Mix.wav" data-start="0" data-duration="29" data-volume="1" data-track-index="2"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["watbot-feed-4x5"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"brandName","type":"string","label":"Brand Name","default":"WatBot"},
+    {"id":"brandDomain","type":"string","label":"App Domain","default":"watbot.selltechindproductions.in"},
+    {"id":"brandAuthor","type":"string","label":"Studio Attribution","default":"By Sell Tech IND. Productions"},
+    {"id":"accent","type":"color","label":"Accent Green","default":"#16A34A"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WatBot UGC – 10:42 AM at the Desk</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0f172a;
+        font-family: 'Inter', sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      .scene-host {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="30"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        id="scene01"
+        class="scene-host"
+        data-composition-id="scene01"
+        data-composition-src="compositions/scene01.html"
+        data-start="0"
+        data-duration="4.046"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="scene02"
+        class="scene-host"
+        data-composition-id="scene02"
+        data-composition-src="compositions/scene02.html"
+        data-start="4.046"
+        data-duration="5.007"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="scene03"
+        class="scene-host"
+        data-composition-id="scene03"
+        data-composition-src="compositions/scene03.html"
+        data-start="9.053"
+        data-duration="6.255"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="scene04"
+        class="scene-host"
+        data-composition-id="scene04"
+        data-composition-src="compositions/scene04.html"
+        data-start="15.308"
+        data-duration="4.382"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="scene05"
+        class="scene-host"
+        data-composition-id="scene05"
+        data-composition-src="compositions/scene05.html"
+        data-start="19.69"
+        data-duration="5.117"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="scene06"
+        class="scene-host"
+        data-composition-id="scene06"
+        data-composition-src="compositions/scene06.html"
+        data-start="24.807"
+        data-duration="5.193"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="captions"
+        class="scene-host"
+        data-composition-id="captions"
+        data-composition-src="compositions/captions.html"
+        data-start="0"
+        data-duration="30"
+        data-track-kind="captions"
+        data-track-index="2"
+        data-width="1080"
+        data-height="1920"
+        data-layout-allow-overlap="true"
+      ></div>
+      <audio
+        id="ugc-master-audio"
+        src="assets/audio/WatBot_UGC_Audio_Mix.wav"
+        data-start="0"
+        data-duration="30"
+        data-track-index="3"
+      ></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

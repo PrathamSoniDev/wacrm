@@ -1,0 +1,28 @@
+1
+00:00:00,250 --> 00:00:03,938
+Ten forty-two AM, and our team WhatsApp was already a mess.
+
+2
+00:00:04,154 --> 00:00:08,935
+Pricing questions, order updates, demo requests — leads were slipping right through.
+
+3
+00:00:09,171 --> 00:00:11,329
+So we moved everything into WatBot.
+
+4
+00:00:11,466 --> 00:00:15,200
+Every customer chat hits one shared inbox, assigned in one tap.
+
+5
+00:00:15,416 --> 00:00:19,582
+Deals glide across our sales pipeline, so zero follow-ups get missed.
+
+6
+00:00:19,798 --> 00:00:24,689
+And WatBot drafts AI replies straight from our knowledge base — I just review and send.
+
+7
+00:00:24,925 --> 00:00:28,851
+Calm mornings, faster replies. Try WatBot today.
+

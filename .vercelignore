@@ -1,0 +1,17 @@
+WatBot_Promotional_Video
+WatBot_Social_Media_Campaign
+WatBot_Product_Demo_Library
+WatBot_UGC_Campaign
+mcp-server
+docs
+supabase/.temp
+.env
+.env.*
+!.env.example
+!.env.local.example
+.next
+node_modules
+coverage
+*.tsbuildinfo
+
+WatBot_Neon_Explainer

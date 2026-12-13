@@ -1,0 +1,174 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f8fafc;
+      font-family: 'Inter', sans-serif;
+    }
+    .s04-hd {
+      position: absolute;
+      left: 120px;
+      top: 296px;
+      width: 650px;
+    }
+    .s04-kicker {
+      font-size: 28px;
+      font-weight: 800;
+      color: #15803d;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .s04-title {
+      font-size: 54px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+    .s04-board {
+      position: absolute;
+      left: 120px;
+      top: 432px;
+      width: 650px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    }
+    .s04-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+    .s04-head-title {
+      font-size: 31px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .s04-head-pill {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .s04-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      position: relative;
+    }
+    .s04-col {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 16px;
+      min-height: 410px;
+      position: relative;
+    }
+    .s04-col-lbl {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+    .s04-col-lbl.green {
+      color: #15803d;
+    }
+    .s04-slot-empty {
+      height: 156px;
+      border: 2px dashed #16a34a;
+      border-radius: 16px;
+      background: rgba(22, 163, 74, 0.05);
+      margin-bottom: 14px;
+    }
+    .s04-deal {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      min-height: 156px;
+      box-sizing: border-box;
+    }
+    .s04-deal.moving {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      box-shadow: 0 14px 30px rgba(22, 163, 74, 0.18);
+      position: relative;
+      z-index: 5;
+    }
+    .s04-deal-name {
+      font-size: 29px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .s04-deal-sub {
+      font-size: 28px;
+      font-weight: 600;
+      color: #334155;
+      line-height: 1.25;
+    }
+  </style>
+  <div id="root" data-composition-id="scene04" data-width="1080" data-height="1920">
+    <div id="s04-hd" class="clip s04-hd" data-start="0" data-duration="4.382">
+      <div class="s04-kicker">Sales Pipeline</div>
+      <div class="s04-title">Zero Missed Follow-Ups</div>
+    </div>
+
+    <div id="s04-board" class="clip s04-board" data-start="0" data-duration="4.382">
+      <div class="s04-head">
+        <span class="s04-head-title">Active Deals</span>
+        <span class="s04-head-pill">Kanban</span>
+      </div>
+
+      <div class="s04-cols">
+        <div class="s04-col">
+          <div class="s04-col-lbl">Qualified</div>
+          <div id="s04-moving-deal" class="clip s04-deal moving" data-start="0.1" data-duration="4.28">
+            <div class="s04-deal-name">Rahul Sharma</div>
+            <div class="s04-deal-sub">25 Seats · CRM</div>
+          </div>
+          <div class="s04-deal">
+            <div class="s04-deal-name">Amit Mehta</div>
+            <div class="s04-deal-sub">Demo Booked</div>
+          </div>
+        </div>
+
+        <div class="s04-col">
+          <div class="s04-col-lbl green">Proposal Sent</div>
+          <div class="s04-slot-empty"></div>
+          <div class="s04-deal">
+            <div class="s04-deal-name">Priya Verma</div>
+            <div class="s04-deal-sub">Renewal Quote</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s04-hd", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0);
+    tl.fromTo("#s04-board", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 0.08);
+    // Pure horizontal glide from left column top slot into exact row 1 dashed slot in Proposal Sent
+    tl.fromTo(
+      "#s04-moving-deal",
+      { x: 0, y: 0, scale: 1 },
+      { x: 308, y: 0, scale: 1.03, duration: 0.95, ease: "power3.inOut" },
+      1.10
+    );
+    tl.to("#s04-moving-deal", { scale: 1, duration: 0.22, ease: "power2.out" }, 2.05);
+    window.__timelines["scene04"] = tl;
+  </script>
+</template>

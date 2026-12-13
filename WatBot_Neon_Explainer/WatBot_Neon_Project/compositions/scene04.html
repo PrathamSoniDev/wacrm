@@ -1,0 +1,73 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #09090D; font-family: 'Inter', sans-serif; }
+    .s4-stage { position: absolute; inset: 0; }
+    .s4-glow { position: absolute; left: 50px; top: 470px; width: 840px; height: 840px; border-radius: 50%; background: radial-gradient(circle, rgba(34,197,94,0.20) 0%, rgba(168,85,247,0.10) 45%, rgba(0,0,0,0) 70%); }
+    .s4-kb { position: absolute; left: 165px; top: 478px; width: 600px; height: 58px; border-radius: 999px; background: #14151C; border: 2px solid #E6C667;
+      display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; color: #E6C667;
+      box-shadow: 0 0 28px rgba(230,198,103,0.35); z-index: 6; }
+    .s4-phone { position: absolute; left: 255px; top: 556px; width: 420px; height: 610px; border-radius: 52px; background: #111216;
+      border: 3px solid #2A2C34; box-shadow: 0 40px 100px rgba(0,0,0,0.75); }
+    .s4-scr { position: absolute; inset: 12px; border-radius: 42px; background: #FAF8F2; overflow: hidden; padding: 18px 20px; box-sizing: border-box; }
+    .s4-top { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; }
+    .s4-top img { width: 38px; height: 38px; }
+    .s4-cname { font-size: 22px; font-weight: 900; color: #0F172A; flex: 1; }
+    .s4-on { font-size: 16px; font-weight: 700; color: #15803D; background: #DCFCE7; border-radius: 999px; padding: 4px 10px; }
+    .s4-in { margin-top: 18px; background: #EAE6DC; color: #0F172A; border-radius: 18px 18px 18px 4px; padding: 14px 16px; font-size: 20px; line-height: 1.35; font-weight: 600; width: 88%; }
+    .s4-draft { margin-top: 16px; background: #ECFDF3; border: 2px solid #22C55E; border-radius: 18px; padding: 14px 16px; }
+    .s4-dtag { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: #15803D; letter-spacing: 0.08em; margin-bottom: 8px; }
+    .s4-dtxt { font-size: 20px; font-weight: 700; color: #0F172A; line-height: 1.35; }
+    .s4-btnwrap { position: relative; margin-top: 22px; height: 68px; display: flex; align-items: center; justify-content: center; }
+    .s4-rip { position: absolute; width: 320px; height: 66px; border-radius: 999px; border: 3px solid #22C55E; opacity: 0; }
+    .s4-btn { position: relative; width: 320px; height: 64px; border-radius: 999px; background: #16A34A; color: #FFFFFF; font-size: 22px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(22,163,74,0.35); z-index: 3; }
+    .s4-bl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    .s4-hitl { position: absolute; left: 185px; top: 1184px; width: 560px; height: 62px; border-radius: 999px; background: #E6C667; color: #1A1405;
+      font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; letter-spacing: 0.08em; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 32px rgba(230,198,103,0.55); z-index: 7; }
+  </style>
+  <div id="root" data-composition-id="scene04" data-width="1080" data-height="1920">
+    <div id="s4-stage" class="clip s4-stage" data-start="0" data-duration="5.625" data-layout-allow-overflow="true" data-layout-allow-overlap="true">
+      <div class="s4-glow"></div>
+      <div id="s4-kb" class="s4-kb">✦ KB · PRICING &amp; GST FAQ</div>
+      <div id="s4-phone" class="s4-phone">
+        <div class="s4-scr">
+          <div class="s4-top" data-layout-ignore="true">
+            <img src="assets/brand/watbot-icon.png" alt="WatBot" />
+            <div class="s4-cname">Rahul Sharma</div>
+            <div class="s4-on">● AI Ready</div>
+          </div>
+          <div id="s4-in" class="s4-in" data-layout-ignore="true">Do you support shared team inbox &amp; GST billing?</div>
+          <div id="s4-draft" class="s4-draft" data-layout-ignore="true">
+            <div class="s4-dtag">AI SUGGESTED REPLY</div>
+            <div id="s4-dtxt" class="s4-dtxt">Yes! WatBot includes a shared team inbox and GST invoices on all plans.</div>
+          </div>
+          <div class="s4-btnwrap">
+            <div id="s4-r1" class="s4-rip"></div>
+            <div id="s4-r2" class="s4-rip"></div>
+            <div id="s4-btn" class="s4-btn" style="font-size:28px"><span id="s4-b1" class="s4-bl">Approve &amp; Send</span><span id="s4-b2" class="s4-bl" style="opacity:0;color:#4ADE80">✓ Sent to Rahul</span></div>
+          </div>
+        </div>
+      </div>
+      <div id="s4-hitl" class="s4-hitl">✓ SENT · HUMAN IN THE LOOP</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s4-phone", { y: 40, scale: 0.94 }, { y: 0, scale: 1, duration: 0.45, ease: "power3.out" }, 0);
+    tl.fromTo("#s4-in", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 0.25);
+    tl.fromTo("#s4-kb", { opacity: 0, y: -24, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 0.7);
+    tl.fromTo("#s4-draft", { opacity: 0, y: 20, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out" }, 1.15);
+    tl.fromTo("#s4-dtxt", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 1.35);
+    tl.fromTo("#s4-btn", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 2.1);
+    // Tap click + dual concentric ripple (echoing reference 00:32)
+    tl.to("#s4-btn", { scale: 0.93, duration: 0.12, ease: "power2.in" }, 3.15);
+    tl.to("#s4-btn", { scale: 1.0, backgroundColor: "#0F172A", duration: 0.22, ease: "back.out(2)" }, 3.27);
+    tl.to("#s4-b1", { opacity: 0, duration: 0.12 }, 3.27);
+    tl.to("#s4-b2", { opacity: 1, duration: 0.14 }, 3.29);
+    tl.fromTo("#s4-r1", { opacity: 0.85, scale: 0.95 }, { opacity: 0, scale: 1.35, duration: 0.75, ease: "power2.out" }, 3.27);
+    tl.fromTo("#s4-r2", { opacity: 0.75, scale: 0.95 }, { opacity: 0, scale: 1.55, duration: 0.9, ease: "power2.out" }, 3.42);
+    tl.fromTo("#s4-hitl", { opacity: 0, y: 22, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(2)" }, 3.65);
+    window.__timelines["scene04"] = tl;
+  </script>
+</template>

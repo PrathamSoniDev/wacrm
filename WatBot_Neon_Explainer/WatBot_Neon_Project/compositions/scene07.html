@@ -1,0 +1,42 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #09090D; font-family: 'Inter', sans-serif; }
+    .s7-stage { position: absolute; inset: 0; }
+    .s7-glow { position: absolute; left: 90px; top: 440px; width: 780px; height: 780px; border-radius: 50%; background: radial-gradient(circle, rgba(34,197,94,0.22) 0%, rgba(230,198,103,0.12) 45%, rgba(0,0,0,0) 72%); }
+    .s7-ring { position: absolute; left: 335px; top: 530px; width: 260px; height: 260px; }
+    .s7-box { position: absolute; left: 155px; top: 535px; width: 620px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .s7-logo { width: 540px; height: auto; display: block; }
+    .s7-tag { font-family: 'Playfair Display', serif; font-style: italic; font-size: 46px; font-weight: 700; color: #FFFFFF; margin-top: 34px; }
+    .s7-tag span { color: #E6C667; }
+    .s7-cta { margin-top: 36px; background: linear-gradient(90deg, #E6C667 0%, #F5DA85 100%); color: #1A1405; border-radius: 999px; padding: 20px 38px;
+      font-size: 29px; font-weight: 900; box-shadow: 0 0 42px rgba(230,198,103,0.45); }
+    .s7-sub { margin-top: 28px; font-size: 30px; font-weight: 600; color: #D4D4D8; }
+  </style>
+  <div id="root" data-composition-id="scene07" data-width="1080" data-height="1920">
+    <div id="s7-stage" class="clip s7-stage" data-start="0" data-duration="7.583" data-layout-allow-overflow="true" data-layout-allow-overlap="true">
+      <div class="s7-glow"></div>
+      <svg id="s7-ring" class="s7-ring" viewBox="0 0 260 260">
+        <circle cx="130" cy="130" r="112" fill="none" stroke="#E6C667" stroke-width="5" stroke-dasharray="90 36"/>
+        <circle cx="130" cy="130" r="88" fill="none" stroke="#22C55E" stroke-width="4" stroke-dasharray="48 24"/>
+      </svg>
+      <div class="s7-box">
+        <img id="s7-logo" class="s7-logo" src="assets/brand/watbot-logo-dark.png" alt="WatBot By Sell Tech IND. Productions" />
+        <div id="s7-tag" class="s7-tag">Never miss a <span>WhatsApp lead.</span></div>
+        <div id="s7-cta" class="s7-cta">watbot.selltechindproductions.in</div>
+        <div id="s7-sub" class="s7-sub">Start your shared WhatsApp inbox today</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s7-ring", { opacity: 0.9, scale: 0.55, rotation: 0 }, { opacity: 1, scale: 1.15, rotation: 200, duration: 0.85, ease: "power3.out" }, 0);
+    tl.to("#s7-ring", { opacity: 0, scale: 1.45, duration: 0.35, ease: "power2.in" }, 0.88);
+    tl.fromTo("#s7-logo", { opacity: 0, scale: 0.84 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 0.65);
+    tl.fromTo("#s7-tag", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 1.15);
+    tl.fromTo("#s7-cta", { opacity: 0, y: 24, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 1.55);
+    tl.fromTo("#s7-sub", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 1.9);
+    tl.to("#s7-cta", { scale: 1.03, duration: 2.2, ease: "sine.inOut" }, 2.8);
+    tl.to("#s7-cta", { scale: 1.0, duration: 2.0, ease: "sine.inOut" }, 5.0);
+    window.__timelines["scene07"] = tl;
+  </script>
+</template>

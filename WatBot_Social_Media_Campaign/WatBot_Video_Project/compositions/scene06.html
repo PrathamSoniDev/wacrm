@@ -1,0 +1,272 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #030806;
+      font-family: 'Inter', sans-serif;
+    }
+    .s6-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 55%, rgba(0, 200, 117, 0.26) 0%, rgba(0, 59, 41, 0.62) 45%, #030806 86%);
+      z-index: 1;
+    }
+    .s6-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .s6-head-zone {
+      position: absolute;
+      left: 196px;
+      top: 294px;
+      width: 688px;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 8;
+    }
+    .s6-hl {
+      position: absolute;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .s6-everything {
+      font-size: 86px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+    .s6-connected {
+      font-size: 86px;
+      font-weight: 900;
+      color: #39ff71;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      text-shadow: 0 0 36px rgba(57, 255, 113, 0.6);
+    }
+    .s6-workspace {
+      font-size: 66px;
+      font-weight: 900;
+      line-height: 1.04;
+      color: #ffffff;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+    .s6-workspace span {
+      color: #39ff71;
+    }
+
+    /* Unified WatBot Dashboard Convergence cleanly inside [196..776] */
+    .s6-dash {
+      position: absolute;
+      left: 196px;
+      top: 495px;
+      width: 580px;
+      border-radius: 30px;
+      background: linear-gradient(160deg, rgba(8, 28, 21, 0.96), rgba(3, 10, 7, 0.98));
+      border: 2px solid rgba(57, 255, 113, 0.48);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.82), 0 0 50px rgba(0, 200, 117, 0.2);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 7;
+    }
+    .s6-modules-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .s6-mod-card {
+      padding: 22px;
+      border-radius: 22px;
+      background: rgba(0, 59, 41, 0.56);
+      border: 1.5px solid rgba(57, 255, 113, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .s6-mod-name {
+      color: #ffffff;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .s6-mod-sub {
+      color: #39ff71;
+      font-size: 29px;
+      font-weight: 600;
+    }
+
+    /* Animated Analytics Trajectory Card (Illustrative Trend, No Fake Metrics) */
+    .s6-graph-card {
+      padding: 24px 26px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(0, 200, 117, 0.38);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .s6-graph-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #ffffff;
+      font-size: 31px;
+      font-weight: 800;
+    }
+    .s6-graph-hdr span {
+      color: #39ff71;
+      font-size: 29px;
+    }
+    .s6-bars {
+      height: 210px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .s6-bar {
+      flex: 1;
+      border-radius: 14px 14px 6px 6px;
+      background: linear-gradient(180deg, #39ff71 0%, #00c875 48%, #003b29 100%);
+      box-shadow: 0 0 24px rgba(0, 200, 117, 0.3);
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene06" data-width="1080" data-height="1920">
+    <div class="s6-bg" data-layout-ignore></div>
+    <canvas id="s6-canvas" class="s6-canvas" width="1080" height="1920" data-layout-ignore></canvas>
+
+    <div class="s6-head-zone">
+      <div class="s6-hl" data-layout-allow-overlap>
+        <div id="s6-everything" class="s6-everything">EVERYTHING</div>
+      </div>
+      <div class="s6-hl" data-layout-allow-overlap>
+        <div id="s6-connected" class="s6-connected">CONNECTED.</div>
+      </div>
+      <div class="s6-hl" data-layout-allow-overlap>
+        <div id="s6-workspace" class="s6-workspace">ONE <span>SMARTER</span><br />WORKSPACE.</div>
+      </div>
+    </div>
+
+    <div id="s6-dash" class="s6-dash" data-layout-allow-caption-zone>
+      <div class="s6-modules-2x2">
+        <div id="s6-m1" class="s6-mod-card">
+          <div class="s6-mod-name">Conversations</div>
+          <div class="s6-mod-sub">Shared Inbox</div>
+        </div>
+        <div id="s6-m2" class="s6-mod-card">
+          <div class="s6-mod-name">Sales Pipeline</div>
+          <div class="s6-mod-sub">Deal Tracking</div>
+        </div>
+        <div id="s6-m3" class="s6-mod-card">
+          <div class="s6-mod-name">Broadcasts</div>
+          <div class="s6-mod-sub">Templates</div>
+        </div>
+        <div id="s6-m4" class="s6-mod-card">
+          <div class="s6-mod-name">Automation</div>
+          <div class="s6-mod-sub">AI & Flows</div>
+        </div>
+      </div>
+
+      <div class="s6-graph-card">
+        <div class="s6-graph-hdr">
+          <div>Activity & Reports</div>
+          <span>Real-Time Insights</span>
+        </div>
+        <div class="s6-bars">
+          <div id="s6-b1" class="s6-bar" style="height: 30%;"></div>
+          <div id="s6-b2" class="s6-bar" style="height: 46%;"></div>
+          <div id="s6-b3" class="s6-bar" style="height: 62%;"></div>
+          <div id="s6-b4" class="s6-bar" style="height: 78%;"></div>
+          <div id="s6-b5" class="s6-bar" style="height: 98%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rand = mulberry32(616);
+      const lines = Array.from({ length: 24 }, () => ({
+        x: 60 + rand() * 960,
+        y: rand() * 1920,
+        len: 120 + rand() * 220,
+        sp: 480 + rand() * 480,
+      }));
+      const canvas = document.getElementById("s6-canvas");
+      const ctx = canvas.getContext("2d");
+
+      function drawLines(t) {
+        ctx.clearRect(0, 0, 1080, 1920);
+        for (const l of lines) {
+          const cy = ((l.y - t * l.sp) % 2100 + 2100) % 2100 - 150;
+          const grad = ctx.createLinearGradient(l.x, cy, l.x, cy + l.len);
+          grad.addColorStop(0, "rgba(57, 255, 113, 0.78)");
+          grad.addColorStop(1, "rgba(0, 200, 117, 0)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(l.x, cy);
+          ctx.lineTo(l.x, cy + l.len);
+          ctx.stroke();
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const st = { t: 0 };
+      tl.fromTo(st, { t: 0 }, { t: 3, duration: 3, ease: "none", onUpdate: () => drawLines(st.t) }, 0);
+
+      // Converge 4 cards inward into unified dashboard
+      tl.fromTo("#s6-m1", { x: -90, y: -50, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.44, ease: "expo.out" }, 0.04);
+      tl.fromTo("#s6-m2", { x: 90, y: -50, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.44, ease: "expo.out" }, 0.08);
+      tl.fromTo("#s6-m3", { x: -90, y: 50, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.44, ease: "expo.out" }, 0.12);
+      tl.fromTo("#s6-m4", { x: 90, y: 50, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.44, ease: "expo.out" }, 0.16);
+
+      ["#s6-b1", "#s6-b2", "#s6-b3", "#s6-b4", "#s6-b5"].forEach((id, i) => {
+        tl.fromTo(id, { scaleY: 0.1, transformOrigin: "bottom center" }, { scaleY: 1, duration: 0.55, ease: "expo.out" }, 0.25 + i * 0.22);
+      });
+
+      // Headlines synced to VO: "Keep every interaction connected in one workspace."
+      tl.fromTo("#s6-everything", { scale: 0.55, opacity: 0, filter: "blur(10px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.36, ease: "expo.out" }, 0.0);
+      tl.fromTo("#s6-everything", { opacity: 1 }, { opacity: 0, scale: 1.12, duration: 0.14, ease: "power2.in", immediateRender: false }, 0.92);
+
+      tl.fromTo("#s6-connected", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.30, ease: "expo.out" }, 1.02);
+      tl.fromTo("#s6-connected", { opacity: 1 }, { opacity: 0, scale: 1.1, duration: 0.14, ease: "power2.in", immediateRender: false }, 1.88);
+
+      tl.fromTo("#s6-workspace", { scale: 0.78, opacity: 0, filter: "blur(10px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.34, ease: "expo.out" }, 1.98);
+
+      // Smooth pullback into Scene 07 finale
+      tl.fromTo("#s6-dash", { scale: 1, opacity: 1 }, { scale: 0.88, opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power3.in" }, 2.82);
+      tl.fromTo("#s6-workspace", { opacity: 1 }, { opacity: 0, scale: 0.92, duration: 0.16, ease: "power2.in", immediateRender: false }, 2.84);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene06"] = tl;
+      drawLines(0);
+      tl.seek(0);
+    })();
+  </script>
+</template>

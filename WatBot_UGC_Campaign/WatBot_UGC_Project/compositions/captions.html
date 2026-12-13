@@ -1,0 +1,133 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .cap-group {
+      position: absolute;
+      left: 120px;
+      top: 1110px;
+      width: 650px;
+      display: flex;
+      justify-content: center;
+      visibility: hidden;
+      opacity: 0;
+      overflow: visible;
+    }
+    .cap-pill {
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid rgba(34, 197, 94, 0.65);
+      border-radius: 18px;
+      padding: 16px 26px;
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.30);
+    }
+    .cap-pill span.hl {
+      color: #4ade80;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <div id="c1_g1" class="clip cap-group" data-start="0.25" data-duration="1.10" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">Ten <span class="hl">forty-two AM,</span></div>
+    </div>
+    <div id="c1_g2" class="clip cap-group" data-start="1.35" data-duration="1.359" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">and our team <span class="hl">WhatsApp</span></div>
+    </div>
+    <div id="c1_g3" class="clip cap-group" data-start="2.709" data-duration="1.229" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">was already a <span class="hl">mess.</span></div>
+    </div>
+
+    <div id="c2_g1" class="clip cap-group" data-start="4.154" data-duration="1.924" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">Pricing questions, <span class="hl">order updates,</span></div>
+    </div>
+    <div id="c2_g2" class="clip cap-group" data-start="6.078" data-duration="1.224" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">demo requests — <span class="hl">leads</span></div>
+    </div>
+    <div id="c2_g3" class="clip cap-group" data-start="7.302" data-duration="1.633" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">were <span class="hl">slipping</span> right through.</div>
+    </div>
+
+    <div id="c3_g1" class="clip cap-group" data-start="9.171" data-duration="1.396" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">So we moved <span class="hl">everything</span></div>
+    </div>
+    <div id="c3_g2" class="clip cap-group" data-start="10.567" data-duration="0.762" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">into <span class="hl">WatBot.</span></div>
+    </div>
+
+    <div id="c4_g1" class="clip cap-group" data-start="11.466" data-duration="1.163" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">Every <span class="hl">customer chat</span></div>
+    </div>
+    <div id="c4_g2" class="clip cap-group" data-start="12.629" data-duration="1.347" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">hits one <span class="hl">shared inbox,</span></div>
+    </div>
+    <div id="c4_g3" class="clip cap-group" data-start="13.976" data-duration="1.224" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">assigned in <span class="hl">one tap.</span></div>
+    </div>
+
+    <div id="c5_g1" class="clip cap-group" data-start="15.416" data-duration="1.25" data-layout-allow-caption-zone="true">
+      <div class="cap-pill"><span class="hl">Deals glide</span> across</div>
+    </div>
+    <div id="c5_g2" class="clip cap-group" data-start="16.666" data-duration="1.319" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">our <span class="hl">sales pipeline,</span></div>
+    </div>
+    <div id="c5_g3" class="clip cap-group" data-start="17.985" data-duration="1.597" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">zero missed <span class="hl">follow-ups.</span></div>
+    </div>
+
+    <div id="c6_g1" class="clip cap-group" data-start="19.798" data-duration="1.63" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">WatBot drafts <span class="hl">AI replies</span></div>
+    </div>
+    <div id="c6_g2" class="clip cap-group" data-start="21.428" data-duration="1.698" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">from our <span class="hl">knowledge base</span> —</div>
+    </div>
+    <div id="c6_g3" class="clip cap-group" data-start="23.126" data-duration="1.563" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">I just <span class="hl">review and send.</span></div>
+    </div>
+
+    <div id="c7_g1" class="clip cap-group" data-start="24.925" data-duration="2.506" data-layout-allow-caption-zone="true">
+      <div class="cap-pill"><span class="hl">Calm mornings,</span> faster replies.</div>
+    </div>
+    <div id="c7_g2" class="clip cap-group" data-start="27.431" data-duration="1.42" data-layout-allow-caption-zone="true">
+      <div class="cap-pill">Try <span class="hl">WatBot</span> today.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const cues = [
+      ["#c1_g1", 0.25, 1.35],
+      ["#c1_g2", 1.35, 2.709],
+      ["#c1_g3", 2.709, 3.938],
+      ["#c2_g1", 4.154, 6.078],
+      ["#c2_g2", 6.078, 7.302],
+      ["#c2_g3", 7.302, 8.935],
+      ["#c3_g1", 9.171, 10.567],
+      ["#c3_g2", 10.567, 11.329],
+      ["#c4_g1", 11.466, 12.629],
+      ["#c4_g2", 12.629, 13.976],
+      ["#c4_g3", 13.976, 15.200],
+      ["#c5_g1", 15.416, 16.666],
+      ["#c5_g2", 16.666, 17.985],
+      ["#c5_g3", 17.985, 19.582],
+      ["#c6_g1", 19.798, 21.428],
+      ["#c6_g2", 21.428, 23.126],
+      ["#c6_g3", 23.126, 24.689],
+      ["#c7_g1", 24.925, 27.431],
+      ["#c7_g2", 27.431, 28.851],
+    ];
+    for (const [sel, start, end] of cues) {
+      tl.set(sel, { visibility: "visible", opacity: 0 }, start);
+      tl.fromTo(sel, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" }, start);
+      tl.to(sel, { opacity: 0, duration: 0.10, ease: "power2.in" }, Math.max(start + 0.14, end - 0.10));
+      tl.set(sel, { opacity: 0, visibility: "hidden" }, end);
+    }
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

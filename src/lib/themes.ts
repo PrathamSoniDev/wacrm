@@ -23,7 +23,7 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "violet";
+export const DEFAULT_THEME: ThemeId = "emerald";
 
 export const STORAGE_KEY = "wacrm.theme";
 
@@ -76,8 +76,8 @@ export const THEMES: ReadonlyArray<ThemeMeta> = [
   {
     id: "emerald",
     name: "Emerald",
-    tagline: "Growth-coded, nods at messaging without copying WhatsApp green.",
-    swatch: "oklch(0.62 0.16 162)",
+    tagline: "WatBot signature WhatsApp-inspired green.",
+    swatch: "oklch(0.62 0.17 152)",
   },
   {
     id: "cobalt",

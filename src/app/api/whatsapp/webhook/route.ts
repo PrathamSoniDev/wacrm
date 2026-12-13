@@ -396,6 +396,19 @@ async function processWebhook(body: { entry?: WhatsAppWebhookEntry[] }) {
 
       const config = configRows[0]
 
+      // Best-effort webhook activity timestamp for Super Admin monitoring.
+      try {
+        await supabaseAdmin()
+          .from('whatsapp_config')
+          .update({
+            last_webhook_at: new Date().toISOString(),
+            last_webhook_error: null,
+          })
+          .eq('id', config.id)
+      } catch {
+        // Non-blocking telemetry
+      }
+
       const decryptedAccessToken = decrypt(config.access_token)
 
       for (let i = 0; i < value.messages.length; i++) {

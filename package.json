@@ -2,16 +2,16 @@
   "name": "wacrm",
   "version": "0.8.0",
   "private": true,
-  "description": "Self-hostable CRM template for WhatsApp built on Next.js and Supabase — shared inbox, contacts, sales pipelines, broadcasts, and no-code automations.",
+  "description": "WatBot – WhatsApp CRM & Business Automation Platform by Sell Tech IND. Productions — shared inbox, contacts, sales pipelines, broadcasts, workflows, and AI replies.",
   "license": "MIT",
-  "author": "Arnas Donauskas",
-  "homepage": "https://github.com/ArnasDon/wacrm",
+  "author": "Sell Tech IND. Productions",
+  "homepage": "https://selltechindproductions.in/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ArnasDon/wacrm.git"
+    "url": "git+https://github.com/PrathamSoniDev/wacrm.git"
   },
   "bugs": {
-    "url": "https://github.com/ArnasDon/wacrm/issues"
+    "url": "https://github.com/PrathamSoniDev/wacrm/issues"
   },
   "keywords": [
     "crm",
@@ -60,6 +60,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "recharts": "^3.10.1",
+    "resend": "^6.43.0",
     "shadcn": "^4.21.4",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",

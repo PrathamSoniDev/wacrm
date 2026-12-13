@@ -30,7 +30,9 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from '@/components/ui/accordion';
+import { SHOW_META_APP_SETUP_GUIDE } from './settings-sections';
 import type { WhatsAppConfig as WhatsAppConfigType } from '@/types';
+import { getSiteUrl } from '@/lib/brand';
 
 const MASKED_TOKEN = '••••••••••••••••';
 
@@ -138,7 +140,7 @@ export function WhatsAppConfig() {
   const webhookUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}/api/whatsapp/webhook`
-      : '';
+      : `${getSiteUrl()}/api/whatsapp/webhook`;
 
   const fetchConfig = useCallback(async (acctId: string) => {
     setLoading(true);
@@ -545,7 +547,13 @@ export function WhatsAppConfig() {
         title={t("title")}
         description={t("description")}
       />
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+      <div
+        className={
+          SHOW_META_APP_SETUP_GUIDE
+            ? 'grid gap-6 lg:grid-cols-[1fr_380px]'
+            : 'max-w-3xl space-y-6'
+        }
+      >
       {/* Main config form */}
       <div className="space-y-6">
         {/* Corrupted-token reset banner */}
@@ -974,8 +982,9 @@ export function WhatsAppConfig() {
       </div>
 
       {/* Setup Instructions Sidebar */}
-      <div>
-        <Card>
+      {SHOW_META_APP_SETUP_GUIDE ? (
+        <div>
+          <Card>
           <CardHeader>
             <CardTitle className="text-foreground text-base">{t('setupInstructions')}</CardTitle>
             <CardDescription className="text-muted-foreground">
@@ -1066,7 +1075,8 @@ export function WhatsAppConfig() {
             </div>
           </CardContent>
         </Card>
-      </div>
+        </div>
+      ) : null}
     </div>
     </section>
   );

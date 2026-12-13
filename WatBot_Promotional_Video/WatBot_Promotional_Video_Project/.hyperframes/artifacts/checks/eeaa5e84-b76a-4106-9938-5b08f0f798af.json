@@ -1,0 +1,1170 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": false,
+    "errorCount": 2,
+    "warningCount": 23,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "5 tl.fromTo() calls target \"#s1-too-many\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s1-too-many",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene01.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s1-streak\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s1-streak",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene01.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.96s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s1-customer\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s1-customer",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene01.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s1-conv-block\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s1-conv-block",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene01.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.98s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "5 tl.fromTo() calls target \"#s1-conv-line\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s1-conv-line",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene01.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 2.75s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s2-theres\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s2-theres",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene02.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.06s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s2-smarter-box\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s2-smarter-box",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene02.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.98s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s2-laser\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s2-laser",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene02.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s2-reveal-wrap\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s2-reveal-wrap",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene02.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.98s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_non_transform_motion",
+        "severity": "error",
+        "message": "GSAP tween on \"#s2-laser\" uses motion that snaps to integer device pixels: left. Layout and text-reflow properties snap during browser layout; roundProps rounds the tween value. Slow motion or an ease-out tail then stutters under the seek-by-frame capture engine. Animate transforms (x/y/scale/opacity) instead.",
+        "selector": "#s2-laser",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene02.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "replace left with the transform equivalent (x), e.g. tl.fromTo(\"#s2-laser\", { x: -1300 }, { x: 0, ...yourAnimation }). Transforms interpolate sub-pixel and stay smooth at any speed."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s3-one-platform\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s3-one-platform",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s3-every-conv\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s3-every-conv",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.98s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s3-row-2\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s3-row-2",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 2.67s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s4-p1\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s4-p1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s4-p2\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s4-p2",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.98s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s4-sweep-bar\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s4-sweep-bar",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s4-p3\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s4-p3",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.98s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s4-p4\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s4-p4",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 2.98s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_non_transform_motion",
+        "severity": "error",
+        "message": "GSAP tween on \"#s4-sweep-bar\" uses motion that snaps to integer device pixels: left. Layout and text-reflow properties snap during browser layout; roundProps rounds the tween value. Slow motion or an ease-out tail then stutters under the seek-by-frame capture engine. Animate transforms (x/y/scale/opacity) instead.",
+        "selector": "#s4-sweep-bar",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "replace left with the transform equivalent (x), e.g. tl.fromTo(\"#s4-sweep-bar\", { x: -1300 }, { x: 0, ...yourAnimation }). Transforms interpolate sub-pixel and stay smooth at any speed."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s5-make-comm\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s5-make-comm",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene05.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.04s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s5-intel-wrap\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s5-intel-wrap",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene05.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.98s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s6-everything\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s6-everything",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene06.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s6-connected\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s6-connected",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene06.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.98s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s7-meet\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s7-meet",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene07.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.04s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s7-burst\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s7-burst",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Promotional_Video\\WatBot_Promotional_Video_Project\\compositions\\scene07.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      }
+    ],
+    "filesScanned": 8
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 2,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 1.611,
+        "selector": "#s1-conv-line",
+        "message": "Nowrap text is wider than its container.",
+        "rect": {
+          "left": 174.24,
+          "top": 699.78,
+          "right": 815.74,
+          "bottom": 773.22,
+          "width": 641.5,
+          "height": 73.44
+        },
+        "containerSelector": "#s1-conv-block",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 186.45,
+          "top": 645.78,
+          "right": 821.53,
+          "bottom": 854.22,
+          "width": 635.08,
+          "height": 208.44
+        },
+        "overflow": {
+          "left": 12.21
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene01.html",
+        "bbox": {
+          "x": 174.24,
+          "y": 699.78,
+          "width": 641.5,
+          "height": 73.44
+        },
+        "firstSeen": 1.611,
+        "lastSeen": 1.611,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.611
+        ]
+      },
+      {
+        "code": "clipped_text",
+        "severity": "info",
+        "time": 11.278,
+        "selector": "#s3-row-1 > div:nth-of-type(2) > div:nth-of-type(2)",
+        "message": "Text content is clipped by its own box.",
+        "rect": {
+          "left": 224,
+          "top": 665,
+          "right": 590.11,
+          "bottom": 694,
+          "width": 366.11,
+          "height": 29
+        },
+        "text": "Interested in enterprise onboarding",
+        "fixHint": "Text is 366px x 29px inside 366px x 29px and overflows by up to 38px; widen the text box to at least ~404px, or allow wrapping with max-width/fitTextFontSize.",
+        "overflow": {
+          "right": 38
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 224,
+          "y": 665,
+          "width": 366.11,
+          "height": 29
+        },
+        "firstSeen": 11.278,
+        "lastSeen": 11.278,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.278
+        ]
+      }
+    ],
+    "duration": 29,
+    "samples": [
+      1.611,
+      4.833,
+      8.056,
+      11.278,
+      14.5,
+      17.722,
+      20.944,
+      24.167,
+      27.389
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 2,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.611,
+      8.056,
+      14.5,
+      20.944,
+      27.389
+    ],
+    "checked": 19,
+    "passed": 19
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 9,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 3 text elements stay under it for 0.5 s or more, the smallest \"New Lead\" at 24 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "New Lead",
+        "selector": "#s1-pings > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene01.html",
+        "bbox": {
+          "x": 265.77,
+          "y": 821.3,
+          "width": 118.84,
+          "height": 29
+        },
+        "time": 2.5,
+        "times": [
+          2.5,
+          2.5,
+          2.5
+        ],
+        "fontPx": 24,
+        "floorPx": 28,
+        "seconds": 1.5,
+        "elements": [
+          {
+            "selector": "#s1-pings > span:nth-of-type(1)",
+            "text": "New Lead",
+            "fontPx": 24,
+            "time": 2.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "#s1-pings > span:nth-of-type(2)",
+            "text": "Order Query",
+            "fontPx": 24,
+            "time": 2.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "#s1-pings > span:nth-of-type(3)",
+            "text": "Support",
+            "fontPx": 24,
+            "time": 2.5,
+            "seconds": 1.5
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 10 text elements stay under it for 0.5 s or more, the smallest \"Live Sync\" at 22 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Live Sync",
+        "selector": "div.s3-ui-badge",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 606.92,
+          "y": 563.07,
+          "width": 127.36,
+          "height": 25.67
+        },
+        "time": 8.25,
+        "times": [
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25
+        ],
+        "fontPx": 21.72,
+        "floorPx": 28,
+        "seconds": 3.75,
+        "elements": [
+          {
+            "selector": "div.s3-ui-badge",
+            "text": "Live Sync",
+            "fontPx": 21.72,
+            "time": 8.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s3-row-1 > div:nth-of-type(1)",
+            "text": "AK",
+            "fontPx": 21.72,
+            "time": 8.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s3-row-1 > div:nth-of-type(3)",
+            "text": "New Lead",
+            "fontPx": 21.72,
+            "time": 8.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s3-row-2 > div:nth-of-type(1)",
+            "text": "PS",
+            "fontPx": 21.72,
+            "time": 8.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s3-row-2 > div:nth-of-type(3)",
+            "text": "Qualified",
+            "fontPx": 21.72,
+            "time": 8.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s3-row-3 > div:nth-of-type(1)",
+            "text": "RM",
+            "fontPx": 21.72,
+            "time": 8.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s3-row-3 > div:nth-of-type(3)",
+            "text": "Team",
+            "fontPx": 21.72,
+            "time": 8.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s3-row-1 > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Interested in enterprise onboarding",
+            "fontPx": 23.69,
+            "time": 8.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s3-row-2 > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Confirmed pricing demo slot",
+            "fontPx": 23.69,
+            "time": 8.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s3-row-3 > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Assigned to Sales Team",
+            "fontPx": 23.69,
+            "time": 8.25,
+            "seconds": 3.75
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"COLLABORATE WITH YOUR TEAM.\" (4 words) is on screen 0.66 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "COLLABORATE WITH YOUR TEAM.",
+        "selector": "#s3-f3 > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 199,
+          "y": 1188.09,
+          "width": 484.95000000000005,
+          "height": 35
+        },
+        "time": 11.336,
+        "words": 4,
+        "seconds": 0.664,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 11,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 11.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 11.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 11.375,
+            "opacity": 0.76,
+            "heightPx": 35
+          },
+          {
+            "time": 11.5,
+            "opacity": 0.99,
+            "heightPx": 35
+          },
+          {
+            "time": 11.625,
+            "opacity": 1,
+            "heightPx": 35
+          },
+          {
+            "time": 11.75,
+            "opacity": 1,
+            "heightPx": 35
+          },
+          {
+            "time": 11.875,
+            "opacity": 1,
+            "heightPx": 35
+          },
+          {
+            "time": 12,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 12.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 12.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"LESS MANUAL WORK.\" (3 words) is on screen 0.77 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "LESS MANUAL WORK.",
+        "selector": "#s4-less-manual",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene04.html",
+        "bbox": {
+          "x": 204.38,
+          "y": 367.2,
+          "width": 491.23,
+          "height": 145.59999999999997
+        },
+        "time": 13.234,
+        "words": 3,
+        "seconds": 0.766,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 12.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.25,
+            "opacity": 1,
+            "heightPx": 146
+          },
+          {
+            "time": 13.375,
+            "opacity": 1,
+            "heightPx": 146
+          },
+          {
+            "time": 13.5,
+            "opacity": 1,
+            "heightPx": 146
+          },
+          {
+            "time": 13.625,
+            "opacity": 1,
+            "heightPx": 146
+          },
+          {
+            "time": 13.75,
+            "opacity": 1,
+            "heightPx": 146
+          },
+          {
+            "time": 13.875,
+            "opacity": 1,
+            "heightPx": 146
+          },
+          {
+            "time": 14,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 14.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 14.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"BETTER CUSTOMER EXPERIENCES.\" (3 words) is on screen 0.73 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "BETTER CUSTOMER EXPERIENCES.",
+        "selector": "#s5-c3 > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene05.html",
+        "bbox": {
+          "x": 187,
+          "y": 908.43,
+          "width": 514.03,
+          "height": 36
+        },
+        "time": 21.273,
+        "words": 3,
+        "seconds": 0.727,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 21,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 21.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 21.25,
+            "opacity": 0.34,
+            "heightPx": 36
+          },
+          {
+            "time": 21.375,
+            "opacity": 0.93,
+            "heightPx": 36
+          },
+          {
+            "time": 21.5,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 21.625,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 21.75,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 21.875,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 22,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 22.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 22.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"CHAT.\" (1 word) is on screen 0.50 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "CHAT.",
+        "selector": "#s7-w1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene07.html",
+        "bbox": {
+          "x": 129.41,
+          "y": 846.8,
+          "width": 150.74999999999997,
+          "height": 54
+        },
+        "time": 28.508,
+        "words": 1,
+        "seconds": 0.496,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 28.25,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 28.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 28.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 28.625,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 28.75,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 28.875,
+            "opacity": 1,
+            "heightPx": 54
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"AUTOMATE.\" (1 word) is on screen 0.50 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "AUTOMATE.",
+        "selector": "#s7-w2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene07.html",
+        "bbox": {
+          "x": 298.16,
+          "y": 846.8,
+          "width": 291.11999999999995,
+          "height": 54
+        },
+        "time": 28.508,
+        "words": 1,
+        "seconds": 0.496,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 28.25,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 28.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 28.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 28.625,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 28.75,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 28.875,
+            "opacity": 1,
+            "heightPx": 54
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"GROW.\" (1 word) is on screen 0.50 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "GROW.",
+        "selector": "#s7-w3",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene07.html",
+        "bbox": {
+          "x": 607.28,
+          "y": 846.8,
+          "width": 163.29999999999995,
+          "height": 54
+        },
+        "time": 28.508,
+        "words": 1,
+        "seconds": 0.496,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 28.25,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 28.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 28.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 28.625,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 28.75,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 28.875,
+            "opacity": 1,
+            "heightPx": 54
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"BY SELL TECH IND. PRODUCTIONS\" (5 words) is on screen 0.50 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "BY SELL TECH IND. PRODUCTIONS",
+        "selector": "#s7-company",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene07.html",
+        "bbox": {
+          "x": 145.73,
+          "y": 950.8,
+          "width": 608.54,
+          "height": 35
+        },
+        "time": 28.508,
+        "words": 5,
+        "seconds": 0.496,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 28.25,
+            "opacity": 0.95,
+            "heightPx": 35
+          },
+          {
+            "time": 28.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 28.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 28.625,
+            "opacity": 1,
+            "heightPx": 35
+          },
+          {
+            "time": 28.75,
+            "opacity": 1,
+            "heightPx": 35
+          },
+          {
+            "time": 28.875,
+            "opacity": 1,
+            "heightPx": 35
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 232
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

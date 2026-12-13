@@ -1,213 +1,189 @@
-# wacrm — open-source WhatsApp CRM
-
-> Free, MIT-licensed, self-hosted CRM for WhatsApp® — shared inbox,
-> contacts, sales pipelines, broadcasts, and no-code automations on the
-> official WhatsApp Business API. Fork it, brand it, host it.
-
-**Website and docs: [wacrm.tech](https://wacrm.tech)** ·
-[Docs](https://wacrm.tech/docs) ·
-[Compare with Kommo, Trengo, Chatwoot and others](https://wacrm.tech/alternatives) ·
-[Guides](https://wacrm.tech/blog)
-
 <p align="center">
-  <a href="https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST">
-    <img src="./.github/assets/hostinger-deploy.png" alt="Ship your Node.js app in one click — Deploy to Hostinger" width="900">
-  </a>
+  <img src="./public/brand/watbot-logo.png" alt="WatBot – By Sell Tech IND. Productions" width="380" />
 </p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-violet.svg)](./LICENSE)
-[![CI](https://github.com/ArnasDon/wacrm/actions/workflows/ci.yml/badge.svg)](https://github.com/ArnasDon/wacrm/actions/workflows/ci.yml)
-[![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org)
-[![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-3ecf8e?logo=supabase)](https://supabase.com)
-[![Stars](https://img.shields.io/github/stars/ArnasDon/wacrm?style=social)](https://github.com/ArnasDon/wacrm/stargazers)
+# WatBot – By Sell Tech IND. Productions
 
-This repo is the product — clone or fork it to run your own CRM. The
-website, self-host docs and comparison guides are at
-[wacrm.tech](https://wacrm.tech).
+> **WhatsApp CRM & Business Automation Platform** — Shared Team Inbox, Contact CRM, Sales Pipelines, Template Broadcasts, No-Code Automations, Visual Flows, AI-Assisted Replies, Super Admin Panel, and Automated Monthly Resend Reports on the official WhatsApp Business Cloud API.
 
-> **Not to be confused with** the WACRM Chrome extension, the WACRM
-> Shopify app or wacrm.net. Those are separate products with a similar
-> name; this project is the open-source one at wacrm.tech.
+- **Developer:** Sell Tech IND. Productions
+- **Official Website:** [https://selltechindproductions.in/](https://selltechindproductions.in/)
+- **Support Email:** [info@selltechindproductions.in](mailto:info@selltechindproductions.in)
+- **Phone / WhatsApp Support:** +91 8107734889 ([Chat on WhatsApp](https://wa.me/918107734889))
+- **Repository:** [https://github.com/PrathamSoniDev/wacrm](https://github.com/PrathamSoniDev/wacrm)
 
-## How wacrm compares
+---
 
-| | wacrm | Hosted WhatsApp CRMs (Kommo, Trengo, respond.io, WATI) |
-|---|---|---|
-| Licence | MIT, free | Proprietary subscription |
-| Where your data lives | Your own Supabase project | The vendor's cloud |
-| Per-seat fees | None | Usually per seat or per plan tier |
-| WhatsApp connection | Official Business API (Cloud API) | Official Business API |
-| Public API | Included | Often limited to higher plans |
+## Core Platform Features
 
-Detailed, sourced head-to-heads, including where each competitor is
-the better pick: [wacrm vs Kommo](https://wacrm.tech/blog/wacrm-vs-kommo) ·
-[vs Trengo](https://wacrm.tech/blog/wacrm-vs-trengo) ·
-[vs Chatwoot](https://wacrm.tech/blog/wacrm-vs-chatwoot) ·
-[vs respond.io](https://wacrm.tech/blog/wacrm-vs-respond-io) ·
-[vs WATI](https://wacrm.tech/blog/wacrm-vs-wati) ·
-[vs Interakt](https://wacrm.tech/blog/wacrm-vs-interakt) ·
-[best open-source WhatsApp CRMs](https://wacrm.tech/blog/best-open-source-whatsapp-crm)
+- **Public Brand Website (`/`, `/about`, `/support`, `/privacy`, `/terms`)** — Marketing homepage with product preview, feature cards, industry solutions, security overview, FAQ, SEO metadata, `sitemap.xml`, and `robots.txt`.
+- **Global Floating WhatsApp Support Button** — Direct one-click WhatsApp support (`+91 8107734889`) across public and authenticated pages.
+- **Shared Team Inbox (`/inbox`)** — Multi-agent WhatsApp Cloud API inbox with assignments, status filters, media mirroring, reactions, quick replies, and 24-hour window indicators.
+- **Contact CRM (`/contacts`)** — Phone & BSUID deduplication, tags, custom fields, internal notes, and CSV bulk import.
+- **Sales Pipelines (`/pipelines`)** — Customizable Kanban pipelines, stages, currency settings, and deal conversion tracking.
+- **Broadcast Campaigns (`/broadcasts`)** — Meta-approved template campaigns with variable personalization and live delivery/read/reply metrics.
+- **Automations & Visual Flows (`/automations`, `/flows`)** — Triggered multi-step automations and node-based interactive button/list flows.
+- **AI Assistant & Knowledge Base (`/agents`)** — Bring-your-own OpenAI, Anthropic, or OpenAI-compatible key for inbox reply drafts, bounded auto-reply bots, human handoff summaries, and FTS/pgvector knowledge retrieval.
+- **Public REST API (`/api/v1`) & Outbound Webhooks** — Scoped API keys and HMAC-signed webhooks.
+- **Platform Super Admin Panel (`/admin`)** — Protected platform-wide administration dashboard for workspace management, user suspension, WhatsApp integration monitoring, analytics + CSV export, platform settings, audit logs, and monthly report oversight.
+- **Automated Monthly Reports via Resend** — Scheduled monthly workspace performance emails sent on the 1st of each month at ~9:00 AM in the workspace's configured timezone (default `Asia/Kolkata`), with idempotent delivery history and manual retry.
 
-## What you get out of the box
+---
 
-- **Shared inbox** on the official WhatsApp Business API — multiple
-  agents working one number, per-conversation assignment, status, and
-  notes.
-- **Contacts + tags + custom fields**, CSV import, deduplication.
-- **Sales pipelines** (Kanban) with deals linked to conversations.
-- **Broadcasts** with Meta-approved templates, delivery + read
-  tracking, per-recipient variable substitution.
-- **No-code automations** — triggers on inbound messages, new
-  contacts, keywords, or schedule; conditional branches, waits,
-  tags, webhooks. Visual builder.
-- **AI reply assistant** — bring your own OpenAI or Anthropic key
-  (stored encrypted; no per-seat AI fee, your data stays yours).
-  One-click AI-drafted replies in the inbox, plus an optional
-  auto-reply bot with a per-conversation cap and clean human handoff.
-  Add a **knowledge base** (FAQs, policies, product docs) and it
-  answers from your own content — hybrid retrieval (Postgres full-text,
-  or semantic pgvector when an embeddings key is set).
-- **Real-time dashboard** — response times, daily volume, pipeline
-  value, cross-module activity feed.
-- **Team accounts** — invite teammates by link, role-based access
-  (owner / admin / agent / viewer), ownership transfer. Every install
-  is account-scoped, so one shared inbox can be staffed by a whole
-  team. Solo use stays single-user with zero setup.
-- **Account management** — email, password, avatar, global sign-out.
-- **Public REST API** (`/api/v1`) with scoped, revocable API keys —
-  build your own automations on top of your CRM. See
-  [docs/public-api.md](./docs/public-api.md).
-- **MCP server** — drive your CRM from Claude, Cursor, and other AI
-  assistants over the [Model Context Protocol](https://modelcontextprotocol.io).
-  Read-only by default, opt-in writes. See [docs/mcp.md](./docs/mcp.md)
-  (server in [`mcp-server/`](./mcp-server)).
-
-## Why fork this?
-
-This is a **template**, not a product. Forking means you get:
-
-- **Full ownership** — your code, your Supabase project, your domain,
-  your data. No SaaS lock-in, no seat pricing, no trust dance.
-- **Full customisation** — add the fields your team needs, remove the
-  modules you don't, redesign anything. The stack is boring on
-  purpose (Next.js + Supabase + Tailwind) so the learning curve is
-  short.
-- **Zero ops to start** — [Hostinger](https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST)
-  Managed Node.js deploys a fork in a few clicks. No Docker, no
-  Kubernetes, no infra team needed.
-  ([See below ↓](#-deploy-on-hostinger-recommended))
-- **Real security primitives** — token encryption (AES-256-GCM), RLS
-  on every table, HMAC-verified webhooks, CSP, rate limiting, CI
-  typecheck/build on every PR.
-
-Not a framework. Not an SDK. A concrete, working CRM you can stand up
-in an afternoon and make yours.
-
-## Quick start
+## Quick Start
 
 ```bash
-# Fork on GitHub first: https://github.com/ArnasDon/wacrm → Fork
-git clone https://github.com/<your-username>/wacrm.git
+git clone https://github.com/PrathamSoniDev/wacrm.git
 cd wacrm
 npm install
-cp .env.local.example .env.local   # fill in Supabase + Meta creds
+cp .env.example .env.local
 npm run dev
 ```
 
-Open <http://localhost:3000>. You'll be redirected to `/login` (or
-`/dashboard` if already signed in).
+Open `http://localhost:3000` for the public WatBot homepage, `/login` or `/signup` to authenticate, `/dashboard` for the workspace CRM, and `/admin` for the Platform Super Admin panel.
 
-The UI ships in English, Korean, Brazilian Portuguese and Spanish — set
-`NEXT_PUBLIC_APP_LOCALE` to `en`, `ko`, `pt` or `es` in `.env.local`
-(catalogues live in `messages/`).
+---
 
-Prefer containers? See [docs/docker.md](./docs/docker.md) for the
-Dockerfile + Docker Compose setup.
+## Database Migrations (Supabase)
 
-## 🚀 Deploy on Hostinger (recommended)
+Apply all SQL migrations in `supabase/migrations/` in numeric order (`001_initial_schema.sql` through `061_platform_admin_and_reports.sql`):
 
-<p align="center">
-  <a href="https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST">
-    <img src="./.github/assets/hostinger-deploy.png" alt="Ship your Node.js app in one click — Deploy to Hostinger" width="1000">
-  </a>
-</p>
-<p align="center">
-  <a href="https://wacrm.tech/docs/deployment-hostinger">
-    <img src="https://img.shields.io/badge/Step--by--step_guide-wacrm.tech%2Fdocs-111?style=for-the-badge" alt="Step-by-step guide" height="44">
-  </a>
-</p>
+```bash
+supabase db push
+```
 
-**wacrm is built to run on [Hostinger](https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST).**
-It's the path we test, document, and recommend — and the fastest way
-to get a production-grade CRM live without owning a VPS or a
-Kubernetes cluster.
+Migration `061_platform_admin_and_reports.sql` adds:
+- `accounts.status` (`active` / `suspended`) and `profiles.is_suspended` (with trigger guards against client-side privilege/suspension tampering)
+- `whatsapp_config.last_webhook_at` & `last_webhook_error`
+- `platform_admins`, `platform_settings`, `platform_activity_logs`
+- `monthly_report_preferences` & `monthly_report_history` (with a partial unique index `idx_monthly_report_unique_scheduled` preventing duplicate monthly sends)
 
-### Why Hostinger?
+---
 
-| | |
-|---|---|
-| **One-click Git deploy** | Connect your fork, push to `main`, Hostinger builds and ships it. No SSH, no Docker, no CI to wire up — this repo's own `main` deploys this way. |
-| **Managed Node.js** | Next.js 16 (App Router, server actions, ISR) runs out of the box on [Premium, Business, and Cloud](https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST) shared plans. You don't manage Node versions, processes, or reverse proxies. |
-| **Free SSL + free domain** | Automatic Let's Encrypt on your custom domain (or a free one included with annual plans). HTTPS is on by default — required for the WhatsApp Business webhook. |
-| **Global CDN + LiteSpeed** | Static assets cached at the edge, dynamic routes served from LiteSpeed. Snappy dashboards out of the box, no Cloudflare setup required. |
-| **Env vars + logs in hPanel** | Set `SUPABASE_*`, `WHATSAPP_*`, and `ENCRYPTION_KEY` from the panel — no `.env` on the server. Live application logs in the same UI. |
-| **DDoS protection + daily backups** | Built-in, no add-ons. The webhook endpoint is a public target — having protection at the edge matters. |
-| **Cheaper than a VPS** | Plans start at a few dollars a month — order-of-magnitude less than a comparable managed Node.js host, and you don't pay extra for the database (that's Supabase). |
-| **24/7 human support** | Live chat support in 20+ languages — useful when your CRM is the thing your team relies on to talk to customers. |
+## Environment Variables
 
-### The 60-second version
+See `.env.example` and `.env.local.example` for the full reference:
 
-1. **Fork** this repo on GitHub.
-2. In **hPanel → Websites → Create**, pick **Node.js** and connect
-   your fork.
-3. Paste your Supabase + Meta env vars into hPanel.
-4. Push to `main`. Hostinger builds and serves it. Done.
+| Variable | Required | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase anonymous public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-only Supabase service-role key (never expose to client) |
+| `ENCRYPTION_KEY` | Yes | 64-char hex AES-256-GCM key for WhatsApp tokens & BYOK AI keys |
+| `META_APP_SECRET` | Yes (WhatsApp) | Meta App Secret for `X-Hub-Signature-256` verification |
+| `META_APP_ID` | Optional | Required for image-header template resumable uploads |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical production URL (`https://watbot.selltechindproductions.in`) |
+| `NEXT_PUBLIC_APP_LOCALE` | Optional | UI locale (`en`, `pt`, `es`, `ko`; defaults to `en`) |
+| `ALLOWED_INVITE_HOSTS` | Optional | Comma-separated host allowlist for invite link generation |
+| `PLATFORM_SUPER_ADMIN_USER_IDS` | Optional | Comma-separated Supabase Auth UUIDs for initial Super Admin bootstrap |
+| `PLATFORM_SUPER_ADMIN_EMAILS` | Optional | Comma-separated verified emails for initial Super Admin bootstrap |
+| `RESEND_API_KEY` | For Reports | Server-only Resend API key (`re_...`, configure in `production` only) |
+| `RESEND_FROM_EMAIL` | For Reports | Verified sender address, e.g. `WatBot Reports <reports@selltechindproductions.in>` |
+| `RESEND_WEBHOOK_SECRET` | Optional | Svix signing secret for `POST /api/webhooks/resend` delivery tracking |
+| `CRON_SECRET` | For Vercel Schedules | Bearer token automatically sent by Vercel Schedules/Cron |
+| `MONTHLY_REPORT_CRON_SECRET` | Optional | Additional secret accepted by `/api/reports/cron` |
+| `AUTOMATION_CRON_SECRET` | Optional | Additional secret accepted by `/api/automations/cron` & `/api/flows/cron` |
 
-Full walkthrough with screenshots:
-**[wacrm.tech/docs/deployment-hostinger](https://wacrm.tech/docs/deployment-hostinger)**.
+> **AI Provider Keys (OpenAI / Anthropic / OpenAI-compatible):** Stored per-workspace encrypted in `ai_configs` using `ENCRYPTION_KEY` via **Agents / Settings** — global `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` env vars are not required.
 
-> _Note: wacrm is MIT-licensed and runs anywhere Node.js does
-> (Vercel, Railway, your own VPS). Hostinger is recommended, not
-> required._
+---
 
-## Documentation
+## Deploying to Vercel
 
-Full self-host documentation — Supabase migrations, WhatsApp Business
-API config, and production deploy — lives at
-**[wacrm.tech/docs](https://wacrm.tech/docs)**.
+### 1. Project & Runtime Configuration
 
-Key pages:
-- [Getting started](https://wacrm.tech/docs/getting-started)
-- [Supabase setup](https://wacrm.tech/docs/supabase-setup)
-- [WhatsApp setup](https://wacrm.tech/docs/whatsapp-setup)
-- [Environment variables](https://wacrm.tech/docs/environment-variables)
-- [Deploy on Hostinger](https://wacrm.tech/docs/deployment-hostinger)
-- [Architecture](https://wacrm.tech/docs/architecture)
-- [Troubleshooting](https://wacrm.tech/docs/troubleshooting)
-- [WhatsApp connection troubleshooting](./docs/whatsapp-connection-troubleshooting.md)
-  — what each "Save Configuration" error means, and the Meta code /
-  trace id to quote to Meta support
-- [Several WABAs on one deployment](./docs/multi-waba.md) — one Meta
-  App or several; how `META_APP_SECRET` takes a comma-separated list
-- [Auth emails](./docs/auth-emails.md) — what Supabase must allow so
-  confirmation and password-reset links come back to *your* domain
-  instead of `localhost:3000`, and how `/auth/callback` handles them
+- **Framework:** Next.js (`16.3.8`, Turbopack, default Node.js Fluid Compute Functions on Node `26.x`).
+- **Regions:** `vercel.json` pins server functions to `hnd1` (Tokyo) to match the linked Supabase project region (`Northeast Asia / Tokyo`).
+- **Excluded Assets:** `.vercelignore` excludes non-runtime media and docs directories (`WatBot_Promotional_Video`, `WatBot_Social_Media_Campaign`, `mcp-server`, `docs`, `.env*`) so deployment bundles remain small.
+- **Storage:** Media downloads/uploads mirror directly to Supabase Storage buckets (`avatars`, `flow-media`, `chat-media`); no local filesystem persistence is used.
 
-## Stack
+### 2. CLI Setup & Deployment Sequence
 
-- **App** — Next.js 16 (App Router), React 19, TypeScript, Tailwind v4.
-- **Data** — Supabase (Postgres + Auth + Storage + RLS).
-- **WhatsApp** — Meta Cloud API (official WhatsApp Business API).
+```bash
+npm i -g vercel@latest
+vercel login
+vercel link --yes --project watbot --scope prathamsonidevs-projects
 
-## Contributing
+# Configure env vars cleanly (piping secrets via stdin without shell history)
+vercel env ls
 
-This is a template, not a collaborative product — the expected flow is
-fork → customise → deploy, **not** upstream contribution. Bug reports
-and security issues are welcome; feature PRs often belong in your fork
-rather than here. Details in
-[`CONTRIBUTING.md`](./CONTRIBUTING.md) and
-[`.github/SECURITY.md`](./.github/SECURITY.md).
+# Validate locally before deploying
+npm run typecheck
+npm run lint
+npm test
+npm run build
+
+# Deploy Preview first, inspect, then promote/deploy Production
+vercel deploy
+vercel deploy --prod
+```
+
+### 3. Supabase Production Auth Configuration
+
+In **Supabase Dashboard → Authentication → URL Configuration**, set:
+- **Site URL:** `https://watbot.selltechindproductions.in`
+- **Redirect URLs:**
+  - `https://watbot.selltechindproductions.in/auth/callback`
+  - `https://watbot.selltechindproductions.in/login`
+  - `https://watbot.selltechindproductions.in/dashboard`
+  - `http://localhost:3000/auth/callback` *(local development only)*
+
+### 4. Meta WhatsApp Business Cloud API Webhook
+
+1. Set `META_APP_SECRET` in Vercel (`Production` environment) and redeploy.
+2. In **Meta Developer Dashboard → WhatsApp → Configuration → Webhook**:
+   - **Callback URL:** `https://watbot.selltechindproductions.in/api/whatsapp/webhook`
+   - **Verify Token:** Use the verify token configured in your workspace WhatsApp settings (`/settings`).
+   - **Subscribe fields:** `messages` and `message_template_status_update`.
+
+### 5. Resend Configuration & Monthly Report Scheduler
+
+1. Verify your sending domain in [Resend](https://resend.com/) (`selltechindproductions.in` is verified).
+2. Configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in **Production only** (keep them unset in Preview so staging deployments never email customers).
+3. *(Optional)* In Resend Webhooks, add endpoint `https://watbot.selltechindproductions.in/api/webhooks/resend` for `email.delivered`, `email.bounced`, `email.failed`, and `email.complained`, then add `RESEND_WEBHOOK_SECRET` in Vercel Production and redeploy.
+4. **Vercel Schedules (`vercel.json`):**
+   - `monthly-reports` (`30 * 1 * *` UTC → `/api/reports/cron`): runs hourly at `:30` UTC on day 1 (`03:30 UTC` = `09:00 AM Asia/Kolkata`) so each workspace receives its report once at ~9:00 AM in its configured timezone, guarded by `monthly_report_history` unique indexing.
+   - `automations-drain` (`*/15 * * * *` → `/api/automations/cron`): processes delayed automation steps and stalled/expired wait states.
+   - `flows-timeout-sweep` (`*/15 * * * *` → `/api/flows/cron`): sweeps timed-out interactive flow runs.
+   - All three endpoints authenticate `Authorization: Bearer <CRON_SECRET>` or route-specific `x-cron-secret` headers via `verifyCronRequest` (`src/lib/cron/verify-secret.ts`).
+
+### 6. Connecting a Custom Domain
+
+1. In Vercel Dashboard (**watbot → Settings → Domains**) or via CLI (`vercel domains add <domain>`), attach your custom domain and update DNS `CNAME` / `A` records as instructed.
+2. Update `NEXT_PUBLIC_SITE_URL` in Vercel `production` to `https://<your-custom-domain>`, update Supabase Auth **Site URL** / **Redirect URLs**, and redeploy (`vercel deploy --prod`) so `sitemap.xml`, `robots.txt`, Open Graph tags, and Resend email links use the custom domain.
+
+### 7. Troubleshooting
+
+- **Cron returns `401`:** Verify `CRON_SECRET` is configured in Vercel `production` and redeploy after adding/updating env vars (`vercel schedules list` shows active schedules).
+- **WhatsApp webhook rejects POSTs (`401`):** Set `META_APP_SECRET` in Vercel `production` and redeploy; unsigned payloads fail closed intentionally.
+- **`ENCRYPTION_KEY` decrypt error:** Ensure the exact 64-character hex `ENCRYPTION_KEY` matches across deployments wherever tokens/AI keys were saved.
+- **Resend webhook returns `503`:** Set `RESEND_WEBHOOK_SECRET` in Vercel `production` and redeploy.
+
+---
+
+## Provisioning the Initial Super Admin
+
+Platform Super Admins are stored in `platform_admins` and are strictly separate from workspace `owner`/`admin` roles.
+
+To provision your first Super Admin safely:
+1. Sign up and confirm your email address in Supabase Auth.
+2. Add your Supabase User UUID to `PLATFORM_SUPER_ADMIN_USER_IDS` (or your verified email to `PLATFORM_SUPER_ADMIN_EMAILS`) in Vercel `production` environment variables and redeploy.
+3. Visit `/admin` while signed in. The server verifies your authenticated Supabase session and verified email/UUID, creates your `platform_admins` (`super_admin`) record automatically, and logs the bootstrap in `platform_activity_logs`.
+4. Additional admins can then be managed from `/admin/users` by an existing `super_admin`.
+
+---
+
+## Verification Commands
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+---
 
 ## License
 
-[MIT](./LICENSE). Fork it, brand it, host it.
+[MIT](./LICENSE) — Developed by **Sell Tech IND. Productions**.

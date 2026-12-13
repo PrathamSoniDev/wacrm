@@ -1,0 +1,343 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #030806;
+      font-family: 'Inter', sans-serif;
+    }
+    .s1-bg-glow {
+      position: absolute;
+      inset: -120px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(0, 200, 117, 0.22) 0%, rgba(0, 59, 41, 0.48) 38%, rgba(3, 8, 6, 0.98) 76%);
+      z-index: 1;
+    }
+    .s1-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    /* Dead-center within 9:16 top safe zone [120..888]: x 196..884 (center = 540px) */
+    .s1-stage {
+      position: absolute;
+      left: 196px;
+      top: 300px;
+      width: 688px;
+      height: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+    .s1-word-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .s1-too-many {
+      font-size: 108px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 0 14px 48px rgba(0, 0, 0, 0.75);
+    }
+    .s1-streak {
+      position: absolute;
+      left: -180px;
+      top: 50%;
+      width: 1048px;
+      height: 14px;
+      margin-top: -7px;
+      background: linear-gradient(90deg, rgba(57, 255, 113, 0) 0%, rgba(57, 255, 113, 0.92) 48%, rgba(0, 200, 117, 0) 100%);
+      filter: blur(8px);
+      z-index: 4;
+    }
+    .s1-customer {
+      font-size: 102px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.04;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 0 0 36px rgba(57, 255, 113, 0.25);
+    }
+    .s1-conv-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      width: 100%;
+    }
+    .s1-conv-kicker {
+      font-size: 29px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #a8b5ae;
+      text-transform: uppercase;
+    }
+    .s1-conv-line {
+      font-size: 62px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: #39ff71;
+      text-transform: uppercase;
+      text-shadow: 0 0 28px rgba(57, 255, 113, 0.55), 0 0 70px rgba(0, 200, 117, 0.35);
+      white-space: nowrap;
+    }
+    .s1-conv-char {
+      display: inline-block;
+    }
+    .s1-chat-pings {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .s1-ping-pill {
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(0, 59, 41, 0.72);
+      border: 1px solid rgba(57, 255, 113, 0.42);
+      color: #ffffff;
+      font-size: 29px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .s1-light-sweep {
+      position: absolute;
+      top: -200px;
+      left: -1650px;
+      width: 1600px;
+      height: 2320px;
+      background: linear-gradient(
+        105deg,
+        rgba(0, 200, 117, 0) 0%,
+        rgba(0, 200, 117, 0.58) 32%,
+        rgba(57, 255, 113, 0.96) 52%,
+        rgba(0, 59, 41, 0.94) 76%,
+        rgba(3, 8, 6, 0) 100%
+      );
+      z-index: 20;
+      pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene01" data-width="1080" data-height="1920">
+    <div id="s1-bg" class="s1-bg-glow" data-layout-ignore></div>
+    <canvas id="s1-canvas" class="s1-canvas" width="1080" height="1920" data-layout-ignore></canvas>
+
+    <div class="s1-stage">
+      <!-- 00:00 - 00:01: TOO MANY -->
+      <div class="s1-word-wrap" data-layout-allow-overlap>
+        <div id="s1-too-many" class="s1-too-many">TOO MANY</div>
+      </div>
+
+      <!-- 00:01 - 00:02: CUSTOMER -->
+      <div class="s1-word-wrap" data-layout-allow-overlap>
+        <div id="s1-streak" class="s1-streak" data-layout-ignore></div>
+        <div id="s1-customer" class="s1-customer">CUSTOMER</div>
+      </div>
+
+      <!-- 00:02 - 00:04: CONVERSATIONS? -->
+      <div class="s1-word-wrap" data-layout-allow-overlap>
+        <div id="s1-conv-block" class="s1-conv-block">
+          <div id="s1-conv-kicker" class="s1-conv-kicker">UNREAD • SCATTERED • MISSED</div>
+          <div id="s1-conv-line" class="s1-conv-line"></div>
+          <div id="s1-pings" class="s1-chat-pings">
+            <span class="s1-ping-pill">New Lead</span>
+            <span class="s1-ping-pill">Support</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s1-sweep" class="s1-light-sweep" data-layout-ignore></div>
+  </div>
+
+  <script>
+    (function () {
+      const target = document.getElementById("s1-conv-line");
+      const text = "CONVERSATIONS?";
+      const chars = [];
+      for (let i = 0; i < text.length; i++) {
+        const sp = document.createElement("span");
+        sp.className = "s1-conv-char";
+        sp.textContent = text[i];
+        target.appendChild(sp);
+        chars.push(sp);
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rand = mulberry32(101);
+      const particles = Array.from({ length: 56 }, () => ({
+        x: rand() * 1080,
+        y: rand() * 1920,
+        r: 1.5 + rand() * 4.5,
+        vy: -38 - rand() * 72,
+        vx: (rand() - 0.5) * 18,
+        alpha: 0.18 + rand() * 0.55,
+        neon: rand() > 0.45,
+      }));
+      const pulses = Array.from({ length: 12 }, (_, idx) => ({
+        x: 110 + rand() * 860,
+        y: 260 + rand() * 1360,
+        w: 110 + rand() * 150,
+        h: 44 + rand() * 22,
+        phase: idx * 0.28,
+      }));
+
+      const canvas = document.getElementById("s1-canvas");
+      const ctx = canvas.getContext("2d");
+
+      function drawScene(t) {
+        ctx.clearRect(0, 0, 1080, 1920);
+        for (const p of pulses) {
+          const driftY = ((p.y - t * 48) % 1920 + 1920) % 1920;
+          const pulseA = 0.08 + 0.08 * Math.sin(t * 3.5 + p.phase);
+          ctx.save();
+          ctx.strokeStyle = `rgba(0, 200, 117, ${pulseA.toFixed(3)})`;
+          ctx.fillStyle = `rgba(0, 59, 41, ${(pulseA * 0.65).toFixed(3)})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(p.x, driftY, p.w, p.h, 18);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        for (const pt of particles) {
+          const px = ((pt.x + pt.vx * t) % 1080 + 1080) % 1080;
+          const py = ((pt.y + pt.vy * t) % 1920 + 1920) % 1920;
+          ctx.beginPath();
+          ctx.arc(px, py, pt.r, 0, Math.PI * 2);
+          ctx.fillStyle = pt.neon
+            ? `rgba(57, 255, 113, ${pt.alpha})`
+            : `rgba(0, 200, 117, ${pt.alpha * 0.85})`;
+          ctx.fill();
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const state = { t: 0 };
+      tl.fromTo(
+        state,
+        { t: 0 },
+        {
+          t: 4,
+          duration: 4,
+          ease: "none",
+          onUpdate: function () {
+            drawScene(state.t);
+          },
+        },
+        0
+      );
+
+      tl.fromTo("#s1-bg", { scale: 1, opacity: 0.72 }, { scale: 1.09, opacity: 1, duration: 4, ease: "power1.inOut" }, 0);
+
+      // 00:00 - 00:01: TOO MANY (Frame 0 already crisp & partially scaled in)
+      tl.fromTo(
+        "#s1-too-many",
+        { scale: 0.70, opacity: 0.55, filter: "blur(10px)" },
+        { scale: 1.0, opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "expo.out" },
+        0
+      );
+      tl.fromTo("#s1-too-many", { x: 0, y: 0 }, { x: -7, y: 4, duration: 0.05, ease: "none", immediateRender: false }, 0.28);
+      tl.fromTo("#s1-too-many", { x: -7, y: 4 }, { x: 6, y: -3, duration: 0.05, ease: "none", immediateRender: false }, 0.33);
+      tl.fromTo("#s1-too-many", { x: 6, y: -3 }, { x: 0, y: 0, duration: 0.06, ease: "power2.out", immediateRender: false }, 0.38);
+      tl.fromTo(
+        "#s1-too-many",
+        { opacity: 1, scale: 1, filter: "blur(0px)" },
+        { opacity: 0, scale: 1.12, filter: "blur(10px)", duration: 0.16, ease: "power3.in", immediateRender: false },
+        0.84
+      );
+
+      // 00:01 - 00:02: CUSTOMER
+      tl.fromTo(
+        "#s1-streak",
+        { x: -950, opacity: 0 },
+        { x: 950, opacity: 0.95, duration: 0.58, ease: "power3.out" },
+        0.96
+      );
+      tl.fromTo("#s1-streak", { opacity: 0.95 }, { opacity: 0, duration: 0.16, ease: "power2.in", immediateRender: false }, 1.54);
+      tl.fromTo(
+        "#s1-customer",
+        { x: -380, opacity: 0, filter: "blur(12px)" },
+        { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.34, ease: "power4.out" },
+        1.0
+      );
+      tl.fromTo(
+        "#s1-customer",
+        { x: 0, opacity: 1, filter: "blur(0px)" },
+        { x: 260, opacity: 0, filter: "blur(10px)", duration: 0.16, ease: "power3.in", immediateRender: false },
+        1.84
+      );
+
+      // 00:02 - 00:04: CONVERSATIONS?
+      tl.fromTo("#s1-conv-block", { opacity: 0 }, { opacity: 1, duration: 0.04 }, 1.98);
+      tl.fromTo(
+        "#s1-conv-kicker",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" },
+        2.0
+      );
+      chars.forEach((ch, idx) => {
+        tl.fromTo(
+          ch,
+          { opacity: 0, y: 26, scale: 0.85, filter: "blur(6px)" },
+          { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.16, ease: "power3.out" },
+          2.02 + idx * 0.032
+        );
+      });
+      tl.fromTo(
+        "#s1-pings",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" },
+        2.42
+      );
+
+      // Controlled digital glitch pulses
+      tl.fromTo("#s1-conv-line", { x: 0, skewX: 0 }, { x: 10, skewX: -8, duration: 0.04, ease: "none" }, 2.75);
+      tl.fromTo("#s1-conv-line", { x: 10, skewX: -8 }, { x: -8, skewX: 6, duration: 0.04, ease: "none", immediateRender: false }, 2.79);
+      tl.fromTo("#s1-conv-line", { x: -8, skewX: 6 }, { x: 0, skewX: 0, duration: 0.05, ease: "power2.out", immediateRender: false }, 2.83);
+      tl.fromTo("#s1-conv-line", { x: 0, skewX: 0 }, { x: -9, skewX: 5, duration: 0.04, ease: "none", immediateRender: false }, 3.25);
+      tl.fromTo("#s1-conv-line", { x: -9, skewX: 5 }, { x: 0, skewX: 0, duration: 0.05, ease: "power2.out", immediateRender: false }, 3.29);
+
+      // Green light sweep bridging cleanly right across t = 4.00s into scene02
+      tl.fromTo(
+        "#s1-sweep",
+        { x: 0 },
+        { x: 1850, duration: 0.36, ease: "power2.in" },
+        3.64
+      );
+      tl.fromTo("#s1-conv-block", { opacity: 1 }, { opacity: 0, duration: 0.14, ease: "power2.in", immediateRender: false }, 3.80);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene01"] = tl;
+      drawScene(0);
+      tl.seek(0);
+    })();
+  </script>
+</template>

@@ -1,0 +1,85 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #09090D; font-family: 'Inter', sans-serif; }
+    .s1-glow { position: absolute; border-radius: 50%; }
+    .s1-glow-a { left: -260px; top: 380px; width: 900px; height: 900px; background: radial-gradient(circle, rgba(34,197,94,0.20) 0%, rgba(34,197,94,0) 65%); }
+    .s1-glow-b { left: 420px; top: 1050px; width: 900px; height: 900px; background: radial-gradient(circle, rgba(230,198,103,0.18) 0%, rgba(230,198,103,0) 65%); }
+    .s1-stage { position: absolute; inset: 0; }
+    .s1-card { position: absolute; left: 165px; top: 580px; width: 600px; height: 650px; border-radius: 34px;
+      background: rgba(20,21,28,0.92); border: 2px solid rgba(255,255,255,0.10); box-shadow: 0 40px 90px rgba(0,0,0,0.6); }
+    .s1-head { position: absolute; left: 28px; right: 28px; top: 26px; height: 64px; border-radius: 18px; border: 2px solid rgba(230,198,103,0.30);
+      background: rgba(230,198,103,0.06); display: flex; align-items: center; justify-content: center; gap: 14px;
+      font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; letter-spacing: 0.32em; color: #E6C667; }
+    .s1-head-dot { width: 14px; height: 14px; border-radius: 50%; background: #FF5A4E; box-shadow: 0 0 16px #FF5A4E; }
+    .s1-node { position: absolute; width: 112px; height: 112px; margin-left: -56px; margin-top: -56px; }
+    .s1-disc { position: absolute; inset: 0; border-radius: 50%; background: #262A36; border: 3px solid rgba(255,255,255,0.10);
+      display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; color: #E4E4E7; }
+    .s1-timer { position: absolute; left: -20px; right: -20px; top: -40px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: #A1A1AA; }
+    .s1-badge { position: absolute; right: -6px; top: -4px; width: 40px; height: 40px; border-radius: 50%; background: #25D366; color: #052e16;
+      font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 18px rgba(37,211,102,0.7); }
+    .s1-agent { position: absolute; left: 0; top: 0; width: 58px; height: 58px; margin-left: -29px; margin-top: -29px; border-radius: 50%;
+      background: #E6C667; box-shadow: 0 0 30px rgba(230,198,103,0.85); display: flex; align-items: center; justify-content: center; z-index: 5; }
+    .s1-ring { position: absolute; inset: -14px; border-radius: 50%; border: 4px solid #FF5A4E; opacity: 0; }
+    .s1-stamp { position: absolute; left: 215px; top: 1060px; width: 500px; height: 110px; border: 6px solid #FF5A4E; border-radius: 18px;
+      display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 900; letter-spacing: 0.04em; color: #FF5A4E;
+      background: rgba(60,8,8,0.55); opacity: 0; z-index: 6; }
+  </style>
+  <div id="root" data-composition-id="scene01" data-width="1080" data-height="1920">
+    <div id="s1-stage" class="clip s1-stage" data-start="0" data-duration="6.485" data-layout-allow-overflow="true" data-layout-allow-overlap="true">
+      <div class="s1-glow s1-glow-a"></div>
+      <div class="s1-glow s1-glow-b"></div>
+      <div id="s1-card" class="s1-card">
+        <div class="s1-head" style="font-size:28px"><div class="s1-head-dot"></div>WHATSAPP · UNREAD</div>
+        <div id="n1" class="s1-node" style="left:100px;top:200px"><div class="s1-ring"></div><div class="s1-disc" data-layout-ignore="true">RS</div><div class="s1-timer" data-layout-ignore="true">0:12</div><div class="s1-badge" data-layout-ignore="true">2</div></div>
+        <div id="n2" class="s1-node" style="left:300px;top:200px"><div class="s1-ring"></div><div class="s1-disc" data-layout-ignore="true">PV</div><div class="s1-timer" data-layout-ignore="true">0:40</div><div class="s1-badge" data-layout-ignore="true">1</div></div>
+        <div id="n3" class="s1-node" style="left:500px;top:200px"><div class="s1-ring"></div><div class="s1-disc" data-layout-ignore="true">AM</div><div class="s1-timer" data-layout-ignore="true">0:05</div><div class="s1-badge" data-layout-ignore="true">3</div></div>
+        <div id="n4" class="s1-node" style="left:100px;top:380px"><div class="s1-ring"></div><div class="s1-disc" data-layout-ignore="true">NG</div><div class="s1-timer" data-layout-ignore="true">0:28</div><div class="s1-badge" data-layout-ignore="true">1</div></div>
+        <div id="n5" class="s1-node" style="left:300px;top:380px"><div class="s1-ring"></div><div class="s1-disc" data-layout-ignore="true">KS</div><div class="s1-timer" data-layout-ignore="true">0:51</div><div class="s1-badge" data-layout-ignore="true">4</div></div>
+        <div id="n6" class="s1-node" style="left:500px;top:380px"><div class="s1-ring"></div><div class="s1-disc" data-layout-ignore="true">DJ</div><div class="s1-timer" data-layout-ignore="true">0:19</div><div class="s1-badge" data-layout-ignore="true">2</div></div>
+        <div id="n7" class="s1-node" style="left:100px;top:560px"><div class="s1-ring"></div><div class="s1-disc" data-layout-ignore="true">VR</div><div class="s1-timer" data-layout-ignore="true">0:33</div><div class="s1-badge" data-layout-ignore="true">1</div></div>
+        <div id="n8" class="s1-node" style="left:300px;top:560px"><div class="s1-ring"></div><div class="s1-disc" data-layout-ignore="true">SM</div><div class="s1-timer" data-layout-ignore="true">0:08</div><div class="s1-badge" data-layout-ignore="true">2</div></div>
+        <div id="n9" class="s1-node" style="left:500px;top:560px"><div class="s1-ring"></div><div class="s1-disc" data-layout-ignore="true">AK</div><div class="s1-timer" data-layout-ignore="true">0:45</div><div class="s1-badge" data-layout-ignore="true">1</div></div>
+        <div id="s1-agent" class="s1-agent">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1a1405" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+        </div>
+      </div>
+      <div id="s1-stamp" class="s1-stamp">LEAD LOST</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const base = [12, 40, 5, 28, 51, 19, 33, 8, 45];
+    const timers = document.querySelectorAll("#s1-card .s1-timer");
+    const clock = { t: 0 };
+    const fmt = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+    const paint = () => {
+      timers.forEach((el, i) => {
+        const s = base[i] + clock.t * 9; // waiting time accelerates
+        el.textContent = fmt(s);
+        el.style.color = s >= 60 ? "#FF5A4E" : "#A1A1AA";
+      });
+    };
+    paint();
+    tl.to(clock, { t: 6.4, duration: 6.4, ease: "none", onUpdate: paint }, 0);
+    // slow handheld-ish push on the card
+    tl.fromTo("#s1-card", { scale: 1.0, rotation: -1.2, y: 0 }, { scale: 1.06, rotation: 0.6, y: -10, duration: 6.4, ease: "sine.inOut" }, 0);
+    // agent darts between chats (card coords)
+    const path = [[100,280],[300,280],[500,280],[500,460],[100,460],[300,640],[500,640],[100,640],[100,280]];
+    tl.set("#s1-agent", { x: path[0][0], y: path[0][1] }, 0);
+    path.slice(1).forEach((p, i) => {
+      tl.to("#s1-agent", { x: p[0], y: p[1], duration: 0.32, ease: "power3.inOut" }, 0.15 + i * 0.5);
+    });
+    // badges pop in sequence as more chats arrive
+    ["#n3","#n7","#n2","#n9","#n6"].forEach((sel, i) => {
+      tl.fromTo(sel + " .s1-badge", { scale: 0.4 }, { scale: 1, duration: 0.3, ease: "back.out(3)" }, 0.5 + i * 0.55);
+    });
+    // the lead in the middle waits too long and leaves
+    tl.to("#n5 .s1-ring", { opacity: 1, duration: 0.15 }, 3.55);
+    tl.fromTo("#n5 .s1-ring", { scale: 0.9 }, { scale: 1.25, duration: 0.5, ease: "power2.out", repeat: 1, yoyo: true }, 3.55);
+    tl.to("#n5 .s1-disc", { backgroundColor: "#3A1416", borderColor: "#FF5A4E", duration: 0.25 }, 3.7);
+    tl.to("#n5", { opacity: 0.25, scale: 0.8, duration: 0.45, ease: "power2.in" }, 4.4);
+    tl.fromTo("#s1-stamp", { opacity: 0, scale: 1.8, rotation: -14 }, { opacity: 1, scale: 1, rotation: -7, duration: 0.28, ease: "power4.in" }, 4.05);
+    tl.fromTo("#s1-card", { x: 0 }, { x: 10, duration: 0.05, repeat: 5, yoyo: true, ease: "none" }, 4.33);
+    window.__timelines["scene01"] = tl;
+  </script>
+</template>

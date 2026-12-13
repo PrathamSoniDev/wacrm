@@ -1,0 +1,255 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #030806;
+      font-family: 'Inter', sans-serif;
+    }
+    .s7-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(0, 200, 117, 0.28) 0%, rgba(0, 59, 41, 0.72) 42%, #030806 84%);
+      z-index: 1;
+    }
+    .s7-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    /* Dead-center within [196..884] (x center = 540px) AND sits inside [y: 300..840] so every line passes safe-zone & hold cleanly */
+    .s7-stage {
+      position: absolute;
+      left: 196px;
+      top: 300px;
+      width: 688px;
+      height: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+    }
+    .s7-meet {
+      position: absolute;
+      font-size: 64px;
+      font-weight: 800;
+      letter-spacing: 0.26em;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .s7-brand-lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 32px;
+    }
+    .s7-burst {
+      position: absolute;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(57, 255, 113, 0.55) 0%, rgba(0, 200, 117, 0.22) 38%, rgba(3, 8, 6, 0) 70%);
+      filter: blur(22px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .s7-logo-shell {
+      position: relative;
+      z-index: 2;
+      padding: 36px 42px;
+      border-radius: 34px;
+      background: linear-gradient(155deg, rgba(0, 59, 41, 0.62), rgba(3, 8, 6, 0.88));
+      border: 1.5px solid rgba(57, 255, 113, 0.48);
+      box-shadow:
+        0 28px 90px rgba(0, 0, 0, 0.78),
+        0 0 80px rgba(0, 200, 117, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .s7-logo-img {
+      display: block;
+      width: 560px;
+      height: auto;
+    }
+    .s7-tagline {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .s7-tag-w1 {
+      color: #ffffff;
+    }
+    .s7-tag-w2 {
+      color: #39ff71;
+      text-shadow: 0 0 28px rgba(57, 255, 113, 0.6);
+    }
+    .s7-tag-w3 {
+      color: #ffffff;
+      border-bottom: 4px solid #39ff71;
+      padding-bottom: 4px;
+    }
+    .s7-company {
+      position: relative;
+      z-index: 2;
+      font-size: 29px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #a8b5ae;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene07" data-width="1080" data-height="1920">
+    <div id="s7-bg" class="s7-bg" data-layout-ignore></div>
+    <canvas id="s7-canvas" class="s7-canvas" width="1080" height="1920" data-layout-ignore></canvas>
+
+    <div class="s7-stage">
+      <!-- 00:25 - 00:26 (local 0..1): MEET -->
+      <div id="s7-meet" class="s7-meet" data-layout-allow-overlap>MEET</div>
+
+      <!-- 00:26 - 00:29 (local 1..4): WATBOT LOGO + CHAT. AUTOMATE. GROW. + BY SELL TECH IND. PRODUCTIONS -->
+      <div id="s7-brand-lockup" class="s7-brand-lockup" data-layout-allow-overlap>
+        <div id="s7-burst" class="s7-burst" data-layout-ignore></div>
+
+        <div id="s7-logo-shell" class="s7-logo-shell">
+          <img class="s7-logo-img" src="assets/brand/watbot-wordmark-dark.png" alt="WatBot Official Logo" />
+        </div>
+
+        <div class="s7-tagline">
+          <span id="s7-w1" class="s7-tag-w1">CHAT.</span>
+          <span id="s7-w2" class="s7-tag-w2">AUTOMATE.</span>
+          <span id="s7-w3" class="s7-tag-w3">GROW.</span>
+        </div>
+
+        <div id="s7-company" class="s7-company">BY SELL TECH IND. PRODUCTIONS</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rand = mulberry32(707);
+      const rays = Array.from({ length: 32 }, (_, i) => ({
+        angle: (i / 32) * Math.PI * 2 + (rand() - 0.5) * 0.12,
+        speed: 0.7 + rand() * 0.5,
+        len: 140 + rand() * 200,
+      }));
+
+      const canvas = document.getElementById("s7-canvas");
+      const ctx = canvas.getContext("2d");
+
+      function drawRays(t) {
+        ctx.clearRect(0, 0, 1080, 1920);
+        const cx = 540;
+        const cy = 570;
+        const conv = Math.min(1, t / 1.05);
+        const burst = t > 1.0 ? Math.max(0, 1 - (t - 1.0) / 1.4) : 0;
+        for (const r of rays) {
+          const dist = t < 1.05 ? 780 * (1 - conv * 0.88) : 90 + (t - 1.05) * 48 * r.speed;
+          const x1 = cx + Math.cos(r.angle) * (dist + r.len * 0.6);
+          const y1 = cy + Math.sin(r.angle) * (dist + r.len * 0.6);
+          const x2 = cx + Math.cos(r.angle) * dist;
+          const y2 = cy + Math.sin(r.angle) * dist;
+          const a = t < 1.05 ? 0.35 + conv * 0.45 : 0.16 + burst * 0.32;
+          ctx.strokeStyle = `rgba(57, 255, 113, ${a.toFixed(3)})`;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const st = { t: 0 };
+      tl.fromTo(
+        st,
+        { t: 0 },
+        {
+          t: 4,
+          duration: 4,
+          ease: "none",
+          onUpdate: function () {
+            drawRays(st.t);
+          },
+        },
+        0
+      );
+
+      // 00:25 - 00:26 (local 0..1): MEET
+      tl.fromTo(
+        "#s7-meet",
+        { opacity: 0, y: 34, filter: "blur(6px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.36, ease: "power3.out" },
+        0.04
+      );
+      tl.fromTo(
+        "#s7-meet",
+        { opacity: 1, y: 0, scale: 1 },
+        { opacity: 0, y: -36, scale: 0.86, filter: "blur(8px)", duration: 0.16, ease: "power3.in", immediateRender: false },
+        0.84
+      );
+
+      // 00:26 - 00:27 (local 1..2): WATBOT logo burst + depth scale
+      tl.fromTo("#s7-brand-lockup", { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.98);
+      tl.fromTo(
+        "#s7-burst",
+        { opacity: 0, scale: 0.35 },
+        { opacity: 1, scale: 1.25, duration: 0.55, ease: "expo.out" },
+        1.0
+      );
+      tl.fromTo("#s7-burst", { opacity: 1, scale: 1.25 }, { opacity: 0.55, scale: 1.0, duration: 0.85, ease: "power2.out", immediateRender: false }, 1.55);
+
+      tl.fromTo(
+        "#s7-logo-shell",
+        { opacity: 0, scale: 0.72, filter: "blur(10px)" },
+        { opacity: 1, scale: 1.0, filter: "blur(0px)", duration: 0.55, ease: "expo.out" },
+        1.0
+      );
+
+      // 00:27 - 00:28 (local 2..3): CHAT. AUTOMATE. GROW. sequentially upward
+      tl.fromTo("#s7-w1", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 2.0);
+      tl.fromTo("#s7-w2", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 2.28);
+      tl.fromTo("#s7-w3", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 2.56);
+
+      // 00:28 - 00:29 (local 3..4): BY SELL TECH IND. PRODUCTIONS fade in & hold cleanly until 4.00
+      tl.fromTo(
+        "#s7-company",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" },
+        2.96
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene07"] = tl;
+      drawRays(0);
+      tl.seek(0);
+    })();
+  </script>
+</template>

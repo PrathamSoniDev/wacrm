@@ -1,0 +1,1273 @@
+{
+  "version": 1,
+  "historyId": "fae279eb-da60-44fd-b7c8-2e9b01be647c",
+  "currentRevision": "3a4b6213-6b52-4f73-8bc4-f422897a25ca",
+  "pendingChanges": false,
+  "files": {
+    "assets/brand/watbot-icon.png": {
+      "hash": "2efece4d5d4356528f349a003190785a2b41d47ad22782609021810cb8d2741f",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\2e\\2efece4d5d4356528f349a003190785a2b41d47ad22782609021810cb8d2741f"
+    },
+    "assets/brand/watbot-logo-dark.png": {
+      "hash": "803906e421c8a3fb9bedcb0d86ef3b15a6e97ec59b42d0ef439a862fde1404bc",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\80\\803906e421c8a3fb9bedcb0d86ef3b15a6e97ec59b42d0ef439a862fde1404bc"
+    },
+    "assets/brand/watbot-logo-light.png": {
+      "hash": "4de2b9bae9c67342b4deed121e672bb5e97bab8eca056881d3e5bd906c0f4f86",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\4d\\4de2b9bae9c67342b4deed121e672bb5e97bab8eca056881d3e5bd906c0f4f86"
+    },
+    "assets/brand/watbot-wordmark-dark.png": {
+      "hash": "04541f4c7d4e09bd14f8ef4d1a1abe653623e5842a72230eaf784e753d63c0bd",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\04\\04541f4c7d4e09bd14f8ef4d1a1abe653623e5842a72230eaf784e753d63c0bd"
+    },
+    "assets/visuals/scene01-phone-bg.jpg": {
+      "hash": "44f713ffe672dcf8e08f58be7447f5912296aac2bee850f0f3b1877e8f1e6b36",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\44\\44f713ffe672dcf8e08f58be7447f5912296aac2bee850f0f3b1877e8f1e6b36"
+    },
+    "assets/visuals/scene02-laptop-studio.jpg": {
+      "hash": "7dd11d7df1e70b47f60717897ce4f2e093bc625f89cc6f77481039c641360220",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\7d\\7dd11d7df1e70b47f60717897ce4f2e093bc625f89cc6f77481039c641360220"
+    },
+    "assets/visuals/scene05-ai-studio.jpg": {
+      "hash": "3367c1d6ca4e8b68e9e8d22c6fb583ed77c60e4bae38ee26d2de8579bd064fc5",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\33\\3367c1d6ca4e8b68e9e8d22c6fb583ed77c60e4bae38ee26d2de8579bd064fc5"
+    },
+    "assets/visuals/scene07-brand-backdrop.jpg": {
+      "hash": "7ccd2e4d83e0e9769883bc1c723c6b46a1c38167b753efa978e465d61cd9106e",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\7c\\7ccd2e4d83e0e9769883bc1c723c6b46a1c38167b753efa978e465d61cd9106e"
+    },
+    "compositions/captions.html": {
+      "hash": "64f22857f81c6106e7b98e35fb7af588176520217eee1608ece11d0675f027ce",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\64\\64f22857f81c6106e7b98e35fb7af588176520217eee1608ece11d0675f027ce"
+    },
+    "compositions/scene01.html": {
+      "hash": "e132150e983e0efb61262e087b6b5d6fd7dd8e3172ff884b155fb3f71251fe9f",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\e1\\e132150e983e0efb61262e087b6b5d6fd7dd8e3172ff884b155fb3f71251fe9f"
+    },
+    "compositions/scene02.html": {
+      "hash": "b4444149234d9beaa0c13b8b276f6dad59302e357497c7c59e0cdbc33f2a1f17",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\b4\\b4444149234d9beaa0c13b8b276f6dad59302e357497c7c59e0cdbc33f2a1f17"
+    },
+    "compositions/scene03.html": {
+      "hash": "e1d4ad0aa0cc1a9b9e03932ca91f34dbe7505ff21c6387c87bad2b1eb2167a30",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\e1\\e1d4ad0aa0cc1a9b9e03932ca91f34dbe7505ff21c6387c87bad2b1eb2167a30"
+    },
+    "compositions/scene04.html": {
+      "hash": "5527617b0e64b312df55ef25972fdfe8233efa7cdca051b5eede8a2841213d41",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\55\\5527617b0e64b312df55ef25972fdfe8233efa7cdca051b5eede8a2841213d41"
+    },
+    "compositions/scene05.html": {
+      "hash": "3573a1dc9829405bc55a4cd536ba846841b533cfa131bec92530130fac339645",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\35\\3573a1dc9829405bc55a4cd536ba846841b533cfa131bec92530130fac339645"
+    },
+    "compositions/scene06.html": {
+      "hash": "a11bbf17e178635f0e333b0fc46e57bc9c1f1867de64418f8c56cc64e1a83255",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\a1\\a11bbf17e178635f0e333b0fc46e57bc9c1f1867de64418f8c56cc64e1a83255"
+    },
+    "compositions/scene07.html": {
+      "hash": "161337f2d0835594c118fcf09ad1c061816875978ca66fdee7049fd7c297cf64",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\16\\161337f2d0835594c118fcf09ad1c061816875978ca66fdee7049fd7c297cf64"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\53\\53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "36c25763fa16624440609b215bf397f96eb49cad63b92278f1f820deb95fa0d3",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\36\\36c25763fa16624440609b215bf397f96eb49cad63b92278f1f820deb95fa0d3"
+    },
+    "meta.json": {
+      "hash": "28b574ce92925516794416dafcb1ea6e51f3c22a6748b86b5fd9971d5ae5c68c",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\28\\28b574ce92925516794416dafcb1ea6e51f3c22a6748b86b5fd9971d5ae5c68c"
+    },
+    "package.json": {
+      "hash": "4e20f339529625e16fb379586fa01342fe9cb597a4bf656e041bc6d90c16a35c",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\4e\\4e20f339529625e16fb379586fa01342fe9cb597a4bf656e041bc6d90c16a35c"
+    },
+    "assets/audio/WatBot_Final_Audio_Mix.wav": {
+      "hash": "ae14a2f99cd8bd3529e7848d91a5258a414888f9b155548e127a0514f522ba4c",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\ae\\ae14a2f99cd8bd3529e7848d91a5258a414888f9b155548e127a0514f522ba4c"
+    },
+    "assets/audio/WatBot_Voiceover.wav": {
+      "hash": "5ace1762ff171e8909dea2eb631f4796c956621469b35d06abc883fcfbfc3ff6",
+      "content": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\5a\\5ace1762ff171e8909dea2eb631f4796c956621469b35d06abc883fcfbfc3ff6"
+    }
+  },
+  "revisions": {
+    "3a4b6213-6b52-4f73-8bc4-f422897a25ca": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796905758579,
+      "endedAt": 1796905758582,
+      "files": {
+        "compositions/scene04.html": {
+          "before": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\4d\\4d174f8358e0534af62a77e9c5e66ee31d95492fea8d263bc3ce406e5aa6b4e3",
+          "after": "C:\\Users\\Pratham\\.cache\\hyperframes\\history\\fae279eb-da60-44fd-b7c8-2e9b01be647c\\blobs\\55\\5527617b0e64b312df55ef25972fdfe8233efa7cdca051b5eede8a2841213d41"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "3a4b6213-6b52-4f73-8bc4-f422897a25ca",
+      "id": "c110fe17-9a58-4d36-ba06-2f21c0a2ae54"
+    },
+    "revisions": {
+      "3a4b6213-6b52-4f73-8bc4-f422897a25ca": [
+        {
+          "id": "c110fe17-9a58-4d36-ba06-2f21c0a2ae54",
+          "scope": "project",
+          "report": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\checks\\c110fe17-9a58-4d36-ba06-2f21c0a2ae54.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796905767224,
+          "contentHash": "673de39ba15245c32445de860dabd6660ab22224877fef080d74ebe5ef8bf3dc",
+          "revision": "3a4b6213-6b52-4f73-8bc4-f422897a25ca",
+          "inputFingerprint": "22757af2f4c544e297526db1884ac92db89139e98d439dd910db3e408ec65269",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "0cf81c00-5c64-437c-a381-651c47415f52",
+        "scope": "project",
+        "report": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\checks\\0cf81c00-5c64-437c-a381-651c47415f52.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796905586243,
+        "contentHash": "673de39ba15245c32445de860dabd6660ab22224877fef080d74ebe5ef8bf3dc",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "527bf388-0038-4faa-8d13-79788b9ef118-43"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-0",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-01-at-0.3s.png",
+        "time": 0.3,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene01"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608068,
+        "contentHash": "865d08e1ce54949d201ca5590f6740481a8aa72182f13dd5150f180561f3e79c",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-1",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-02-at-2s.png",
+        "time": 2,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene01 mid"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608068,
+        "contentHash": "9f11579ee7ce91cd4a5d6336d6a9b4d6419b64fb9c2aaa6c75ae1b01e474a7fd",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-2",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-03-at-4.3s.png",
+        "time": 4.3,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene02"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608068,
+        "contentHash": "ce6622477e14634ce81ab06c08470a55ddaa13ebf8a919d396770c8fab0160d4",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-3",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-04-at-6s.png",
+        "time": 6,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene02 mid"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608068,
+        "contentHash": "6abf1223bb1e0502560696a5a8382788f1d2aca52aedf7169826886d95e6c75f",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-4",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-05-at-8.3s.png",
+        "time": 8.3,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene03"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608069,
+        "contentHash": "832ad294de07aa6767451fabe73ac89d1120360deff571e6002840c5a830b56e",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-5",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-06-at-10s.png",
+        "time": 10,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene03 mid"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608069,
+        "contentHash": "14bcc55a529985f3e31b5201e45da79f21524af0dc73eee787f5d05c5359ef63",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-6",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-07-at-12.3s.png",
+        "time": 12.3,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene04"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608069,
+        "contentHash": "de7107d85e49932abd72354c12a860fc4e76be5f5422d86cfb0fd240e09a0e4c",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-7",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-08-at-14.5s.png",
+        "time": 14.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene04 mid"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608070,
+        "contentHash": "37cc9fa0bdfed322ccb589ff9c249ba0f7b84c3282e9e8e070bf7573525533dc",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-8",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-09-at-17.3s.png",
+        "time": 17.3,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene05"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608070,
+        "contentHash": "f87a4748cfeb7bbb5288067234422bd6a9e991e6efbe447b3b488a08bf73c63d",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-9",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-10-at-19.5s.png",
+        "time": 19.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene05 mid"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608071,
+        "contentHash": "870ac187f536bf8acb39db06d227190f494b79b9258dd5ba08aeed75890c3957",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-10",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-11-at-22.3s.png",
+        "time": 22.3,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene06"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608071,
+        "contentHash": "67a3f36251db3ce390ccca83f602859cecc081e1fa805f110054c009895025d6",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-11",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-12-at-23.5s.png",
+        "time": 23.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene06 mid"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608072,
+        "contentHash": "aff807814252722a57d0c537befffd8e1e7d7c4c02c2da6aeaf13636423b61ce",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-12",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-13-at-25.3s.png",
+        "time": 25.3,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene07"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608072,
+        "contentHash": "3b99af81308cb7826caba4062ece2bcfcbe7ac9f3046c074ddc5d3c3ba4953ab",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-13",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\beat-14-at-27s.png",
+        "time": 27,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "beat",
+            "label": "scene07 mid"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608073,
+        "contentHash": "392187c5331ed05cbb20cfec3723b08bf50189381f4b3cdb772539b073ebd3d3",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-14",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-01-1-at-3.8s.png",
+        "time": 3.8,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "cut -0.2"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608074,
+        "contentHash": "ae5fbc781e0ed809f387cf990006f241e16dfebcf7b63da83bc85e3d17c2e203",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-15",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-01-2-at-3.9s.png",
+        "time": 3.9,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "-0.1"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608075,
+        "contentHash": "d811b3675e85427e008299938f251016d6fb58e4ef40650365ac7e1a92d0beac",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-16",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-01-3-at-4s.png",
+        "time": 4,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "cut scene01 -> scene02"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608076,
+        "contentHash": "71b262a5feee4870d5e2f3a0922f2a2ae1622be295c6f3e7add70ecbb6bfac89",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-17",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-01-4-at-4.1s.png",
+        "time": 4.1,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "+0.1"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608077,
+        "contentHash": "f947a4790664a633d5659f98d3102df89888b6f7335c62c07bda57986c442d54",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-18",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-01-5-at-4.2s.png",
+        "time": 4.2,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "+0.2"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608078,
+        "contentHash": "4f03f91e1d7a51c5a4c43122125faa6bee7e42c616d3314c228569062eb1dbca",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-19",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-02-1-at-7.8s.png",
+        "time": 7.8,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "cut -0.2"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608079,
+        "contentHash": "a8deeeb6c6fb6bb1c751d5e4e591893b439cee9b760c5d0f5a5beaa0e6aea69c",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-20",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-02-2-at-7.9s.png",
+        "time": 7.9,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "-0.1"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608080,
+        "contentHash": "3799ecc95531b792849ed9f040d19dd4c9e883f4062d4fad8f1867c491499bbf",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-21",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-02-3-at-8s.png",
+        "time": 8,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "cut scene02 -> scene03"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608081,
+        "contentHash": "d35543951ff231895f24ee7dfec62734b2b7f07b44b8175c64433dbedfd51e77",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-22",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-02-4-at-8.1s.png",
+        "time": 8.1,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "+0.1"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608082,
+        "contentHash": "05d5604c9d1e64d0d72f292f5766ae131982c2d1be121703b8068c8ecf2dfb14",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-23",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-02-5-at-8.2s.png",
+        "time": 8.2,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "+0.2"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608084,
+        "contentHash": "d5ae6a008683960f169a4a6917f7d50ed91631e3fb4ca495a25fe38c0bfde709",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-24",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-03-1-at-11.8s.png",
+        "time": 11.8,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "cut -0.2"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608085,
+        "contentHash": "0c2efb93df64331ff321f2d06de315e028415d82f080a10de8855d0f2e3274d5",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-25",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-03-2-at-11.9s.png",
+        "time": 11.9,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "-0.1"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608087,
+        "contentHash": "cb9e6aef8cc5ea0ebe979dfd25e0c811b4df093664772a5a44089119cbc829f0",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-26",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-03-3-at-12s.png",
+        "time": 12,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "cut scene03 -> scene04"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608088,
+        "contentHash": "e95242b9f52ed134b817cec12120f33264ce6424f53eac2c748f120feb5b9d0f",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-27",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-03-4-at-12.1s.png",
+        "time": 12.1,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "+0.1"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608090,
+        "contentHash": "b423e925c5b39153fb2b53cd0cc9062cbb3aeb9e657e7da63b10754a38b6aac0",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-28",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-03-5-at-12.2s.png",
+        "time": 12.2,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "+0.2"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608092,
+        "contentHash": "c848eb8cbf8c65fdc2b78be7c45fbed5c262443045f980d019910d73db5cc506",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-29",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-04-1-at-16.8s.png",
+        "time": 16.8,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "cut -0.2"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608093,
+        "contentHash": "caa059e2d1b8a40ae37b553f2290d0a9c886a1a0732c7d15095b7b0e20788f86",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-30",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-04-2-at-16.9s.png",
+        "time": 16.9,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "-0.1"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608095,
+        "contentHash": "5def50cb6c876eac8730af9812e2cda43c8ce33cf266396dbe72f88fcd8b225d",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-31",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-04-3-at-17s.png",
+        "time": 17,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "cut scene04 -> scene05"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608097,
+        "contentHash": "f258185e02f75e2b9f4fa9cfe3ef4557651426950296868d30c363f0009eba8b",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-32",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-04-4-at-17.1s.png",
+        "time": 17.1,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "+0.1"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608099,
+        "contentHash": "8d4b757ac3a9cf9cb9b64865463701cce7e4c287770bc460866c3fc5ddd4a256",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-33",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-04-5-at-17.2s.png",
+        "time": 17.2,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "+0.2"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608101,
+        "contentHash": "a9d621ea56b9f0731572606f8827102cf130aaf801070e6cac1fc5e5996605d8",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-34",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-05-1-at-21.8s.png",
+        "time": 21.8,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "cut -0.2"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608103,
+        "contentHash": "3ca901d5fbd3d7dd57fcd638219f1e974f4660ec5927ab39c9e28bfa3c933c71",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-35",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-05-2-at-21.9s.png",
+        "time": 21.9,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "-0.1"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608105,
+        "contentHash": "ecc66c7f6605c394ba740dcd25c91d63094fc8dbb67c256ea363fc126275bb7d",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-36",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-05-3-at-22s.png",
+        "time": 22,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "cut scene05 -> scene06"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608107,
+        "contentHash": "8f83e2fc747e55f227278aea8b63b40d4e7cf8dd333e8c7441bffaf0b65bb32a",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-37",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-05-4-at-22.1s.png",
+        "time": 22.1,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "+0.1"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608109,
+        "contentHash": "db22bacdff053c48796c373bc8042f2a222bc9746643253a0b237abbbb8a5e62",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-38",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-05-5-at-22.2s.png",
+        "time": 22.2,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "+0.2"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608111,
+        "contentHash": "7898de53961f6678f50806afb53a706ab08090ef0b523a40e133be405d709bc1",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-39",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-06-1-at-24.8s.png",
+        "time": 24.8,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "cut -0.2"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608113,
+        "contentHash": "84969c9dfcd9392745a1914f6064aef71a49096affd1ccc02e6f41e6fea62e51",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-40",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-06-2-at-24.9s.png",
+        "time": 24.9,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "-0.1"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608115,
+        "contentHash": "a85fef39dfc66d1212134870c2729895ebed0ac61b3a0c3e0bf6b5a9a28be564",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-41",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-06-3-at-25s.png",
+        "time": 25,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "cut scene06 -> scene07"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608118,
+        "contentHash": "9e71d104fca448122a339a464c9cc84428a0bb39cfefffec7ba380cb408666a5",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-42",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-06-4-at-25.1s.png",
+        "time": 25.1,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "+0.1"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608120,
+        "contentHash": "76d3183a5837666334b95cbb2e7f582faccd31cab68d86d2a6488ce471fd1eef",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "527bf388-0038-4faa-8d13-79788b9ef118-43",
+        "image": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\WatBot_Video_Project\\feed_4x5\\.hyperframes\\artifacts\\snapshots\\e4b39d05-097e-4ee6-aeb0-7d063f2f33d0\\seam-06-5-at-25.2s.png",
+        "time": 25.2,
+        "metadata": {
+          "width": 1080,
+          "height": 1350,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "review": {
+            "role": "seam",
+            "label": "+0.2"
+          },
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796905608123,
+        "contentHash": "b59ae2ea54828777508699d96b2068c8dca42d716e094e982a1e2305d2d5a8b1",
+        "revision": null,
+        "inputFingerprint": "e19f792e2bce4aab8e329f700e82fe5d8b30c758d491780c41872ef9463b54c9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "9895734d-ecc4-4c38-b29d-daedae6e62e1",
+      "completedAt": 1796905823953,
+      "output": "C:\\applications\\whatsapp automation crm\\WatBot_Social_Media_Campaign\\_feed_raw.mp4",
+      "status": "completed",
+      "revision": "3a4b6213-6b52-4f73-8bc4-f422897a25ca"
+    },
+    "retainedRevisions": [
+      "3a4b6213-6b52-4f73-8bc4-f422897a25ca"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

@@ -163,6 +163,18 @@ BEGIN
     RAISE EXCEPTION 'anon can execute dashboard_overview — migration 059 grants are wrong';
   END IF;
 
+  IF to_regclass('public.platform_admins') IS NULL
+     OR to_regclass('public.platform_settings') IS NULL
+     OR to_regclass('public.platform_activity_logs') IS NULL
+     OR to_regclass('public.monthly_report_preferences') IS NULL
+     OR to_regclass('public.monthly_report_history') IS NULL THEN
+    RAISE EXCEPTION 'platform admin or monthly report tables are missing — migration 061 did not apply';
+  END IF;
+
+  IF to_regclass('public.idx_monthly_report_unique_scheduled') IS NULL THEN
+    RAISE EXCEPTION 'idx_monthly_report_unique_scheduled is missing — migration 061 did not apply';
+  END IF;
+
   RAISE NOTICE 'schema verification passed';
 END
 $$;

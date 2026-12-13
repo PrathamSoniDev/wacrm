@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/layout/sidebar";
@@ -9,6 +10,8 @@ import { Header } from "@/components/layout/header";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
+import { BrandLogo } from "@/components/brand/brand-logo";
+import { BRAND, getWhatsAppSupportUrl } from "@/lib/brand";
 
 // Auth-gated dashboard shell. Extracted from the layout so the layout
 // itself can stay a server component and export metadata (noindex) —
@@ -17,6 +20,7 @@ import { BrowserNotificationsListener } from "@/components/notifications/browser
 function DashboardShellInner({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname() ?? "";
   const t = useTranslations("DashboardShell");
 
   // Sidebar drawer state — only used on mobile. On lg+ the sidebar is
@@ -33,8 +37,9 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        <div className="flex flex-col items-center gap-4">
+          <BrandLogo size="lg" variant="full" />
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           <p className="text-sm text-muted-foreground">{t("loading")}</p>
         </div>
       </div>
@@ -60,6 +65,42 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
               Renders nothing unless the account/role failed to resolve. */}
           <AccountAccessAlert />
           {children}
+          {!pathname.startsWith("/inbox") ? (
+            <footer className="mt-10 flex flex-col gap-2 border-t border-border pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="font-semibold text-foreground">{BRAND.name}</span>
+                <span>·</span>
+                <span>{BRAND.subtitle}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <a
+                  href={BRAND.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground hover:underline"
+                >
+                  {BRAND.companyName}
+                </a>
+                <a href={BRAND.emailHref} className="hover:text-foreground hover:underline">
+                  {BRAND.email}
+                </a>
+                <a href={BRAND.phoneHref} className="hover:text-foreground hover:underline">
+                  {BRAND.phoneDisplay}
+                </a>
+                <a
+                  href={getWhatsAppSupportUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-primary hover:underline"
+                >
+                  WhatsApp Support
+                </a>
+                <Link href="/support" className="hover:text-foreground hover:underline">
+                  Help Center
+                </Link>
+              </div>
+            </footer>
+          ) : null}
         </main>
       </div>
     </div>

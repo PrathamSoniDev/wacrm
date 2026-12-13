@@ -1,0 +1,349 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #030806;
+      font-family: 'Inter', sans-serif;
+    }
+    .s4-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(0, 200, 117, 0.16) 0%, rgba(0, 59, 41, 0.52) 45%, #030806 86%);
+      z-index: 1;
+    }
+    .s4-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    /* Upper headlines dead-center in [196..884] (x center = 540px); lower UI cards fit inside [196..776] */
+    .s4-stage {
+      position: absolute;
+      left: 196px;
+      top: 300px;
+      width: 688px;
+      height: 920px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      z-index: 6;
+    }
+    .s4-top-slot {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .s4-phrase {
+      position: absolute;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .s4-more-control {
+      font-size: 82px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+    .s4-less-manual-box {
+      position: relative;
+      padding: 10px 18px;
+    }
+    .s4-less-manual {
+      font-size: 68px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.04;
+      color: #39ff71;
+      text-transform: uppercase;
+      text-shadow: 0 0 32px rgba(57, 255, 113, 0.45);
+    }
+    .s4-sweep-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 12px;
+      background: linear-gradient(180deg, transparent, #ffffff, #39ff71, transparent);
+      box-shadow: 0 0 26px #39ff71;
+      border-radius: 999px;
+    }
+    .s4-feat-headline {
+      font-size: 62px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+    .s4-feat-headline span {
+      display: block;
+      color: #39ff71;
+      text-shadow: 0 0 24px rgba(57, 255, 113, 0.48);
+    }
+
+    .s4-visual-panel {
+      width: 536px;
+      align-self: flex-start;
+      margin-left: 44px;
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      justify-content: center;
+    }
+    .s4-pipeline-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .s4-pipe-card {
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(0, 59, 41, 0.72), rgba(5, 14, 10, 0.92));
+      border: 1.5px solid rgba(0, 200, 117, 0.36);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .s4-pipe-card.active {
+      border-color: #39ff71;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6), 0 0 28px rgba(57, 255, 113, 0.22);
+    }
+    .s4-pipe-stage {
+      font-size: 29px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .s4-pipe-sub {
+      font-size: 29px;
+      font-weight: 600;
+      color: #39ff71;
+    }
+    .s4-node-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 20px;
+      border-radius: 22px;
+      background: rgba(6, 18, 14, 0.92);
+      border: 1.5px solid rgba(57, 255, 113, 0.38);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+    }
+    .s4-node {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(0, 59, 41, 0.65);
+      border: 1px solid rgba(57, 255, 113, 0.45);
+      color: #ffffff;
+      font-size: 29px;
+      font-weight: 700;
+    }
+    .s4-connector {
+      flex: 1;
+      height: 4px;
+      margin: 0 8px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #003b29, #39ff71, #00c875);
+      box-shadow: 0 0 14px rgba(57, 255, 113, 0.6);
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene04" data-width="1080" data-height="1920">
+    <div class="s4-bg" data-layout-ignore></div>
+    <canvas id="s4-canvas" class="s4-canvas" width="1080" height="1920" data-layout-ignore></canvas>
+
+    <div class="s4-stage">
+      <div class="s4-top-slot">
+        <!-- 00:12 - 00:13: MORE CONTROL. -->
+        <div id="s4-p1" class="s4-phrase" data-layout-allow-overlap>
+          <div class="s4-more-control">MORE CONTROL.</div>
+        </div>
+
+        <!-- 00:13 - 00:14: LESS MANUAL WORK. -->
+        <div id="s4-p2" class="s4-phrase" data-layout-allow-overlap>
+          <div class="s4-less-manual-box">
+            <div id="s4-sweep-bar" class="s4-sweep-bar" data-layout-ignore></div>
+            <div id="s4-less-manual" class="s4-less-manual">LESS MANUAL WORK.</div>
+          </div>
+        </div>
+
+        <!-- 00:14 - 00:15: SALES PIPELINES. -->
+        <div id="s4-p3" class="s4-phrase" data-layout-allow-overlap>
+          <div class="s4-feat-headline">SALES <span>PIPELINES.</span></div>
+        </div>
+
+        <!-- 00:15 - 00:16: WHATSAPP BROADCASTS. -->
+        <div id="s4-p4" class="s4-phrase" data-layout-allow-overlap>
+          <div class="s4-feat-headline">WHATSAPP <span>BROADCASTS.</span></div>
+        </div>
+
+        <!-- 00:16 - 00:17: SMART WORKFLOWS. -->
+        <div id="s4-p5" class="s4-phrase" data-layout-allow-overlap>
+          <div class="s4-feat-headline">SMART <span>WORKFLOWS.</span></div>
+        </div>
+      </div>
+
+      <div class="s4-visual-panel">
+        <div id="s4-pipe-grid" class="s4-pipeline-grid">
+          <div id="s4-c1" class="s4-pipe-card active">
+            <div class="s4-pipe-stage">Inbound</div>
+            <div class="s4-pipe-sub">Auto-Tagged</div>
+          </div>
+          <div id="s4-c2" class="s4-pipe-card">
+            <div class="s4-pipe-stage">Broadcast</div>
+            <div class="s4-pipe-sub">Scheduled</div>
+          </div>
+          <div id="s4-c3" class="s4-pipe-card">
+            <div class="s4-pipe-stage">Deal Stage</div>
+            <div class="s4-pipe-sub">Synced</div>
+          </div>
+          <div id="s4-c4" class="s4-pipe-card">
+            <div class="s4-pipe-stage">Workflow</div>
+            <div class="s4-pipe-sub">Active</div>
+          </div>
+        </div>
+
+        <div id="s4-node-strip" class="s4-node-strip">
+          <div id="s4-n1" class="s4-node">Trigger</div>
+          <div id="s4-l1" class="s4-connector"></div>
+          <div id="s4-n2" class="s4-node">Route</div>
+          <div id="s4-l2" class="s4-connector"></div>
+          <div id="s4-n3" class="s4-node">Action</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("s4-canvas");
+      const ctx = canvas.getContext("2d");
+
+      function drawGridAndTrails(t) {
+        ctx.clearRect(0, 0, 1080, 1920);
+        ctx.strokeStyle = "rgba(0, 200, 117, 0.11)";
+        ctx.lineWidth = 1.5;
+        const step = 90;
+        const offsetY = (t * 60) % step;
+        for (let x = 0; x <= 1080; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, 1920);
+          ctx.stroke();
+        }
+        for (let y = -step + offsetY; y <= 1920; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(1080, y);
+          ctx.stroke();
+        }
+        for (let i = 0; i < 6; i++) {
+          const py = 270 + i * 270;
+          const px = ((t * (280 + i * 55) + i * 190) % 1280) - 100;
+          const grad = ctx.createLinearGradient(px - 140, py, px + 40, py);
+          grad.addColorStop(0, "rgba(57, 255, 113, 0)");
+          grad.addColorStop(1, "rgba(57, 255, 113, 0.65)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(px - 140, py);
+          ctx.lineTo(px + 40, py);
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(57, 255, 113, 0.85)";
+          ctx.beginPath();
+          ctx.arc(px + 40, py, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const st = { t: 0 };
+      tl.fromTo(
+        st,
+        { t: 0 },
+        {
+          t: 5,
+          duration: 5,
+          ease: "none",
+          onUpdate: function () {
+            drawGridAndTrails(st.t);
+          },
+        },
+        0
+      );
+
+      tl.fromTo("#s4-pipe-grid", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.08);
+      tl.fromTo("#s4-node-strip", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.20);
+
+      // 00:12 - 00:13 (local 0..1): MORE CONTROL.
+      tl.fromTo(
+        "#s4-p1",
+        { x: -340, opacity: 0, filter: "blur(10px)" },
+        { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "expo.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#s4-p1",
+        { x: 0, opacity: 1 },
+        { x: 240, opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power3.in", immediateRender: false },
+        0.84
+      );
+
+      // 00:13 - 00:14 (local 1..2): LESS MANUAL WORK. (transform x sweep, hold >1.0s? starts 0.95..1.90)
+      tl.fromTo("#s4-p2", { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.94);
+      tl.fromTo(
+        "#s4-less-manual",
+        { clipPath: "inset(0 100% 0 0)" },
+        { clipPath: "inset(0 0% 0 0)", duration: 0.38, ease: "power3.out" },
+        0.96
+      );
+      tl.fromTo("#s4-sweep-bar", { x: 0, opacity: 0 }, { x: 640, opacity: 1, duration: 0.38, ease: "power3.out" }, 0.96);
+      tl.fromTo("#s4-sweep-bar", { opacity: 1 }, { opacity: 0, duration: 0.12, immediateRender: false }, 1.34);
+      tl.fromTo("#s4-p2", { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.08, filter: "blur(8px)", duration: 0.15, ease: "power3.in", immediateRender: false }, 1.85);
+
+      // 00:14 - 00:15 (local 2..3): SALES PIPELINES.
+      tl.fromTo("#s4-p3", { x: -240, opacity: 0, filter: "blur(8px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "expo.out" }, 1.98);
+      tl.fromTo("#s4-c3", { scale: 0.96, borderColor: "rgba(0,200,117,0.36)" }, { scale: 1.03, borderColor: "#39ff71", duration: 0.28, ease: "power3.out" }, 2.02);
+      tl.fromTo("#s4-p3", { x: 0, opacity: 1 }, { x: 180, opacity: 0, filter: "blur(8px)", duration: 0.15, ease: "power3.in", immediateRender: false }, 2.85);
+
+      // 00:15 - 00:16 (local 3..4): WHATSAPP BROADCASTS.
+      tl.fromTo("#s4-p4", { y: 80, opacity: 0, filter: "blur(8px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "expo.out" }, 2.98);
+      tl.fromTo("#s4-c2", { scale: 0.96, borderColor: "rgba(0,200,117,0.36)" }, { scale: 1.03, borderColor: "#39ff71", duration: 0.28, ease: "power3.out" }, 3.02);
+      tl.fromTo("#s4-p4", { y: 0, opacity: 1 }, { y: -60, opacity: 0, filter: "blur(8px)", duration: 0.15, ease: "power3.in", immediateRender: false }, 3.85);
+
+      // 00:16 - 00:17 (local 4..5): SMART WORKFLOWS.
+      tl.fromTo("#s4-p5", { scale: 0.78, opacity: 0, filter: "blur(8px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "expo.out" }, 3.98);
+      tl.fromTo("#s4-c4", { scale: 0.96, borderColor: "rgba(0,200,117,0.36)" }, { scale: 1.03, borderColor: "#39ff71", duration: 0.28, ease: "power3.out" }, 4.02);
+      tl.fromTo("#s4-l1", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.25, ease: "power3.out" }, 4.08);
+      tl.fromTo("#s4-l2", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.25, ease: "power3.out" }, 4.26);
+
+      tl.fromTo(".s4-stage", { opacity: 1 }, { opacity: 0, scale: 0.95, filter: "blur(8px)", duration: 0.14, ease: "power2.in" }, 4.86);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene04"] = tl;
+      drawGridAndTrails(0);
+      tl.seek(0);
+    })();
+  </script>
+</template>

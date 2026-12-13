@@ -30,6 +30,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { CheckCircle, KeyRound, Loader2, MailX } from "lucide-react";
+import { BrandLogo } from "@/components/brand/brand-logo";
+import { BrandSupportFooter } from "@/components/brand/auth-brand-footer";
 
 type Status = "checking" | "ready" | "expired" | "done";
 
@@ -93,7 +95,10 @@ export default function ResetPasswordPage() {
 
   if (status === "expired") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
+        <Link href="/" className="mb-6">
+          <BrandLogo size="md" variant="full" />
+        </Link>
         <Card className="w-full max-w-md border-border bg-card">
           <CardHeader className="items-center text-center">
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10">
@@ -122,13 +127,17 @@ export default function ResetPasswordPage() {
             </Link>
           </CardContent>
         </Card>
+        <BrandSupportFooter />
       </div>
     );
   }
 
   if (status === "done") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
+        <Link href="/" className="mb-6">
+          <BrandLogo size="md" variant="full" />
+        </Link>
         <Card className="w-full max-w-md border-border bg-card">
           <CardHeader className="items-center text-center">
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
@@ -157,12 +166,16 @@ export default function ResetPasswordPage() {
             </Button>
           </CardContent>
         </Card>
+        <BrandSupportFooter />
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
+      <Link href="/" className="mb-6">
+        <BrandLogo size="md" variant="full" />
+      </Link>
       <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="items-center text-center">
           <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
@@ -223,6 +236,7 @@ export default function ResetPasswordPage() {
           </form>
         </CardContent>
       </Card>
+      <BrandSupportFooter />
     </div>
   );
 }

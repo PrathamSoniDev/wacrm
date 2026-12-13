@@ -20,6 +20,7 @@
 import { NextResponse } from "next/server";
 
 import { requireRole, toErrorResponse } from "@/lib/auth/account";
+import { getSiteUrl } from "@/lib/brand";
 import {
   clampExpiryDays,
   generateInviteToken,
@@ -64,10 +65,10 @@ const t = getT("Api");
 //   POST directly with a crafted `Host: phishing.example` and
 //   receive an invite URL pointing at their site.
 //
-//   When `ALLOWED_INVITE_HOSTS` is set (comma-separated hostnames),
-//   we validate the derived host against the list. Anything not
-//   on the list falls through to the wacrm.tech fallback with a
-//   loud console.warn. Operators who care about this attack
+  //   When `ALLOWED_INVITE_HOSTS` is set (comma-separated hostnames),
+  //   we validate the derived host against the list. Anything not
+  //   on the list falls through to the configured site URL fallback with a
+  //   loud console.warn. Operators who care about this attack
 //   surface should set this to their canonical hostnames; everyone
 //   else gets today's permissive behavior.
 //
@@ -134,7 +135,7 @@ function getBaseUrl(request: Request): string {
       "[POST /api/account/invitations] could not derive base URL from request; falling back to marketing domain",
     );
   }
-  return "https://wacrm.tech";
+  return getSiteUrl();
 }
 
 const MAX_LABEL_LEN = 80;

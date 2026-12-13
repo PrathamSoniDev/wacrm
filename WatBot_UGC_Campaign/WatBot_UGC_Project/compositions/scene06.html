@@ -1,0 +1,108 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #ffffff;
+      font-family: 'Inter', sans-serif;
+    }
+    .s06-bg {
+      position: absolute;
+      inset: 0;
+    }
+    .s06-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .s06-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.28);
+    }
+    .s06-calm-box {
+      position: absolute;
+      left: 120px;
+      top: 320px;
+      width: 650px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid #cbd5e1;
+      border-radius: 24px;
+      padding: 28px 30px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.20);
+    }
+    .s06-calm-h {
+      font-size: 56px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+    .s06-calm-h span {
+      color: #15803d;
+    }
+    .s06-end-card {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    }
+    .s06-end-inner {
+      position: absolute;
+      left: 120px;
+      top: 390px;
+      width: 650px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 32px;
+    }
+    .s06-logo {
+      width: 520px;
+      height: auto;
+      display: block;
+    }
+    .s06-cta {
+      background: #16a34a;
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 20px 36px;
+      font-size: 32px;
+      font-weight: 900;
+      box-shadow: 0 14px 32px rgba(22, 163, 74, 0.26);
+    }
+    .s06-sub {
+      font-size: 30px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+  </style>
+  <div id="root" data-composition-id="scene06" data-width="1080" data-height="1920">
+    <div id="s06-photo" class="clip s06-bg" data-start="0" data-duration="2.10" data-layout-allow-overflow="true">
+      <img src="assets/visuals/ugc-desk-calm.jpg" alt="Calm sunlit founder workspace" />
+      <div class="s06-scrim"></div>
+      <div class="s06-calm-box">
+        <div class="s06-calm-h">Calm mornings.<br /><span>Faster replies.</span></div>
+      </div>
+    </div>
+
+    <div id="s06-end" class="clip s06-end-card" data-start="1.95" data-duration="3.243">
+      <div class="s06-end-inner">
+        <img id="s06-logo" class="s06-logo" src="assets/brand/watbot-logo.png" alt="WatBot By Sell Tech IND. Productions" />
+        <div id="s06-cta" class="s06-cta">watbot.selltechindproductions.in</div>
+        <div id="s06-cred" class="s06-sub">Start your shared WhatsApp inbox today</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s06-photo", { opacity: 1, scale: 1.0 }, { opacity: 1, scale: 1.04, duration: 2.0, ease: "none" }, 0);
+    tl.fromTo("#s06-end", { opacity: 0 }, { opacity: 1, duration: 0.28, ease: "power2.out" }, 1.95);
+    tl.fromTo("#s06-logo", { opacity: 0, scale: 0.90 }, { opacity: 1, scale: 1, duration: 0.28, ease: "power3.out" }, 2.02);
+    tl.fromTo("#s06-cta", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, 2.18);
+    tl.fromTo("#s06-cred", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.20, ease: "power2.out" }, 2.30);
+    window.__timelines["scene06"] = tl;
+  </script>
+</template>

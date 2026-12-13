@@ -1,0 +1,2032 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 20 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Neon_Explainer\\WatBot_Neon_Project\\compositions\\captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "overlapping_gsap_tweens",
+        "severity": "warning",
+        "message": "GSAP tweens overlap on \"#s7-ring\" for opacity, scale between 0.85s and 0.90s.",
+        "selector": "#s7-ring",
+        "dataAttributes": {},
+        "sourceFile": "C:\\applications\\whatsapp automation crm\\WatBot_Neon_Explainer\\WatBot_Neon_Project\\compositions\\scene07.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten the earlier tween, move the later tween, or add `overwrite: \"auto\"`."
+      }
+    ],
+    "filesScanned": 9
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": false,
+    "errorCount": 6,
+    "warningCount": 4,
+    "infoCount": 2,
+    "findings": [
+      {
+        "code": "text_occluded",
+        "severity": "error",
+        "time": 10.417,
+        "selector": "#s2-r3 > div:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 332.47,
+          "top": 1161.65,
+          "right": 367.53,
+          "bottom": 1189.65,
+          "width": 35.06,
+          "height": 28
+        },
+        "containerSelector": "#s2-pill",
+        "text": "NG",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 6.485,
+          "end": 11.129000000000001
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 332.47,
+          "y": 1161.65,
+          "width": 35.06,
+          "height": 28
+        },
+        "firstSeen": 10.417,
+        "lastSeen": 10.417,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "error",
+        "time": 10.417,
+        "selector": "#s2-r3 > div:nth-of-type(2) > div:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 395,
+          "top": 1149.15,
+          "right": 535.92,
+          "bottom": 1178.15,
+          "width": 140.92,
+          "height": 29
+        },
+        "containerSelector": "#s2-pill",
+        "text": "Neha Gupta",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 6.485,
+          "end": 11.129000000000001
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 395,
+          "y": 1149.15,
+          "width": 140.92,
+          "height": 29
+        },
+        "firstSeen": 10.417,
+        "lastSeen": 10.417,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "error",
+        "time": 10.417,
+        "selector": "#s2-r3 > div:nth-of-type(2) > div:nth-of-type(2)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 395,
+          "top": 1178.15,
+          "right": 580.02,
+          "bottom": 1202.15,
+          "width": 185.02,
+          "height": 24
+        },
+        "containerSelector": "#s2-pill",
+        "text": "Thanks, received it!",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 6.485,
+          "end": 11.129000000000001
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 395,
+          "y": 1178.15,
+          "width": 185.02,
+          "height": 24
+        },
+        "firstSeen": 10.417,
+        "lastSeen": 10.417,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "error",
+        "time": 10.417,
+        "selector": "#s2-r3 > div:nth-of-type(3) > div:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 620.44,
+          "top": 1165.65,
+          "right": 647,
+          "bottom": 1185.65,
+          "width": 26.56,
+          "height": 20
+        },
+        "containerSelector": "#s2-pill",
+        "text": "9m",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 6.485,
+          "end": 11.129000000000001
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 620.44,
+          "y": 1165.65,
+          "width": 26.56,
+          "height": 20
+        },
+        "firstSeen": 10.417,
+        "lastSeen": 10.417,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "error",
+        "time": 14.583,
+        "selector": "div.s3-ptxt",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 344.17,
+          "top": 1165.6,
+          "right": 561.82,
+          "bottom": 1195.05,
+          "width": 217.65,
+          "height": 29.45
+        },
+        "containerSelector": "#s3-won",
+        "text": "Assigned to Priya",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 11.129,
+          "end": 15.846
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 344.17,
+          "y": 1165.6,
+          "width": 217.65,
+          "height": 29.45
+        },
+        "firstSeen": 14.583,
+        "lastSeen": 14.583,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          14.583
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "error",
+        "time": 14.583,
+        "selector": "div.s3-psub",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 346.44,
+          "top": 1208.35,
+          "right": 559.56,
+          "bottom": 1230.2,
+          "width": 213.12,
+          "height": 21.85
+        },
+        "containerSelector": "#s3-won",
+        "text": "Rahul Sharma · 25 Seats",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 11.129,
+          "end": 15.846
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 346.44,
+          "y": 1208.35,
+          "width": 213.12,
+          "height": 21.85
+        },
+        "firstSeen": 14.583,
+        "lastSeen": 14.583,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          14.583
+        ]
+      },
+      {
+        "selector": "#s2-r4 > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 333.72,
+          "y": 1269.65,
+          "width": 32.56,
+          "height": 28
+        },
+        "time": 10.417,
+        "rect": {
+          "left": 333.72,
+          "top": 1269.65,
+          "right": 366.28,
+          "bottom": 1297.65,
+          "width": 32.56,
+          "height": 28
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "KS",
+        "message": "<div> \"KS\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 10.417,
+        "lastSeen": 10.417,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "selector": "#s2-r4 > div:nth-of-type(2) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 395,
+          "y": 1257.15,
+          "width": 138.52,
+          "height": 29
+        },
+        "time": 10.417,
+        "rect": {
+          "left": 395,
+          "top": 1257.15,
+          "right": 533.52,
+          "bottom": 1286.15,
+          "width": 138.52,
+          "height": 29
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Karan Shah",
+        "message": "<div> \"Karan Shah\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 10.417,
+        "lastSeen": 10.417,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "selector": "#s2-r4 > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 395,
+          "y": 1286.15,
+          "width": 164.72,
+          "height": 24
+        },
+        "time": 10.417,
+        "rect": {
+          "left": 395,
+          "top": 1286.15,
+          "right": 559.72,
+          "bottom": 1310.15,
+          "width": 164.72,
+          "height": 24
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Is COD available?",
+        "message": "<div> \"Is COD available?\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 10.417,
+        "lastSeen": 10.417,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "selector": "#s2-r4 > div:nth-of-type(3) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 613.44,
+          "y": 1273.65,
+          "width": 33.56,
+          "height": 20
+        },
+        "time": 10.417,
+        "rect": {
+          "left": 613.44,
+          "top": 1273.65,
+          "right": 647,
+          "bottom": 1293.65,
+          "width": 33.56,
+          "height": 20
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "12m",
+        "message": "<div> \"12m\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 10.417,
+        "lastSeen": 10.417,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 2.083,
+        "selector": "#n7 > div:nth-of-type(3)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 254.31,
+          "top": 1067.98,
+          "right": 308.26,
+          "bottom": 1098.12,
+          "width": 53.95,
+          "height": 30.14
+        },
+        "containerSelector": "#s1-agent",
+        "text": "0:51",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.7,
+        "lifetime": {
+          "start": 0,
+          "end": 6.485
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene01.html",
+        "bbox": {
+          "x": 254.31,
+          "y": 1067.98,
+          "width": 53.95,
+          "height": 30.14
+        },
+        "firstSeen": 2.083,
+        "lastSeen": 2.083,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.083
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 6.25,
+        "selector": "#n4 > div:nth-of-type(3)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 242.18,
+          "top": 871.06,
+          "right": 298.47,
+          "bottom": 902.38,
+          "width": 56.29,
+          "height": 31.32
+        },
+        "containerSelector": "#s1-agent",
+        "text": "1:24",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.7,
+        "lifetime": {
+          "start": 0,
+          "end": 6.485
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene01.html",
+        "bbox": {
+          "x": 242.18,
+          "y": 871.06,
+          "width": 56.29,
+          "height": 31.32
+        },
+        "firstSeen": 6.25,
+        "lastSeen": 6.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.25
+        ]
+      }
+    ],
+    "duration": 37.5,
+    "samples": [
+      2.083,
+      6.25,
+      10.417,
+      14.583,
+      18.75,
+      22.917,
+      27.083,
+      31.25,
+      35.417,
+      37.467
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 12,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 11,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.54:1; WCAG AA requires 3:1.",
+        "text": "0:51",
+        "fg": "rgb(161,161,170)",
+        "bg": "rgb(230,198,103)",
+        "ratio": 1.54,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(111,111,117)",
+        "large": true,
+        "selector": "div > div:nth-of-type(1) > div > div > div:nth-of-type(3) > div:nth-of-type(8) > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene01.html",
+        "bbox": {
+          "x": 254.30734252929688,
+          "y": 1067.9833984375,
+          "width": 53.95550537109375,
+          "height": 30.1339111328125
+        },
+        "time": 2.083,
+        "times": [
+          2.083
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.43:1; WCAG AA requires 4.5:1.",
+        "text": "now",
+        "fg": "rgb(148,163,184)",
+        "bg": "rgb(236,253,243)",
+        "ratio": 2.43,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(104,115,130)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 609.765625,
+          "y": 823.6539916992188,
+          "width": 35.234375,
+          "height": 20
+        },
+        "time": 10.417,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 4.48:1; WCAG AA requires 4.5:1.",
+        "text": "Order #2041 status?",
+        "fg": "rgb(100,116,139)",
+        "bg": "rgb(250,248,242)",
+        "ratio": 4.48,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(99,115,138)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 395,
+          "y": 962.1539916992188,
+          "width": 190.90625,
+          "height": 24
+        },
+        "time": 10.417,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.41:1; WCAG AA requires 4.5:1.",
+        "text": "2m",
+        "fg": "rgb(148,163,184)",
+        "bg": "rgb(250,248,242)",
+        "ratio": 2.41,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(104,115,130)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 620.765625,
+          "y": 931.6539916992188,
+          "width": 26.234375,
+          "height": 20
+        },
+        "time": 10.417,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.28:1; WCAG AA requires 4.5:1.",
+        "text": "2",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(34,197,94)",
+        "ratio": 2.28,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(64,64,64)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 626.5,
+          "y": 962.6539916992188,
+          "width": 11,
+          "height": 20
+        },
+        "time": 10.417,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 4.48:1; WCAG AA requires 4.5:1.",
+        "text": "Can I book a demo?",
+        "fg": "rgb(100,116,139)",
+        "bg": "rgb(250,248,242)",
+        "ratio": 4.48,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(99,115,138)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 395,
+          "y": 1070.154052734375,
+          "width": 187.609375,
+          "height": 24
+        },
+        "time": 10.417,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.41:1; WCAG AA requires 4.5:1.",
+        "text": "5m",
+        "fg": "rgb(148,163,184)",
+        "bg": "rgb(250,248,242)",
+        "ratio": 2.41,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(104,115,130)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(3) > div:nth-of-type(3) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 620.90625,
+          "y": 1039.654052734375,
+          "width": 26.09375,
+          "height": 20
+        },
+        "time": 10.417,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.86:1; WCAG AA requires 4.5:1.",
+        "text": "Thanks, received it!",
+        "fg": "rgb(100,116,139)",
+        "bg": "rgb(230,198,103)",
+        "ratio": 2.86,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(73,85,102)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(4) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 395,
+          "y": 1178.154052734375,
+          "width": 185.015625,
+          "height": 24
+        },
+        "time": 10.417,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.54:1; WCAG AA requires 4.5:1.",
+        "text": "9m",
+        "fg": "rgb(148,163,184)",
+        "bg": "rgb(230,198,103)",
+        "ratio": 1.54,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(77,85,96)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(4) > div:nth-of-type(3) > div",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 620.4375,
+          "y": 1165.654052734375,
+          "width": 26.5625,
+          "height": 20
+        },
+        "time": 10.417,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 4.48:1; WCAG AA requires 4.5:1.",
+        "text": "Is COD available?",
+        "fg": "rgb(100,116,139)",
+        "bg": "rgb(250,248,242)",
+        "ratio": 4.48,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(99,115,138)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(5) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 395,
+          "y": 1286.154052734375,
+          "width": 164.71875,
+          "height": 24
+        },
+        "time": 10.417,
+        "times": [
+          10.417
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.41:1; WCAG AA requires 4.5:1.",
+        "text": "12m",
+        "fg": "rgb(148,163,184)",
+        "bg": "rgb(250,248,242)",
+        "ratio": 2.41,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(104,115,130)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(5) > div:nth-of-type(3) > div",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 613.4375,
+          "y": 1273.654052734375,
+          "width": 33.5625,
+          "height": 20
+        },
+        "time": 10.417,
+        "times": [
+          10.417
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      2.083,
+      10.417,
+      18.75,
+      27.083,
+      35.417
+    ],
+    "checked": 103,
+    "passed": 92
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 10,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 19 text elements stay under it for 0.5 s or more, the smallest \"1\" at 9 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "1",
+        "selector": "#n2 > div:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene01.html",
+        "bbox": {
+          "x": 518.43,
+          "y": 755.92,
+          "width": 4.2,
+          "height": 10.48
+        },
+        "time": 0,
+        "times": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fontPx": 8.8,
+        "floorPx": 28,
+        "seconds": 6.5,
+        "elements": [
+          {
+            "selector": "#n2 > div:nth-of-type(4)",
+            "text": "1",
+            "fontPx": 8.8,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n3 > div:nth-of-type(4)",
+            "text": "3",
+            "fontPx": 8.8,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n6 > div:nth-of-type(4)",
+            "text": "2",
+            "fontPx": 8.8,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n7 > div:nth-of-type(4)",
+            "text": "1",
+            "fontPx": 8.8,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n9 > div:nth-of-type(4)",
+            "text": "1",
+            "fontPx": 8.8,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n5 > div:nth-of-type(3)",
+            "text": "0:51",
+            "fontPx": 21.23,
+            "time": 0,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#n5 > div:nth-of-type(4)",
+            "text": "4",
+            "fontPx": 21.23,
+            "time": 0,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#n1 > div:nth-of-type(3)",
+            "text": "0:12",
+            "fontPx": 22,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n1 > div:nth-of-type(4)",
+            "text": "2",
+            "fontPx": 22,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n2 > div:nth-of-type(3)",
+            "text": "0:40",
+            "fontPx": 22,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n3 > div:nth-of-type(3)",
+            "text": "0:05",
+            "fontPx": 22,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n4 > div:nth-of-type(3)",
+            "text": "0:28",
+            "fontPx": 22,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n4 > div:nth-of-type(4)",
+            "text": "1",
+            "fontPx": 22,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n6 > div:nth-of-type(3)",
+            "text": "0:19",
+            "fontPx": 22,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n7 > div:nth-of-type(3)",
+            "text": "0:33",
+            "fontPx": 22,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n8 > div:nth-of-type(3)",
+            "text": "0:08",
+            "fontPx": 22,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n8 > div:nth-of-type(4)",
+            "text": "2",
+            "fontPx": 22,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n9 > div:nth-of-type(3)",
+            "text": "0:45",
+            "fontPx": 22,
+            "time": 0,
+            "seconds": 6.5
+          },
+          {
+            "selector": "div.s1-head",
+            "text": "WHATSAPP · UNREAD",
+            "fontPx": 24,
+            "time": 0,
+            "seconds": 6.5
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"1\" (1 word) is on screen 0.07 s (±0.01 s), under its 0.40 s floor: hold it about 0.5 s + 0.3 s a word (0.80 s here) before it leaves or changes; see references/motion.md.",
+        "text": "1",
+        "selector": "#n2 > div:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene01.html",
+        "bbox": {
+          "x": 515.83,
+          "y": 742.86,
+          "width": 11.970000000000027,
+          "height": 30.220000000000027
+        },
+        "time": 1.734,
+        "words": 1,
+        "seconds": 0.07,
+        "floorSeconds": 0.4,
+        "measured": [
+          {
+            "time": 1.375,
+            "opacity": 1,
+            "heightPx": 11
+          },
+          {
+            "time": 1.5,
+            "opacity": 1,
+            "heightPx": 11
+          },
+          {
+            "time": 1.625,
+            "opacity": 1,
+            "heightPx": 11
+          },
+          {
+            "time": 1.75,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 1.875,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 2,
+            "opacity": 1,
+            "heightPx": 26
+          },
+          {
+            "time": 2.125,
+            "opacity": 1,
+            "heightPx": 27
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"2\" (1 word) is on screen 0.07 s (±0.01 s), under its 0.40 s floor: hold it about 0.5 s + 0.3 s a word (0.80 s here) before it leaves or changes; see references/motion.md.",
+        "text": "2",
+        "selector": "#n6 > div:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene01.html",
+        "bbox": {
+          "x": 721.71,
+          "y": 920.94,
+          "width": 16.940000000000055,
+          "height": 30.639999999999986
+        },
+        "time": 2.836,
+        "words": 1,
+        "seconds": 0.07,
+        "floorSeconds": 0.4,
+        "measured": [
+          {
+            "time": 2.5,
+            "opacity": 1,
+            "heightPx": 11
+          },
+          {
+            "time": 2.625,
+            "opacity": 1,
+            "heightPx": 11
+          },
+          {
+            "time": 2.75,
+            "opacity": 1,
+            "heightPx": 20
+          },
+          {
+            "time": 2.875,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 3,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 3.125,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 3.25,
+            "opacity": 1,
+            "heightPx": 27
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 28 text elements stay under it for 0.5 s or more, the smallest \"● LIVE\" at 16 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "● LIVE",
+        "selector": "div.s2-live",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene02.html",
+        "bbox": {
+          "x": 575.66,
+          "y": 771.65,
+          "width": 58.59,
+          "height": 21.06
+        },
+        "time": 6.625,
+        "times": [
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          6.625,
+          8,
+          8,
+          8,
+          8,
+          8.25,
+          9.5
+        ],
+        "fontPx": 16.27,
+        "floorPx": 28,
+        "seconds": 4.625,
+        "elements": [
+          {
+            "selector": "div.s2-live",
+            "text": "● LIVE",
+            "fontPx": 16.27,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r1 > div:nth-of-type(3) > div:nth-of-type(1)",
+            "text": "2m",
+            "fontPx": 16.27,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r1 > div:nth-of-type(3) > div:nth-of-type(2)",
+            "text": "2",
+            "fontPx": 16.27,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r2 > div:nth-of-type(3) > div:nth-of-type(1)",
+            "text": "5m",
+            "fontPx": 16.27,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r2 > div:nth-of-type(3) > div:nth-of-type(2)",
+            "text": "1",
+            "fontPx": 16.27,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r3 > div:nth-of-type(3) > div:nth-of-type(1)",
+            "text": "9m",
+            "fontPx": 16.27,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r4 > div:nth-of-type(3) > div:nth-of-type(1)",
+            "text": "12m",
+            "fontPx": 16.27,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r0 > div:nth-of-type(3) > div:nth-of-type(1)",
+            "text": "now",
+            "fontPx": 17,
+            "time": 8,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s2-r0 > div:nth-of-type(3) > div:nth-of-type(2)",
+            "text": "1",
+            "fontPx": 17,
+            "time": 8.25,
+            "seconds": 3
+          },
+          {
+            "selector": "div.s2-tab.on",
+            "text": "All",
+            "fontPx": 18.19,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "div.s2-tabs > div:nth-of-type(2)",
+            "text": "Mine",
+            "fontPx": 18.19,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "div.s2-tabs > div:nth-of-type(3)",
+            "text": "Unassigned",
+            "fontPx": 18.19,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r1 > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Order #2041 status?",
+            "fontPx": 19.15,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r2 > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Can I book a demo?",
+            "fontPx": 19.15,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r3 > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Thanks, received it!",
+            "fontPx": 19.15,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r4 > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Is COD available?",
+            "fontPx": 19.15,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r0 > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Hi, price for 25 seats?",
+            "fontPx": 20,
+            "time": 8,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s2-r1 > div:nth-of-type(1)",
+            "text": "PV",
+            "fontPx": 22.02,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r2 > div:nth-of-type(1)",
+            "text": "AM",
+            "fontPx": 22.02,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r3 > div:nth-of-type(1)",
+            "text": "NG",
+            "fontPx": 22.02,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r4 > div:nth-of-type(1)",
+            "text": "KS",
+            "fontPx": 22.02,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r1 > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Priya Verma",
+            "fontPx": 22.98,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r2 > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Amit Mehta",
+            "fontPx": 22.98,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r3 > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Neha Gupta",
+            "fontPx": 22.98,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r4 > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Karan Shah",
+            "fontPx": 22.98,
+            "time": 6.625,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s2-r0 > div:nth-of-type(1)",
+            "text": "RS",
+            "fontPx": 23,
+            "time": 8,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s2-r0 > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Rahul Sharma",
+            "fontPx": 24,
+            "time": 8,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s2-pill",
+            "text": "ONE SHARED INBOX",
+            "fontPx": 26,
+            "time": 9.5,
+            "seconds": 1.5
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Assigned to Priya\" (3 words) is on screen 0.77 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Assigned to Priya",
+        "selector": "div.s3-ptxt",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 338.44,
+          "y": 791,
+          "width": 229.10999999999996,
+          "height": 31
+        },
+        "time": 11.172,
+        "words": 3,
+        "seconds": 0.766,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 10.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 11,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 11.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 11.25,
+            "opacity": 0.93,
+            "heightPx": 31
+          },
+          {
+            "time": 11.375,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 11.5,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 11.625,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 11.75,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 11.875,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 12,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 12.125,
+            "opacity": 1,
+            "heightPx": 29
+          },
+          {
+            "time": 12.25,
+            "opacity": 1,
+            "heightPx": 29
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 16 text elements stay under it for 0.5 s or more, the smallest \"25 Seats · Pro\" at 13 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "25 Seats · Pro",
+        "selector": "div.s3-fv",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene03.html",
+        "bbox": {
+          "x": 339.25,
+          "y": 890.91,
+          "width": 109.42,
+          "height": 17.36
+        },
+        "time": 12.5,
+        "times": [
+          11.25,
+          11.25,
+          11.75,
+          11.75,
+          11.75,
+          11.75,
+          11.75,
+          11.75,
+          11.75,
+          11.75,
+          11.75,
+          11.75,
+          11.75,
+          12.5,
+          12.5,
+          14.25
+        ],
+        "fontPx": 13.03,
+        "floorPx": 28,
+        "seconds": 3.375,
+        "elements": [
+          {
+            "selector": "div.s3-fv",
+            "text": "25 Seats · Pro",
+            "fontPx": 13.03,
+            "time": 12.5,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.s3-cols > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "NEW LEAD",
+            "fontPx": 14.76,
+            "time": 11.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.s3-cols > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "₹45,000 · Demo",
+            "fontPx": 14.76,
+            "time": 11.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.s3-cols > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "QUALIFIED",
+            "fontPx": 14.76,
+            "time": 11.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.s3-cols > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "₹62,000 · Pro",
+            "fontPx": 14.76,
+            "time": 11.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.s3-cols > div:nth-of-type(3) > div:nth-of-type(1)",
+            "text": "WON",
+            "fontPx": 14.76,
+            "time": 11.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.s3-cols > div:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "₹38,000 · Paid",
+            "fontPx": 14.76,
+            "time": 11.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.s3-fn",
+            "text": "Rahul Sharma",
+            "fontPx": 15.63,
+            "time": 12.5,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.s3-blive",
+            "text": "● LIVE",
+            "fontPx": 15.74,
+            "time": 11.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.s3-cols > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Amit Mehta",
+            "fontPx": 17.71,
+            "time": 11.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.s3-cols > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Priya Verma",
+            "fontPx": 17.71,
+            "time": 11.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.s3-cols > div:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Neha Gupta",
+            "fontPx": 17.71,
+            "time": 11.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.s3-psub",
+            "text": "Rahul Sharma · 25 Seats",
+            "fontPx": 18.05,
+            "time": 11.25,
+            "seconds": 4.625
+          },
+          {
+            "selector": "div.s3-btitle",
+            "text": "SALES PIPELINE",
+            "fontPx": 19.68,
+            "time": 11.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#s3-won",
+            "text": "✓ PIPELINE UPDATED · QUALIFIED → WON",
+            "fontPx": 21.16,
+            "time": 14.25,
+            "seconds": 1.625
+          },
+          {
+            "selector": "div.s3-ptxt",
+            "text": "Assigned to Priya",
+            "fontPx": 24.7,
+            "time": 11.25,
+            "seconds": 4.625
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 9 text elements stay under it for 0.5 s or more, the smallest \"AI SUGGESTED REPLY\" at 15 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "AI SUGGESTED REPLY",
+        "selector": "div.s4-dtag",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene04.html",
+        "bbox": {
+          "x": 295.8,
+          "y": 768.94,
+          "width": 180.4,
+          "height": 19.65
+        },
+        "time": 17.125,
+        "times": [
+          16,
+          16,
+          16.25,
+          16.625,
+          17.125,
+          17.375,
+          18,
+          19.25,
+          19.625
+        ],
+        "fontPx": 14.74,
+        "floorPx": 28,
+        "seconds": 4.375,
+        "elements": [
+          {
+            "selector": "div.s4-dtag",
+            "text": "AI SUGGESTED REPLY",
+            "fontPx": 14.74,
+            "time": 17.125,
+            "seconds": 4.375
+          },
+          {
+            "selector": "div.s4-on",
+            "text": "● AI Ready",
+            "fontPx": 15.82,
+            "time": 16,
+            "seconds": 5.5
+          },
+          {
+            "selector": "#s4-kb",
+            "text": "✦ KB SOURCE · PRICING & GST FAQ",
+            "fontPx": 19.07,
+            "time": 16.625,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#s4-hitl",
+            "text": "✓ SENT · HUMAN IN THE LOOP",
+            "fontPx": 19.89,
+            "time": 19.625,
+            "seconds": 1.875
+          },
+          {
+            "selector": "#s4-in",
+            "text": "Do you support shared team inbox & GST billing?",
+            "fontPx": 20,
+            "time": 16.25,
+            "seconds": 5.25
+          },
+          {
+            "selector": "#s4-dtxt",
+            "text": "Yes! WatBot includes a shared team inbox and GST invoices on all plans.",
+            "fontPx": 20,
+            "time": 17.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#s4-b1",
+            "text": "Approve & Send",
+            "fontPx": 20.73,
+            "time": 18,
+            "seconds": 1.25
+          },
+          {
+            "selector": "div.s4-cname",
+            "text": "Rahul Sharma",
+            "fontPx": 21.75,
+            "time": 16,
+            "seconds": 5.5
+          },
+          {
+            "selector": "#s4-b2",
+            "text": "✓ Sent to Rahul",
+            "fontPx": 22,
+            "time": 19.25,
+            "seconds": 2.25
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 4 text elements stay under it for 0.5 s or more, the smallest \"Chats\" at 22 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Chats",
+        "selector": "#sp-c",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene05.html",
+        "bbox": {
+          "x": 582.82,
+          "y": 1044.19,
+          "width": 61.6,
+          "height": 25.44
+        },
+        "time": 23,
+        "times": [
+          21.625,
+          22.5,
+          22.75,
+          23
+        ],
+        "fontPx": 21.52,
+        "floorPx": 28,
+        "seconds": 3,
+        "elements": [
+          {
+            "selector": "#sp-c",
+            "text": "Chats",
+            "fontPx": 21.52,
+            "time": 23,
+            "seconds": 3
+          },
+          {
+            "selector": "#sp-b",
+            "text": "Tags",
+            "fontPx": 21.72,
+            "time": 22.75,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#sp-a",
+            "text": "Contacts",
+            "fontPx": 22,
+            "time": 22.5,
+            "seconds": 3.5
+          },
+          {
+            "selector": "div.s5-kicker",
+            "text": "YOUR WORKSPACE DATA",
+            "fontPx": 24,
+            "time": 21.625,
+            "seconds": 4.375
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 26 text elements stay under it for 0.5 s or more, the smallest \"BROADCASTS\" at 15 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "BROADCASTS",
+        "selector": "#s6-c1 > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene06.html",
+        "bbox": {
+          "x": 168,
+          "y": 761.31,
+          "width": 90,
+          "height": 20
+        },
+        "time": 27.875,
+        "times": [
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          27.75,
+          27.75,
+          27.75,
+          27.875,
+          27.875,
+          27.875,
+          27.875,
+          27.875,
+          27.875,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28.25
+        ],
+        "fontPx": 15,
+        "floorPx": 28,
+        "seconds": 2,
+        "elements": [
+          {
+            "selector": "#s6-c1 > div:nth-of-type(1)",
+            "text": "BROADCASTS",
+            "fontPx": 15,
+            "time": 27.875,
+            "seconds": 2
+          },
+          {
+            "selector": "#s6-c2 > div:nth-of-type(1)",
+            "text": "WORKFLOWS",
+            "fontPx": 15,
+            "time": 27.875,
+            "seconds": 2
+          },
+          {
+            "selector": "#s6-c3 > div:nth-of-type(1)",
+            "text": "TEAM INBOX",
+            "fontPx": 15,
+            "time": 28,
+            "seconds": 1.875
+          },
+          {
+            "selector": "#s6-c4 > div:nth-of-type(1)",
+            "text": "AI + KB",
+            "fontPx": 15,
+            "time": 28,
+            "seconds": 1.875
+          },
+          {
+            "selector": "div.s6-url",
+            "text": "watbot.selltechindproductions.in",
+            "fontPx": 16,
+            "time": 27.75,
+            "seconds": 2.125
+          },
+          {
+            "selector": "#s6-c1 > div:nth-of-type(3)",
+            "text": "Tag-filtered delivery logs",
+            "fontPx": 17,
+            "time": 27.875,
+            "seconds": 2
+          },
+          {
+            "selector": "#s6-c2 > div:nth-of-type(3)",
+            "text": "Conditions · Delays · Tags",
+            "fontPx": 17,
+            "time": 27.875,
+            "seconds": 2
+          },
+          {
+            "selector": "#s6-c3 > div:nth-of-type(3)",
+            "text": "Zero missed WhatsApp chats",
+            "fontPx": 17,
+            "time": 28,
+            "seconds": 1.875
+          },
+          {
+            "selector": "#s6-c4 > div:nth-of-type(3)",
+            "text": "Instant review & handoff",
+            "fontPx": 17,
+            "time": 28,
+            "seconds": 1.875
+          },
+          {
+            "selector": "div.s6-hs",
+            "text": "Workflows & Broadcasts · Active",
+            "fontPx": 18,
+            "time": 27.75,
+            "seconds": 2.125
+          },
+          {
+            "selector": "div.s6-grid > div:nth-of-type(2)",
+            "text": "C2",
+            "fontPx": 18.2,
+            "time": 26.125,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s6-grid > div:nth-of-type(3)",
+            "text": "C3",
+            "fontPx": 18.2,
+            "time": 26.125,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s6-grid > div:nth-of-type(4)",
+            "text": "C4",
+            "fontPx": 18.2,
+            "time": 26.125,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s6-grid > div:nth-of-type(5)",
+            "text": "C5",
+            "fontPx": 18.2,
+            "time": 26.125,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s6-grid > div:nth-of-type(6)",
+            "text": "C6",
+            "fontPx": 18.2,
+            "time": 26.125,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s6-grid > div:nth-of-type(7)",
+            "text": "C7",
+            "fontPx": 18.2,
+            "time": 26.125,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s6-grid > div:nth-of-type(8)",
+            "text": "C8",
+            "fontPx": 18.2,
+            "time": 26.125,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s6-grid > div:nth-of-type(9)",
+            "text": "C9",
+            "fontPx": 18.2,
+            "time": 26.125,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s6-grid > div:nth-of-type(1)",
+            "text": "C1",
+            "fontPx": 19.06,
+            "time": 26.125,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s6-flowpill",
+            "text": "TRIGGER → TAG → WAIT → BROADCAST",
+            "fontPx": 20,
+            "time": 26.125,
+            "seconds": 1.5
+          },
+          {
+            "selector": "#s6-c1 > div:nth-of-type(2)",
+            "text": "Template Campaigns",
+            "fontPx": 22,
+            "time": 27.875,
+            "seconds": 2
+          },
+          {
+            "selector": "#s6-c2 > div:nth-of-type(2)",
+            "text": "Visual Triggers",
+            "fontPx": 22,
+            "time": 27.875,
+            "seconds": 2
+          },
+          {
+            "selector": "#s6-c3 > div:nth-of-type(2)",
+            "text": "Live Assignments",
+            "fontPx": 22,
+            "time": 28,
+            "seconds": 1.875
+          },
+          {
+            "selector": "#s6-c4 > div:nth-of-type(2)",
+            "text": "Grounded Drafts",
+            "fontPx": 22,
+            "time": 28,
+            "seconds": 1.875
+          },
+          {
+            "selector": "#s6-lp",
+            "text": "✓ AUTOMATION LIVE · 24/7",
+            "fontPx": 22.73,
+            "time": 28.25,
+            "seconds": 1.625
+          },
+          {
+            "selector": "div.s6-ht",
+            "text": "WatBot Automation Hub",
+            "fontPx": 24,
+            "time": 27.75,
+            "seconds": 2.125
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 2 text elements stay under it for 0.5 s or more, the smallest \"BY SELL TECH IND. PRODUCTIONS\" at 19 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "BY SELL TECH IND. PRODUCTIONS",
+        "selector": "#s7-auth",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene07.html",
+        "bbox": {
+          "x": 240.61,
+          "y": 1012.38,
+          "width": 418.77,
+          "height": 25
+        },
+        "time": 32.25,
+        "times": [
+          32,
+          32.25
+        ],
+        "fontPx": 19,
+        "floorPx": 28,
+        "seconds": 5.25,
+        "elements": [
+          {
+            "selector": "#s7-auth",
+            "text": "BY SELL TECH IND. PRODUCTIONS",
+            "fontPx": 19,
+            "time": 32.25,
+            "seconds": 5.25
+          },
+          {
+            "selector": "#s7-sub",
+            "text": "Start your shared WhatsApp inbox today",
+            "fontPx": 26,
+            "time": 32,
+            "seconds": 5.5
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 300
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

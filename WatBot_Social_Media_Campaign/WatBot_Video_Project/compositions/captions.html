@@ -1,0 +1,90 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .cap-band {
+      position: absolute;
+      left: 150px;
+      top: 1305px;
+      width: 626px;
+      height: 135px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cap-pill {
+      position: absolute;
+      max-width: 632px;
+      padding: 16px 28px;
+      border-radius: 22px;
+      background: rgba(3, 8, 6, 0.90);
+      border: 1.5px solid rgba(57, 255, 113, 0.50);
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.72), 0 0 24px rgba(0, 200, 117, 0.18);
+      color: #ffffff;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.24;
+      text-align: center;
+      letter-spacing: -0.01em;
+    }
+    .cap-pill span.hl {
+      color: #39ff71;
+      font-weight: 800;
+    }
+  </style>
+
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <div class="cap-band" data-layout-allow-caption-zone data-layout-allow-overlap>
+      <div id="cap-1" class="cap-pill" data-layout-allow-caption-zone data-layout-allow-safe-zone data-layout-allow-overlap>Too many <span class="hl">customer conversations?</span></div>
+      <div id="cap-2" class="cap-pill" data-layout-allow-caption-zone data-layout-allow-safe-zone data-layout-allow-overlap>Meet <span class="hl">WatBot</span>, a smarter way to manage WhatsApp.</div>
+      <div id="cap-3" class="cap-pill" data-layout-allow-caption-zone data-layout-allow-safe-zone data-layout-allow-overlap>Bring <span class="hl">customers, leads, and your team</span> together.</div>
+      <div id="cap-4a" class="cap-pill" data-layout-allow-caption-zone data-layout-allow-safe-zone data-layout-allow-overlap>Organize <span class="hl">sales pipelines</span>, send <span class="hl">broadcasts</span>,</div>
+      <div id="cap-4b" class="cap-pill" data-layout-allow-caption-zone data-layout-allow-safe-zone data-layout-allow-overlap>and <span class="hl">automate workflows.</span></div>
+      <div id="cap-5a" class="cap-pill" data-layout-allow-caption-zone data-layout-allow-safe-zone data-layout-allow-overlap>Use <span class="hl">AI-assisted replies</span> for smarter,</div>
+      <div id="cap-5b" class="cap-pill" data-layout-allow-caption-zone data-layout-allow-safe-zone data-layout-allow-overlap>more consistent <span class="hl">customer support.</span></div>
+      <div id="cap-6" class="cap-pill" data-layout-allow-caption-zone data-layout-allow-safe-zone data-layout-allow-overlap>Keep every interaction <span class="hl">connected</span> in one workspace.</div>
+      <div id="cap-7" class="cap-pill" data-layout-allow-caption-zone data-layout-allow-safe-zone data-layout-allow-overlap><span class="hl">WatBot.</span> Chat. <span class="hl">Automate.</span> Grow.</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      const cues = [
+        ["#cap-1", 0.30, 2.40],
+        ["#cap-2", 4.20, 7.55],
+        ["#cap-3", 8.20, 11.55],
+        ["#cap-4a", 12.14, 15.25],
+        ["#cap-4b", 15.30, 16.90],
+        ["#cap-5a", 17.12, 19.65],
+        ["#cap-5b", 19.70, 21.90],
+        ["#cap-6", 22.06, 24.95],
+        ["#cap-7", 25.20, 28.55],
+      ];
+
+      cues.forEach(([sel, start, end]) => {
+        tl.fromTo(
+          sel,
+          { opacity: 0, y: 14, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power3.out" },
+          start
+        );
+        tl.fromTo(
+          sel,
+          { opacity: 1, y: 0, scale: 1 },
+          { opacity: 0, y: -10, scale: 0.97, duration: 0.14, ease: "power2.in", immediateRender: false },
+          end
+        );
+      });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["captions"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

@@ -1,0 +1,363 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #030806;
+      font-family: 'Inter', sans-serif;
+    }
+    .s3-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(0, 59, 41, 0.72) 0%, rgba(3, 8, 6, 0.96) 72%);
+      z-index: 1;
+    }
+    /* Upper hero slot dead-centered in [196..884] (x center = 540), lower cards within [210..776] */
+    .s3-stage {
+      position: absolute;
+      left: 196px;
+      top: 296px;
+      width: 688px;
+      height: 940px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      z-index: 5;
+    }
+    .s3-hero-slot {
+      position: relative;
+      width: 688px;
+      height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .s3-one-platform {
+      position: absolute;
+      font-size: 80px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      color: #ffffff;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .s3-every-conv {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 62px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      color: #39ff71;
+      text-transform: uppercase;
+      text-shadow: 0 0 28px rgba(57, 255, 113, 0.45);
+    }
+    .s3-header-label {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .s3-header-label .top {
+      font-size: 29px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #a8b5ae;
+      text-transform: uppercase;
+    }
+    .s3-header-label .main {
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+    .s3-header-label .main span {
+      color: #39ff71;
+    }
+
+    /* Glassmorphic WatBot CRM Shared Inbox UI Panel (width 580px centered within 688px -> right <= 830 / keep <= 778 below 840) */
+    .s3-lower-wrap {
+      width: 536px;
+      align-self: flex-start;
+      margin-left: 44px;
+      display: flex;
+      flex-direction: column;
+    }
+    .s3-ui-card {
+      margin-top: 8px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(10, 32, 24, 0.92), rgba(4, 12, 9, 0.95));
+      border: 1.5px solid rgba(0, 200, 117, 0.35);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(0, 200, 117, 0.12);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .s3-ui-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(168, 181, 174, 0.16);
+    }
+    .s3-ui-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .s3-ui-brand img {
+      width: 34px;
+      height: 34px;
+    }
+    .s3-ui-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(57, 255, 113, 0.14);
+      border: 1px solid rgba(57, 255, 113, 0.45);
+      color: #39ff71;
+      font-size: 29px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .s3-chat-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .s3-chat-row.active {
+      background: rgba(0, 200, 117, 0.12);
+      border-color: rgba(57, 255, 113, 0.45);
+    }
+    .s3-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #00c875, #003b29);
+      color: #ffffff;
+      font-size: 29px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .s3-chat-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .s3-chat-name {
+      color: #ffffff;
+      font-size: 29px;
+      font-weight: 700;
+    }
+    .s3-chat-msg {
+      color: #a8b5ae;
+      font-size: 29px;
+      font-weight: 500;
+    }
+    .s3-status-tag {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 29px;
+      font-weight: 700;
+      color: #39ff71;
+      background: rgba(0, 59, 41, 0.8);
+      border: 1px solid rgba(0, 200, 117, 0.35);
+      flex-shrink: 0;
+    }
+
+    /* Three Sequential Action Feature Pills (10s - 12s) */
+    .s3-features-list {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .s3-feat-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(0, 59, 41, 0.52);
+      border: 1.5px solid rgba(57, 255, 113, 0.42);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .s3-feat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(57, 255, 113, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .s3-feat-text {
+      color: #ffffff;
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene03" data-width="1080" data-height="1920">
+    <div class="s3-bg" data-layout-ignore></div>
+
+    <div class="s3-stage">
+      <div class="s3-hero-slot">
+        <!-- 00:08 - 00:09: ONE PLATFORM. -->
+        <div id="s3-one-platform" class="s3-one-platform" data-layout-allow-overlap>ONE PLATFORM.</div>
+
+        <!-- 00:09 - 00:10: EVERY CONVERSATION. -->
+        <div id="s3-every-conv" class="s3-every-conv" data-layout-allow-overlap>
+          <span id="s3-ec-1">EVERY</span>
+          <span id="s3-ec-2">CONVERSATION.</span>
+        </div>
+
+        <!-- 00:10 - 00:12 Top Anchor -->
+        <div id="s3-header-label" class="s3-header-label" data-layout-allow-overlap>
+          <div class="top">SHARED CRM INBOX</div>
+          <div class="main">BUILT FOR <span>TEAMS</span></div>
+        </div>
+      </div>
+
+      <div class="s3-lower-wrap">
+        <!-- CRM Shared Inbox Visual UI -->
+        <div id="s3-ui-card" class="s3-ui-card">
+          <div class="s3-ui-topbar">
+            <div class="s3-ui-brand">
+              <img src="assets/brand/watbot-icon.png" alt="WatBot Icon" />
+              <span>Shared Inbox</span>
+            </div>
+            <div class="s3-ui-badge">Live</div>
+          </div>
+          <div id="s3-row-1" class="s3-chat-row active">
+            <div class="s3-avatar">A</div>
+            <div class="s3-chat-meta">
+              <div class="s3-chat-name">Aarav Kapoor</div>
+              <div class="s3-chat-msg">New demo inquiry</div>
+            </div>
+            <div class="s3-status-tag">Lead</div>
+          </div>
+          <div id="s3-row-2" class="s3-chat-row">
+            <div class="s3-avatar">P</div>
+            <div class="s3-chat-meta">
+              <div class="s3-chat-name">Priya Sharma</div>
+              <div class="s3-chat-msg">Pricing confirmed</div>
+            </div>
+            <div class="s3-status-tag">Open</div>
+          </div>
+          <div id="s3-row-3" class="s3-chat-row">
+            <div class="s3-avatar">R</div>
+            <div class="s3-chat-meta">
+              <div class="s3-chat-name">Rohan Mehta</div>
+              <div class="s3-chat-msg">Sales team reply</div>
+            </div>
+            <div class="s3-status-tag">Team</div>
+          </div>
+        </div>
+
+        <!-- 00:10 - 00:12: Three Sequential Reveals (fast 0.35s stagger so all hold >= 1.2s cleanly) -->
+        <div class="s3-features-list">
+          <div id="s3-f1" class="s3-feat-item">
+            <div class="s3-feat-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#39ff71" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="s3-feat-text">MANAGE CUSTOMERS.</div>
+          </div>
+          <div id="s3-f2" class="s3-feat-item">
+            <div class="s3-feat-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#39ff71" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            </div>
+            <div class="s3-feat-text">ORGANIZE LEADS.</div>
+          </div>
+          <div id="s3-f3" class="s3-feat-item">
+            <div class="s3-feat-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#39ff71" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div class="s3-feat-text">COLLABORATE WITH YOUR TEAM.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(
+        "#s3-ui-card",
+        { opacity: 0, y: 40, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out" },
+        0.06
+      );
+
+      // 00:08 - 00:09 (local 0..1): ONE PLATFORM.
+      tl.fromTo(
+        "#s3-one-platform",
+        { opacity: 0, scale: 0.70, filter: "blur(10px)" },
+        { opacity: 1, scale: 1.0, filter: "blur(0px)", duration: 0.34, ease: "expo.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#s3-one-platform",
+        { opacity: 1, scale: 1, filter: "blur(0px)" },
+        { opacity: 0, scale: 1.10, filter: "blur(8px)", duration: 0.16, ease: "power3.in", immediateRender: false },
+        0.84
+      );
+
+      // 00:09 - 00:10 (local 1..2): EVERY CONVERSATION.
+      tl.fromTo("#s3-every-conv", { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.98);
+      tl.fromTo("#s3-ec-1", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.32, ease: "power4.out" }, 1.0);
+      tl.fromTo("#s3-ec-2", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.34, ease: "power4.out" }, 1.12);
+      tl.fromTo(
+        "#s3-every-conv",
+        { opacity: 1, y: 0, filter: "blur(0px)" },
+        { opacity: 0, y: -26, filter: "blur(8px)", duration: 0.16, ease: "power3.in", immediateRender: false },
+        1.84
+      );
+
+      // 00:10 - 00:12 (local 2..4): Sequential upward reveals (hold > 1.28s for readability)
+      tl.fromTo("#s3-header-label", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.30, ease: "power3.out" }, 1.98);
+      tl.fromTo("#s3-f1", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 2.00);
+      tl.fromTo("#s3-f2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 2.28);
+      tl.fromTo("#s3-f3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 2.56);
+
+      tl.fromTo("#s3-row-1", { borderColor: "rgba(57,255,113,0.45)" }, { borderColor: "rgba(255,255,255,0.08)", duration: 0.2 }, 2.26);
+      tl.fromTo("#s3-row-2", { borderColor: "rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.03)" }, { borderColor: "rgba(57,255,113,0.5)", background: "rgba(0,200,117,0.14)", duration: 0.2 }, 2.28);
+      tl.fromTo("#s3-row-2", { borderColor: "rgba(57,255,113,0.5)" }, { borderColor: "rgba(255,255,255,0.08)", duration: 0.2, immediateRender: false }, 2.54);
+      tl.fromTo("#s3-row-3", { borderColor: "rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.03)" }, { borderColor: "rgba(57,255,113,0.5)", background: "rgba(0,200,117,0.14)", duration: 0.2 }, 2.56);
+
+      tl.fromTo(".s3-stage", { opacity: 1, x: 0 }, { opacity: 0, x: -90, filter: "blur(8px)", duration: 0.14, ease: "power3.in" }, 3.86);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene03"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

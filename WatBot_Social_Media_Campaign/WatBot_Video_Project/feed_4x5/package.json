@@ -1,0 +1,10 @@
+{
+  "name": "watbot-social-feed-4x5",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.30 preview",
+    "check": "npx --yes hyperframes@0.10.30 check",
+    "render": "npx --yes hyperframes@0.10.30 render"
+  }
+}

@@ -1,0 +1,80 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #030806; font-family: 'Inter', sans-serif; }
+    .s5-photo { position: absolute; inset: -40px; width: 1160px; height: 1430px; object-fit: cover; z-index: 1; }
+    .s5-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3,8,6,0.88) 0%, rgba(3,8,6,0.56) 45%, rgba(3,8,6,0.92) 100%); z-index: 2; }
+    .s5-canvas { position: absolute; inset: 0; width: 1080px; height: 1350px; z-index: 3; pointer-events: none; }
+    .s5-head-zone { position: absolute; left: 90px; top: 56px; width: 900px; height: 175px; display: flex; align-items: center; justify-content: center; text-align: center; z-index: 8; }
+    .s5-hl { position: absolute; width: 100%; display: flex; flex-direction: column; align-items: center; }
+    .s5-make-comm { font-size: 64px; font-weight: 900; letter-spacing: -0.025em; color: #ffffff; text-transform: uppercase; }
+    .s5-intelligent { font-size: 88px; font-weight: 900; letter-spacing: -0.03em; color: #39ff71; text-transform: uppercase; text-shadow: 0 0 36px rgba(57,255,113,0.65); }
+    .s5-ai-panel {
+      position: absolute; left: 90px; top: 245px; width: 900px; border-radius: 30px;
+      background: linear-gradient(160deg, rgba(8,28,21,0.96), rgba(3,10,7,0.98));
+      border: 2px solid rgba(57,255,113,0.48); box-shadow: 0 28px 80px rgba(0,0,0,0.8);
+      padding: 24px; display: flex; flex-direction: column; gap: 14px; z-index: 7;
+    }
+    .s5-topbar { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(168,181,174,0.18); padding-bottom: 12px; }
+    .s5-brand { color: #ffffff; font-size: 32px; font-weight: 800; }
+    .s5-ai-tag { padding: 8px 18px; border-radius: 999px; background: rgba(57,255,113,0.16); border: 1px solid #39ff71; color: #39ff71; font-size: 29px; font-weight: 700; }
+    .s5-cust-bubble { align-self: flex-start; max-width: 92%; padding: 16px 22px; border-radius: 22px 22px 22px 6px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #ffffff; font-size: 30px; font-weight: 600; }
+    .s5-kb-match { padding: 14px 20px; border-radius: 18px; background: rgba(0,59,41,0.65); border: 1.5px solid rgba(57,255,113,0.45); color: #39ff71; font-size: 29px; font-weight: 700; }
+    .s5-ai-reply-box { align-self: flex-end; max-width: 92%; padding: 16px 22px; border-radius: 22px 22px 6px 22px; background: linear-gradient(145deg, rgba(0,200,117,0.26), rgba(0,59,41,0.85)); border: 1.5px solid #39ff71; color: #ffffff; font-size: 30px; font-weight: 600; }
+    .s5-action-row { display: flex; gap: 14px; }
+    .s5-handoff-pill { flex: 1; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(168,181,174,0.25); color: #c8d6ce; font-size: 29px; font-weight: 700; text-align: center; }
+    .s5-send-btn { flex: 1; padding: 14px 18px; border-radius: 16px; background: linear-gradient(90deg,#00c875,#39ff71); color: #030806; font-size: 29px; font-weight: 900; text-align: center; text-transform: uppercase; }
+    .s5-badges { display: flex; gap: 12px; }
+    .s5-b { flex: 1; padding: 12px; border-radius: 14px; background: rgba(4,16,12,0.92); border: 1px solid rgba(57,255,113,0.4); color: #ffffff; font-size: 29px; font-weight: 800; text-align: center; text-transform: uppercase; }
+  </style>
+  <div id="root" data-composition-id="scene05" data-width="1080" data-height="1350">
+    <img id="s5-photo" class="s5-photo" src="assets/visuals/scene05-ai-studio.jpg" alt="" data-layout-ignore />
+    <div class="s5-scrim" data-layout-ignore></div>
+    <canvas id="s5-canvas" class="s5-canvas" width="1080" height="1350" data-layout-ignore></canvas>
+    <div class="s5-head-zone">
+      <div class="s5-hl" data-layout-allow-overlap><div id="s5-make-comm" class="s5-make-comm">MAKE COMMUNICATION</div></div>
+      <div class="s5-hl" data-layout-allow-overlap><div id="s5-intelligent" class="s5-intelligent">INTELLIGENT.</div></div>
+    </div>
+    <div id="s5-panel" class="s5-ai-panel" data-layout-allow-caption-zone>
+      <div class="s5-topbar"><div class="s5-brand">WatBot AI Assistant</div><div class="s5-ai-tag">AI Draft</div></div>
+      <div id="s5-cust" class="s5-cust-bubble">"How do we connect our WhatsApp Business number?"</div>
+      <div id="s5-kb" class="s5-kb-match">Knowledge Base: Cloud API Setup Guide Matched</div>
+      <div id="s5-reply" class="s5-ai-reply-box">AI Draft: Link your verified WhatsApp Cloud API number in Settings.</div>
+      <div id="s5-actions" class="s5-action-row"><div class="s5-handoff-pill">Human Handoff Ready</div><div id="s5-send" class="s5-send-btn">Approve & Send</div></div>
+      <div class="s5-badges"><div id="s5-b1" class="s5-b">AI-POWERED REPLIES.</div><div id="s5-b2" class="s5-b">SMARTER AUTOMATION.</div></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      function mulberry32(seed) { let a = seed >>> 0; return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      const rand = mulberry32(512);
+      const nodes = Array.from({ length: 20 }, (_, i) => ({ bx: 100 + rand() * 880, by: 100 + rand() * 1150, phase: i * 0.5 }));
+      const canvas = document.getElementById("s5-canvas"); const ctx = canvas.getContext("2d");
+      function drawNet(t) {
+        ctx.clearRect(0, 0, 1080, 1350);
+        const pts = nodes.map((n) => ({ x: n.bx + Math.sin(t * 1.2 + n.phase) * 20, y: n.by + Math.cos(t * 1.1 + n.phase) * 20 }));
+        ctx.strokeStyle = "rgba(57,255,113,0.16)"; ctx.lineWidth = 1.5;
+        for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) < 340) { ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke(); }
+        ctx.fillStyle = "rgba(57,255,113,0.55)";
+        for (const p of pts) { ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill(); }
+      }
+      const tl = gsap.timeline({ paused: true }); const st = { t: 0 };
+      tl.fromTo(st, { t: 0 }, { t: 5, duration: 5, ease: "none", onUpdate: () => drawNet(st.t) }, 0);
+      tl.fromTo("#s5-photo", { scale: 1.02 }, { scale: 1.12, duration: 5, ease: "power1.inOut" }, 0);
+      tl.fromTo("#s5-panel", { opacity: 0, y: 40, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "expo.out" }, 0.06);
+      tl.fromTo("#s5-make-comm", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.34, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s5-make-comm", { opacity: 1 }, { opacity: 0, y: -20, duration: 0.14, ease: "power2.in", immediateRender: false }, 1.24);
+      tl.fromTo("#s5-intelligent", { opacity: 0, scale: 0.82, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.40, ease: "expo.out" }, 1.34);
+      tl.fromTo("#s5-cust", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.30 }, 0.25);
+      tl.fromTo("#s5-kb", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.32 }, 0.95);
+      tl.fromTo("#s5-reply", { opacity: 0, x: 30, filter: "blur(6px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.38 }, 1.75);
+      tl.fromTo("#s5-actions", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.30 }, 2.65);
+      tl.fromTo("#s5-send", { scale: 1 }, { scale: 1.05, duration: 0.22 }, 3.40);
+      tl.fromTo("#s5-send", { scale: 1.05 }, { scale: 1, duration: 0.18, immediateRender: false }, 3.62);
+      tl.fromTo("#s5-b1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.26 }, 1.65);
+      tl.fromTo("#s5-b2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.26 }, 2.15);
+      tl.fromTo("#s5-panel", { opacity: 1 }, { opacity: 0, scale: 0.94, filter: "blur(8px)", duration: 0.16, immediateRender: false }, 4.84);
+      tl.fromTo("#s5-intelligent", { opacity: 1 }, { opacity: 0, duration: 0.16, immediateRender: false }, 4.84);
+      window.__timelines = window.__timelines || {}; window.__timelines["scene05"] = tl; drawNet(0); tl.seek(0);
+    })();
+  </script>
+</template>

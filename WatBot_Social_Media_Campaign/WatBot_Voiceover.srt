@@ -1,0 +1,39 @@
+1
+00:00:00,350 --> 00:00:02,316
+Too many customer conversations?
+
+2
+00:00:04,250 --> 00:00:07,447
+Meet WatBot, a smarter way to manage WhatsApp.
+
+3
+00:00:08,250 --> 00:00:11,478
+Bring customers, leads, and your team together.
+
+4
+00:00:12,179 --> 00:00:16,880
+Organize sales pipelines, send broadcasts, and automate workflows.
+
+5
+00:00:17,163 --> 00:00:21,880
+Use AI-assisted replies for smarter, more consistent customer support.
+
+6
+00:00:22,100 --> 00:00:25,061
+Keep every interaction connected in one workspace.
+
+7
+00:00:25,250 --> 00:00:25,967
+WatBot.
+
+8
+00:00:26,180 --> 00:00:26,546
+Chat.
+
+9
+00:00:26,950 --> 00:00:27,571
+Automate.
+
+10
+00:00:27,850 --> 00:00:28,278
+Grow.

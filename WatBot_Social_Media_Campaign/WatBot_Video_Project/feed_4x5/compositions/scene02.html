@@ -1,0 +1,83 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #030806; font-family: 'Inter', sans-serif; }
+    .s2-photo { position: absolute; inset: -40px; width: 1160px; height: 1430px; object-fit: cover; z-index: 1; }
+    .s2-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3,8,6,0.90) 0%, rgba(0,59,41,0.35) 45%, rgba(3,8,6,0.90) 100%); z-index: 2; }
+    .s2-canvas { position: absolute; inset: 0; width: 1080px; height: 1350px; z-index: 3; pointer-events: none; }
+    .s2-entry-sweep { position: absolute; top: -150px; left: 0; width: 1600px; height: 1700px; background: linear-gradient(105deg, rgba(0,200,117,0) 0%, rgba(57,255,113,0.90) 38%, rgba(0,59,41,0.92) 68%, rgba(3,8,6,0) 100%); z-index: 25; pointer-events: none; }
+    .s2-head-zone { position: absolute; left: 90px; top: 56px; width: 900px; height: 175px; display: flex; align-items: center; justify-content: center; text-align: center; z-index: 8; }
+    .s2-h { position: absolute; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .s2-theres { font-size: 92px; font-weight: 900; color: #ffffff; text-transform: uppercase; letter-spacing: -0.02em; }
+    .s2-smarter-box { position: relative; display: inline-block; padding: 8px 20px; }
+    .s2-smarter-text { font-size: 88px; font-weight: 900; color: #39ff71; text-transform: uppercase; letter-spacing: -0.03em; text-shadow: 0 0 36px rgba(57,255,113,0.6); white-space: nowrap; }
+    .s2-laser { position: absolute; left: 0; top: -8px; bottom: -8px; width: 14px; background: linear-gradient(180deg, transparent, #ffffff, #39ff71, transparent); box-shadow: 0 0 28px #39ff71; border-radius: 999px; }
+    .s2-intro-kicker { font-size: 40px; font-weight: 800; letter-spacing: 0.18em; color: #ffffff; text-transform: uppercase; }
+    .s2-intro-kicker span { color: #39ff71; }
+    .s2-showcase { position: absolute; left: 90px; top: 255px; width: 900px; display: flex; flex-direction: column; align-items: center; gap: 24px; z-index: 8; }
+    .s2-logo-card { padding: 28px 42px; border-radius: 30px; background: linear-gradient(145deg, rgba(0,59,41,0.72), rgba(3,8,6,0.92)); border: 2px solid rgba(57,255,113,0.52); box-shadow: 0 28px 80px rgba(0,0,0,0.8), 0 0 70px rgba(0,200,117,0.3); }
+    .s2-logo-img { display: block; width: 540px; height: auto; }
+    .s2-devices-row { width: 100%; display: flex; gap: 18px; align-items: stretch; }
+    .s2-laptop-card { flex: 1.5; border-radius: 26px; background: linear-gradient(160deg, rgba(8,22,17,0.95), rgba(3,8,6,0.97)); border: 1.5px solid rgba(0,200,117,0.45); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .s2-lap-top { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(168,181,174,0.16); padding-bottom: 10px; }
+    .s2-lap-brand { display: flex; align-items: center; gap: 10px; color: #ffffff; font-size: 30px; font-weight: 800; }
+    .s2-lap-brand img { width: 34px; height: 34px; }
+    .s2-lap-pill { padding: 5px 14px; border-radius: 999px; background: rgba(57,255,113,0.16); color: #39ff71; font-size: 29px; font-weight: 700; }
+    .s2-modules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .s2-mod { padding: 14px 16px; border-radius: 16px; background: rgba(0,59,41,0.55); border: 1px solid rgba(57,255,113,0.34); color: #ffffff; font-size: 30px; font-weight: 700; }
+    .s2-phone-mini { flex: 1; border-radius: 26px; background: linear-gradient(160deg, rgba(10,28,21,0.96), rgba(3,8,6,0.98)); border: 1.5px solid rgba(57,255,113,0.5); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .s2-pm-title { color: #39ff71; font-size: 29px; font-weight: 800; }
+    .s2-bubble-in { padding: 12px 14px; border-radius: 16px 16px 16px 4px; background: rgba(255,255,255,0.08); color: #ffffff; font-size: 29px; font-weight: 500; }
+    .s2-bubble-out { padding: 12px 14px; border-radius: 16px 16px 4px 16px; background: rgba(0,200,117,0.24); border: 1px solid rgba(57,255,113,0.45); color: #ffffff; font-size: 29px; font-weight: 600; }
+  </style>
+  <div id="root" data-composition-id="scene02" data-width="1080" data-height="1350">
+    <img id="s2-photo" class="s2-photo" src="assets/visuals/scene02-laptop-studio.jpg" alt="" data-layout-ignore />
+    <div class="s2-scrim" data-layout-ignore></div>
+    <canvas id="s2-canvas" class="s2-canvas" width="1080" height="1350" data-layout-ignore></canvas>
+    <div id="s2-entry-sweep" class="s2-entry-sweep" data-layout-ignore></div>
+    <div class="s2-head-zone">
+      <div class="s2-h" data-layout-allow-overlap><div id="s2-intro-kicker" class="s2-intro-kicker">INTRODUCING <span>WATBOT</span></div></div>
+      <div class="s2-h" data-layout-allow-overlap><div id="s2-theres" class="s2-theres">THERE'S A</div></div>
+      <div class="s2-h" data-layout-allow-overlap><div id="s2-smarter-box" class="s2-smarter-box"><div id="s2-laser" class="s2-laser" data-layout-ignore></div><div id="s2-smarter-text" class="s2-smarter-text">SMARTER WAY</div></div></div>
+    </div>
+    <div id="s2-showcase" class="s2-showcase" data-layout-allow-caption-zone>
+      <div id="s2-logo-card" class="s2-logo-card"><img class="s2-logo-img" src="assets/brand/watbot-wordmark-dark.png" alt="WatBot" /></div>
+      <div id="s2-devices" class="s2-devices-row">
+        <div class="s2-laptop-card">
+          <div class="s2-lap-top"><div class="s2-lap-brand"><img src="assets/brand/watbot-icon.png" alt="Icon" /><span>WatBot CRM</span></div><div class="s2-lap-pill">Workspace</div></div>
+          <div class="s2-modules-grid"><div class="s2-mod">Team Inbox</div><div class="s2-mod">Pipelines</div><div class="s2-mod">Broadcasts</div><div class="s2-mod">Workflows</div></div>
+        </div>
+        <div class="s2-phone-mini"><div class="s2-pm-title">WhatsApp Cloud</div><div class="s2-bubble-in">Need demo slot</div><div class="s2-bubble-out">Booked & Synced</div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      function mulberry32(seed) { let a = seed >>> 0; return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      const rand = mulberry32(204);
+      const pts = Array.from({ length: 44 }, () => ({ ang: rand() * Math.PI * 2, dist: 200 + rand() * 520, r: 2 + rand() * 4 }));
+      const canvas = document.getElementById("s2-canvas"); const ctx = canvas.getContext("2d");
+      function drawFx(t) {
+        ctx.clearRect(0, 0, 1080, 1350);
+        const cx = 540; const cy = 480; const conv = Math.min(1, t / 0.8);
+        for (const p of pts) { const d = p.dist * (1 - conv * 0.72); const a = p.ang + t * 0.55; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, p.r, 0, Math.PI * 2); ctx.fillStyle = "rgba(57,255,113,0.38)"; ctx.fill(); }
+      }
+      const tl = gsap.timeline({ paused: true }); const st = { t: 0 };
+      tl.fromTo(st, { t: 0 }, { t: 4, duration: 4, ease: "none", onUpdate: () => drawFx(st.t) }, 0);
+      tl.fromTo("#s2-entry-sweep", { x: 100 }, { x: 1700, duration: 0.34, ease: "power3.out" }, 0);
+      tl.fromTo("#s2-photo", { scale: 1.02, y: 0 }, { scale: 1.12, y: -18, duration: 4, ease: "power1.inOut" }, 0);
+      tl.fromTo("#s2-intro-kicker", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 0.16);
+      tl.fromTo("#s2-intro-kicker", { opacity: 1 }, { opacity: 0, y: -18, duration: 0.14, ease: "power2.in", immediateRender: false }, 1.24);
+      tl.fromTo("#s2-logo-card", { opacity: 0, scale: 0.78, y: 24, filter: "blur(8px)" }, { opacity: 1, scale: 1.0, y: 0, filter: "blur(0px)", duration: 0.50, ease: "expo.out" }, 0.22);
+      tl.fromTo("#s2-devices", { opacity: 0, y: 36, scale: 0.94 }, { opacity: 1, y: 0, scale: 1.0, duration: 0.55, ease: "power3.out" }, 0.52);
+      tl.fromTo("#s2-theres", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" }, 1.28);
+      tl.fromTo("#s2-theres", { opacity: 1, y: 0 }, { opacity: 0, y: -24, duration: 0.12, ease: "power2.in", immediateRender: false }, 1.88);
+      tl.fromTo("#s2-smarter-box", { opacity: 0 }, { opacity: 1, duration: 0.04 }, 1.94);
+      tl.fromTo("#s2-smarter-text", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.38, ease: "power3.out" }, 1.96);
+      tl.fromTo("#s2-laser", { x: 0, opacity: 0 }, { x: 640, opacity: 1, duration: 0.38, ease: "power3.out" }, 1.96);
+      tl.fromTo("#s2-laser", { opacity: 1 }, { opacity: 0, duration: 0.14, immediateRender: false }, 2.34);
+      tl.fromTo("#s2-showcase", { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.12, filter: "blur(8px)", duration: 0.20, ease: "power3.in", immediateRender: false }, 3.80);
+      tl.fromTo("#s2-smarter-box", { opacity: 1 }, { opacity: 0, duration: 0.16, ease: "power2.in", immediateRender: false }, 3.82);
+      window.__timelines = window.__timelines || {}; window.__timelines["scene02"] = tl; drawFx(0); tl.seek(0);
+    })();
+  </script>
+</template>

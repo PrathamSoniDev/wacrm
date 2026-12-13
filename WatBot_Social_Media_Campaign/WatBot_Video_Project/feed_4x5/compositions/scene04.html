@@ -1,0 +1,109 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #030806; font-family: 'Inter', sans-serif; }
+    .s4-bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(0,200,117,0.20) 0%, rgba(0,59,41,0.58) 45%, #030806 88%); z-index: 1; }
+    .s4-canvas { position: absolute; inset: 0; width: 1080px; height: 1350px; z-index: 2; pointer-events: none; }
+    .s4-head-zone { position: absolute; left: 90px; top: 56px; width: 900px; height: 175px; display: flex; align-items: center; justify-content: center; text-align: center; z-index: 8; }
+    .s4-hl { position: absolute; width: 100%; display: flex; flex-direction: column; align-items: center; }
+    .s4-kicker { font-size: 34px; font-weight: 800; letter-spacing: 0.16em; color: #a8b5ae; text-transform: uppercase; margin-bottom: 4px; }
+    .s4-main-hl { font-size: 72px; font-weight: 900; letter-spacing: -0.025em; line-height: 1.04; color: #ffffff; text-transform: uppercase; }
+    .s4-main-hl span { color: #39ff71; text-shadow: 0 0 32px rgba(57,255,113,0.52); }
+    .s4-demo-stage { position: absolute; left: 90px; top: 245px; width: 900px; height: 780px; z-index: 7; }
+    .s4-demo-panel { position: absolute; inset: 0; border-radius: 30px; background: linear-gradient(160deg, rgba(8,28,21,0.96), rgba(3,9,7,0.98)); border: 2px solid rgba(57,255,113,0.48); box-shadow: 0 28px 80px rgba(0,0,0,0.8); padding: 26px; display: flex; flex-direction: column; gap: 18px; }
+    .s4-starts-hidden { opacity: 0; }
+    .s4-panel-top { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(168,181,174,0.18); padding-bottom: 12px; }
+    .s4-panel-title { color: #ffffff; font-size: 34px; font-weight: 800; }
+    .s4-panel-badge { padding: 8px 18px; border-radius: 999px; background: rgba(57,255,113,0.16); border: 1px solid rgba(57,255,113,0.5); color: #39ff71; font-size: 29px; font-weight: 700; }
+    .s4-kanban { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .s4-col { border-radius: 22px; background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.12); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .s4-col.target { border-color: rgba(57,255,113,0.45); background: rgba(0,59,41,0.32); }
+    .s4-col-hdr { color: #39ff71; font-size: 30px; font-weight: 800; text-transform: uppercase; }
+    .s4-deal { padding: 18px; border-radius: 18px; background: rgba(4,14,10,0.94); border: 1.5px solid rgba(0,200,117,0.35); display: flex; flex-direction: column; gap: 6px; }
+    .s4-deal.moving { border: 2px solid #39ff71; background: linear-gradient(145deg, rgba(0,59,41,0.85), rgba(4,14,10,0.96)); box-shadow: 0 18px 40px rgba(0,0,0,0.7), 0 0 28px rgba(57,255,113,0.35); }
+    .s4-deal-drop-slot { padding: 18px; border-radius: 18px; border: 2px dashed rgba(57,255,113,0.35); background: rgba(0,59,41,0.18); height: 118px; }
+    .s4-deal-name { color: #ffffff; font-size: 31px; font-weight: 800; }
+    .s4-deal-sub { color: #a8b5ae; font-size: 29px; font-weight: 600; }
+    .s4-bc-box { flex: 1; display: flex; flex-direction: column; gap: 18px; justify-content: space-between; }
+    .s4-bc-meta { display: flex; gap: 14px; }
+    .s4-bc-chip { flex: 1; padding: 16px 18px; border-radius: 18px; background: rgba(0,59,41,0.55); border: 1.5px solid rgba(57,255,113,0.36); color: #ffffff; font-size: 29px; font-weight: 700; }
+    .s4-bc-template { padding: 24px; border-radius: 22px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(0,200,117,0.4); display: flex; flex-direction: column; gap: 10px; }
+    .s4-bc-tpl-tag { color: #39ff71; font-size: 29px; font-weight: 800; }
+    .s4-bc-tpl-body { color: #ffffff; font-size: 31px; font-weight: 600; line-height: 1.35; }
+    .s4-bc-cta { padding: 20px 28px; border-radius: 20px; background: linear-gradient(90deg,#00c875,#39ff71); color: #030806; font-size: 32px; font-weight: 900; text-align: center; text-transform: uppercase; box-shadow: 0 0 32px rgba(57,255,113,0.45); }
+    .s4-flow { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+    .s4-node { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px 24px; border-radius: 22px; background: rgba(0,59,41,0.58); border: 2px solid rgba(57,255,113,0.55); }
+    .s4-node-role { color: #39ff71; font-size: 29px; font-weight: 800; text-transform: uppercase; }
+    .s4-node-desc { color: #ffffff; font-size: 31px; font-weight: 700; }
+    .s4-conn { width: 6px; height: 40px; margin: 0 auto; border-radius: 99px; background: linear-gradient(180deg,#39ff71,#00c875); box-shadow: 0 0 18px #39ff71; }
+  </style>
+  <div id="root" data-composition-id="scene04" data-width="1080" data-height="1350">
+    <div class="s4-bg" data-layout-ignore></div>
+    <canvas id="s4-canvas" class="s4-canvas" width="1080" height="1350" data-layout-ignore></canvas>
+    <div class="s4-head-zone">
+      <div id="s4-h1" class="s4-hl" data-layout-allow-overlap><div class="s4-kicker">MORE CONTROL</div><div class="s4-main-hl">SALES <span>PIPELINES.</span></div></div>
+      <div id="s4-h2" class="s4-hl" data-layout-allow-overlap><div class="s4-kicker">LESS MANUAL WORK</div><div class="s4-main-hl">WHATSAPP <span>BROADCASTS.</span></div></div>
+      <div id="s4-h3" class="s4-hl" data-layout-allow-overlap><div class="s4-kicker">AUTOMATION ENGINE</div><div class="s4-main-hl">SMART <span>WORKFLOWS.</span></div></div>
+    </div>
+    <div class="s4-demo-stage" data-layout-allow-caption-zone>
+      <div id="s4-d1" class="s4-demo-panel" data-layout-allow-overlap>
+        <div class="s4-panel-top"><div class="s4-panel-title">Sales Pipeline</div><div class="s4-panel-badge">Kanban View</div></div>
+        <div class="s4-kanban">
+          <div class="s4-col"><div class="s4-col-hdr">Qualified</div><div id="s4-deal-move" class="s4-deal moving"><div class="s4-deal-name">Apex Retail</div><div class="s4-deal-sub">Annual CRM Plan</div></div><div class="s4-deal"><div class="s4-deal-name">Nova Edu</div><div class="s4-deal-sub">Team Onboarding</div></div></div>
+          <div class="s4-col target"><div class="s4-col-hdr">Proposal Sent</div><div class="s4-deal-drop-slot"></div><div class="s4-deal"><div class="s4-deal-name">Kite Logistics</div><div class="s4-deal-sub">Contract Review</div></div></div>
+        </div>
+      </div>
+      <div id="s4-d2" class="s4-demo-panel s4-starts-hidden" data-layout-allow-overlap>
+        <div class="s4-panel-top"><div class="s4-panel-title">WhatsApp Broadcast</div><div class="s4-panel-badge">Template</div></div>
+        <div class="s4-bc-box">
+          <div class="s4-bc-meta"><div class="s4-bc-chip">Tag: Qualified</div><div class="s4-bc-chip">Meta API Ready</div></div>
+          <div class="s4-bc-template"><div class="s4-bc-tpl-tag">Campaign Preview</div><div class="s4-bc-tpl-body">Onboarding slot open. Tap to confirm.</div></div>
+          <div id="s4-bc-btn" class="s4-bc-cta">Schedule & Send</div>
+        </div>
+      </div>
+      <div id="s4-d3" class="s4-demo-panel s4-starts-hidden" data-layout-allow-overlap>
+        <div class="s4-panel-top"><div class="s4-panel-title">Workflow Builder</div><div class="s4-panel-badge">Active Flow</div></div>
+        <div class="s4-flow">
+          <div id="s4-fn1" class="s4-node"><span class="s4-node-role">Trigger</span><span class="s4-node-desc">New WhatsApp Inquiry</span></div>
+          <div id="s4-fc1" class="s4-conn"></div>
+          <div id="s4-fn2" class="s4-node"><span class="s4-node-role">Condition</span><span class="s4-node-desc">Tag & Lead Match</span></div>
+          <div id="s4-fc2" class="s4-conn"></div>
+          <div id="s4-fn3" class="s4-node"><span class="s4-node-role">Action</span><span class="s4-node-desc">Assign Agent & Reply</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const canvas = document.getElementById("s4-canvas"); const ctx = canvas.getContext("2d");
+      function drawGrid(t) {
+        ctx.clearRect(0, 0, 1080, 1350); ctx.strokeStyle = "rgba(0,200,117,0.11)"; ctx.lineWidth = 1.5;
+        const step = 90; const off = (t * 75) % step;
+        for (let x = -step + off; x <= 1080; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1350); ctx.stroke(); }
+        for (let y = 0; y <= 1350; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1080, y); ctx.stroke(); }
+      }
+      const tl = gsap.timeline({ paused: true }); const st = { t: 0 };
+      tl.fromTo(st, { t: 0 }, { t: 5, duration: 5, ease: "none", onUpdate: () => drawGrid(st.t) }, 0);
+      tl.fromTo("#s4-h1", { opacity: 0, x: -160 }, { opacity: 1, x: 0, duration: 0.32, ease: "expo.out" }, 0);
+      tl.fromTo("#s4-d1", { opacity: 0, x: 140, scale: 0.96 }, { opacity: 1, x: 0, scale: 1, duration: 0.34, ease: "expo.out" }, 0.04);
+      tl.fromTo("#s4-deal-move", { x: 0, y: 0, scale: 1 }, { x: 432, y: 0, scale: 1.02, duration: 0.55, ease: "power3.inOut" }, 0.72);
+      tl.fromTo("#s4-h1", { opacity: 1, x: 0 }, { opacity: 0, x: -160, duration: 0.16, ease: "power2.in", immediateRender: false }, 1.68);
+      tl.fromTo("#s4-d1", { opacity: 1, x: 0 }, { opacity: 0, x: -200, duration: 0.18, ease: "power2.in", immediateRender: false }, 1.68);
+      tl.fromTo("#s4-h2", { opacity: 0, x: 160 }, { opacity: 1, x: 0, duration: 0.32, ease: "expo.out" }, 1.84);
+      tl.fromTo("#s4-d2", { opacity: 0, x: 200 }, { opacity: 1, x: 0, duration: 0.34, ease: "expo.out" }, 1.86);
+      tl.fromTo("#s4-bc-btn", { scale: 1 }, { scale: 1.04, duration: 0.22 }, 2.55);
+      tl.fromTo("#s4-bc-btn", { scale: 1.04 }, { scale: 1, duration: 0.18, immediateRender: false }, 2.77);
+      tl.fromTo("#s4-h2", { opacity: 1, x: 0 }, { opacity: 0, x: -160, duration: 0.16, ease: "power2.in", immediateRender: false }, 3.22);
+      tl.fromTo("#s4-d2", { opacity: 1, x: 0 }, { opacity: 0, x: -200, duration: 0.18, ease: "power2.in", immediateRender: false }, 3.22);
+      tl.fromTo("#s4-h3", { opacity: 0, x: 160 }, { opacity: 1, x: 0, duration: 0.32, ease: "expo.out" }, 3.36);
+      tl.fromTo("#s4-d3", { opacity: 0, x: 200 }, { opacity: 1, x: 0, duration: 0.34, ease: "expo.out" }, 3.38);
+      tl.fromTo("#s4-fn1", { opacity: 0.4, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.24 }, 3.55);
+      tl.fromTo("#s4-fc1", { scaleY: 0, transformOrigin: "top center" }, { scaleY: 1, duration: 0.22 }, 3.74);
+      tl.fromTo("#s4-fn2", { opacity: 0.4, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.24 }, 3.92);
+      tl.fromTo("#s4-fc2", { scaleY: 0, transformOrigin: "top center" }, { scaleY: 1, duration: 0.22 }, 4.10);
+      tl.fromTo("#s4-fn3", { opacity: 0.4, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.24 }, 4.28);
+      tl.fromTo("#s4-d3", { opacity: 1 }, { opacity: 0, scale: 0.95, duration: 0.16, immediateRender: false }, 4.84);
+      tl.fromTo("#s4-h3", { opacity: 1 }, { opacity: 0, duration: 0.16, immediateRender: false }, 4.84);
+      window.__timelines = window.__timelines || {}; window.__timelines["scene04"] = tl; drawGrid(0); tl.seek(0);
+    })();
+  </script>
+</template>

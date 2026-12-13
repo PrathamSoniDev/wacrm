@@ -1,0 +1,88 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #09090D; font-family: 'Inter', sans-serif; }
+    .s2-stage { position: absolute; inset: 0; }
+    .s2-glow { position: absolute; left: 30px; top: 520px; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(circle, rgba(34,197,94,0.22) 0%, rgba(34,197,94,0) 62%); }
+    .s2-phone { position: absolute; left: 255px; top: 505px; width: 420px; height: 650px; border-radius: 56px; background: #111216;
+      border: 3px solid #2A2C34; box-shadow: 0 50px 120px rgba(0,0,0,0.7), 0 0 80px rgba(34,197,94,0.18); }
+    .s2-screen { position: absolute; left: 14px; top: 14px; right: 14px; bottom: 14px; border-radius: 44px; background: #FAF8F2; overflow: hidden; }
+    .s2-notch { position: absolute; left: 50%; top: 14px; width: 110px; height: 28px; margin-left: -55px; border-radius: 18px; background: #0B0B0E; }
+    .s2-top { position: absolute; left: 24px; right: 24px; top: 56px; height: 54px; display: flex; align-items: center; gap: 12px; }
+    .s2-top img { width: 42px; height: 42px; }
+    .s2-title { font-size: 28px; font-weight: 900; color: #0F172A; letter-spacing: -0.02em; flex: 1; }
+    .s2-live { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; color: #15803D; background: #DCFCE7; border-radius: 999px; padding: 5px 10px; }
+    .s2-tabs { position: absolute; left: 24px; top: 120px; display: flex; gap: 8px; }
+    .s2-tab { font-size: 17px; font-weight: 700; color: #475569; background: #EEEAE0; border-radius: 999px; padding: 6px 14px; }
+    .s2-tab.on { background: #0F172A; color: #FFFFFF; }
+    .s2-list { position: absolute; left: 0; right: 0; top: 174px; }
+    .s2-row { position: absolute; left: 16px; right: 16px; height: 94px; border-radius: 20px; display: flex; align-items: center; gap: 12px; padding: 0 14px; box-sizing: border-box; }
+    .s2-av { width: 62px; height: 62px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 23px; font-weight: 900; color: #FFFFFF; flex: none; }
+    .s2-txt { flex: 1; min-width: 0; }
+    .s2-name { font-size: 24px; font-weight: 900; color: #0F172A; }
+    .s2-msg { font-size: 20px; font-weight: 400; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .s2-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .s2-time { font-size: 17px; color: #94A3B8; font-weight: 700; }
+    .s2-un { width: 30px; height: 30px; border-radius: 50%; background: #22C55E; color: #FFFFFF; font-size: 17px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .s2-new { background: #ECFDF3; border: 2px solid #86EFAC; }
+    .s2-bub { position: absolute; width: 96px; height: 70px; border-radius: 26px 26px 26px 8px; background: #25D366; box-shadow: 0 0 34px rgba(37,211,102,0.55); z-index: 4; }
+    .s2-bub::after { content: ""; position: absolute; left: 22px; top: 30px; width: 52px; height: 10px; border-radius: 6px; background: rgba(255,255,255,0.75); }
+    .s2-pill { position: absolute; left: 235px; top: 1175px; width: 460px; height: 64px; border-radius: 999px; background: #E6C667; color: #1A1405;
+      display: flex; align-items: center; justify-content: center; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; letter-spacing: 0.12em;
+      box-shadow: 0 0 40px rgba(230,198,103,0.55); z-index: 6; }
+  </style>
+  <div id="root" data-composition-id="scene02" data-width="1080" data-height="1920">
+    <div id="s2-stage" class="clip s2-stage" data-start="0" data-duration="4.644" data-layout-allow-overflow="true" data-layout-allow-overlap="true">
+      <div class="s2-glow"></div>
+      <div id="s2-phone" class="s2-phone">
+        <div class="s2-screen">
+          <div class="s2-notch"></div>
+          <div class="s2-top"><img src="assets/brand/watbot-icon.png" alt="WatBot" /><div class="s2-title">Shared Inbox</div><div class="s2-live" data-layout-ignore="true">● LIVE</div></div>
+          <div class="s2-tabs" data-layout-ignore="true"><div class="s2-tab on">All</div><div class="s2-tab">Mine</div><div class="s2-tab">Unassigned</div></div>
+          <div class="s2-list" data-layout-ignore="true">
+            <div id="s2-r0" class="s2-row s2-new" style="top:0px">
+              <div class="s2-av" style="background:#16A34A">RS</div>
+              <div class="s2-txt"><div class="s2-name">Rahul Sharma</div><div class="s2-msg">Hi, price for 25 seats?</div></div>
+              <div class="s2-meta"><div class="s2-time">now</div><div class="s2-un">1</div></div>
+            </div>
+            <div id="s2-r1" class="s2-row" style="top:0px">
+              <div class="s2-av" style="background:#7C3AED">PV</div>
+              <div class="s2-txt"><div class="s2-name">Priya Verma</div><div class="s2-msg">Order #2041 status?</div></div>
+              <div class="s2-meta"><div class="s2-time">2m</div><div class="s2-un">2</div></div>
+            </div>
+            <div id="s2-r2" class="s2-row" style="top:102px">
+              <div class="s2-av" style="background:#EA580C">AM</div>
+              <div class="s2-txt"><div class="s2-name">Amit Mehta</div><div class="s2-msg">Can I book a demo?</div></div>
+              <div class="s2-meta"><div class="s2-time">5m</div><div class="s2-un">1</div></div>
+            </div>
+            <div id="s2-r3" class="s2-row" style="top:204px">
+              <div class="s2-av" style="background:#0284C7">NG</div>
+              <div class="s2-txt"><div class="s2-name">Neha Gupta</div><div class="s2-msg">Thanks, received it!</div></div>
+              <div class="s2-meta"><div class="s2-time">9m</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="s2-b1" class="s2-bub" style="left:40px;top:640px"></div>
+      <div id="s2-b2" class="s2-bub" style="left:880px;top:760px"></div>
+      <div id="s2-b3" class="s2-bub" style="left:60px;top:1080px"></div>
+      <div id="s2-pill" class="s2-pill">ONE SHARED INBOX</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s2-phone", { y: 90, scale: 0.94 }, { y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0);
+    tl.to("#s2-phone", { y: -10, duration: 3.9, ease: "sine.inOut" }, 0.55);
+    // chats from everywhere fly into the phone
+    [["#s2-b1", 0.25, 400, 200], ["#s2-b2", 0.45, -440, 80], ["#s2-b3", 0.65, 380, -240]].forEach(([sel, t, dx, dy]) => {
+      tl.fromTo(sel, { opacity: 0, scale: 0.6, x: 0, y: 0 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, t);
+      tl.to(sel, { x: dx, y: dy, scale: 0.3, opacity: 0, duration: 0.5, ease: "power3.in" }, t + 0.3);
+    });
+    // new chat lands at top, list pushes down
+    tl.set("#s2-r0", { opacity: 0 }, 0);
+    tl.to(["#s2-r1", "#s2-r2", "#s2-r3"], { y: 102, duration: 0.4, ease: "power3.out" }, 1.25);
+    tl.fromTo("#s2-r0", { opacity: 0, x: -60, scale: 0.94 }, { opacity: 1, x: 0, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 1.35);
+    tl.fromTo("#s2-r0 .s2-un", { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(3)" }, 1.65);
+    tl.fromTo("#s2-pill", { opacity: 0, y: 30, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(2)" }, 2.85);
+    window.__timelines["scene02"] = tl;
+  </script>
+</template>

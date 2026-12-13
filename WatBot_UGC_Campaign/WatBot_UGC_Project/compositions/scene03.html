@@ -1,0 +1,196 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f8fafc;
+      font-family: 'Inter', sans-serif;
+    }
+    .s03-hd {
+      position: absolute;
+      left: 120px;
+      top: 296px;
+      width: 650px;
+    }
+    .s03-kicker {
+      font-size: 28px;
+      font-weight: 800;
+      color: #15803d;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .s03-title {
+      font-size: 54px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+    .s03-panel {
+      position: absolute;
+      left: 120px;
+      top: 432px;
+      width: 650px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    }
+    .s03-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+    .s03-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 31px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .s03-brand img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+    }
+    .s03-status {
+      background: #dcfce7;
+      color: #166534;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .s03-row {
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .s03-row.active {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .s03-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .s03-name {
+      font-size: 31px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .s03-tag {
+      background: #16a34a;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 4px 14px;
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .s03-sub {
+      font-size: 28px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .s03-assign-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 18px 22px;
+      margin-top: 8px;
+    }
+    .s03-assign-lbl {
+      font-size: 28px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .s03-assign-val {
+      font-size: 30px;
+      font-weight: 800;
+      color: #4ade80;
+    }
+    .s03-tap-ring {
+      position: absolute;
+      right: 68px;
+      top: 14px;
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      border: 4px solid #22c55e;
+      pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="scene03" data-width="1080" data-height="1920">
+    <div id="s03-hd" class="s03-hd">
+      <div class="s03-kicker">Switched to WatBot</div>
+      <div class="s03-title">One Shared Inbox</div>
+    </div>
+
+    <div id="s03-panel" class="s03-panel">
+      <div class="s03-topbar">
+        <div class="s03-brand">
+          <img src="assets/brand/watbot-icon.png" alt="WatBot icon" />
+          <span>Team Inbox</span>
+        </div>
+        <span class="s03-status">4 Active</span>
+      </div>
+
+      <div id="s03-r1" class="clip s03-row active" data-start="0.2" data-duration="6.05">
+        <div class="s03-row-top">
+          <span class="s03-name">Rahul Sharma</span>
+          <span id="s03-tag-pill" class="s03-tag">Enterprise</span>
+        </div>
+        <div class="s03-sub">"Hey, price for 25 seats?"</div>
+      </div>
+
+      <div id="s03-r2" class="clip s03-row" data-start="0.45" data-duration="5.80">
+        <div class="s03-row-top">
+          <span class="s03-name">Priya Verma</span>
+          <span class="s03-sub" style="color:#15803d;font-weight:800;">Open</span>
+        </div>
+        <div class="s03-sub">"Any update on order #408?"</div>
+      </div>
+
+      <div id="s03-r3" class="clip s03-row" data-start="0.65" data-duration="5.60">
+        <div class="s03-row-top">
+          <span class="s03-name">Amit Mehta</span>
+          <span class="s03-sub" style="color:#15803d;font-weight:800;">Booked</span>
+        </div>
+        <div class="s03-sub">"Can we book a demo today?"</div>
+      </div>
+
+      <div id="s03-assign" class="clip s03-assign-bar" data-start="2.4" data-duration="3.85">
+        <span class="s03-assign-lbl">Assigned Agent</span>
+        <span class="s03-assign-val">Neha · Sales ✓</span>
+        <div id="s03-ring" class="s03-tap-ring"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s03-hd", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out" }, 0);
+    tl.fromTo("#s03-panel", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out" }, 0.04);
+    tl.fromTo("#s03-r1", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.20, ease: "power2.out" }, 0.12);
+    tl.fromTo("#s03-r2", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.20, ease: "power2.out" }, 0.24);
+    tl.fromTo("#s03-r3", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.20, ease: "power2.out" }, 0.36);
+    tl.fromTo("#s03-assign", { opacity: 0, y: 14, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: "power3.out" }, 1.9);
+    tl.fromTo("#s03-ring", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1.25, duration: 0.35, ease: "power2.out" }, 4.65);
+    tl.to("#s03-ring", { opacity: 0, scale: 1.5, duration: 0.22, ease: "power2.in" }, 5.00);
+    window.__timelines["scene03"] = tl;
+  </script>
+</template>

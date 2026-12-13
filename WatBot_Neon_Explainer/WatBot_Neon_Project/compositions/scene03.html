@@ -1,0 +1,91 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #09090D; font-family: 'Inter', sans-serif; }
+    .s3-stage { position: absolute; inset: 0; }
+    .s3-glow { position: absolute; left: 60px; top: 480px; width: 860px; height: 860px; border-radius: 50%; background: radial-gradient(circle, rgba(34,197,94,0.18) 0%, rgba(34,197,94,0) 64%); }
+    .s3-board { position: absolute; left: 145px; top: 505px; width: 640px; height: 350px; border-radius: 26px; background: rgba(20,21,28,0.95);
+      border: 2px solid rgba(255,255,255,0.12); box-shadow: 0 36px 80px rgba(0,0,0,0.65); padding: 18px 20px; box-sizing: border-box; }
+    .s3-bhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .s3-btitle { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; letter-spacing: 0.16em; color: #F4F4F5; }
+    .s3-blive { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; color: #2BE07A; background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.4); border-radius: 999px; padding: 5px 12px; }
+    .s3-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; height: 252px; }
+    .s3-col { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 12px; }
+    .s3-ch { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.14em; margin-bottom: 12px; }
+    .s3-deal { background: #1D202B; border: 1px solid rgba(255,255,255,0.10); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+    .s3-dn { font-size: 18px; font-weight: 700; color: #F4F4F5; }
+    .s3-dv { font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #A1A1AA; margin-top: 4px; }
+    .s3-fly { position: absolute; left: 275px; top: 1010px; width: 176px; height: 74px; border-radius: 14px; background: #E6C667; color: #1A1405;
+      padding: 10px 12px; box-sizing: border-box; box-shadow: 0 0 34px rgba(230,198,103,0.7); z-index: 6; }
+    .s3-fn { font-size: 18px; font-weight: 900; }
+    .s3-fv { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; margin-top: 4px; }
+    .s3-spark { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #E6C667; box-shadow: 0 0 12px #2BE07A; z-index: 7; }
+    .s3-phone { position: absolute; left: 275px; top: 560px; width: 380px; height: 590px; border-radius: 52px; background: #111216;
+      border: 3px solid #2A2C34; box-shadow: 0 40px 100px rgba(0,0,0,0.75); z-index: 4; }
+    .s3-scr { position: absolute; inset: 12px; border-radius: 42px; background: #FAF8F2; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+    .s3-notch { width: 100px; height: 24px; border-radius: 14px; background: #0B0B0E; margin-top: 12px; }
+    .s3-chk { width: 76px; height: 76px; border-radius: 50%; background: #22C55E; margin-top: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 28px rgba(34,197,94,0.35); }
+    .s3-ptxt { font-size: 30px; font-weight: 900; color: #0F172A; margin-top: 12px; }
+    .s3-psub { font-size: 20px; font-weight: 700; color: #15803D; background: #DCFCE7; border-radius: 999px; padding: 6px 14px; margin-top: 8px; }
+    .s3-won { position: absolute; left: 160px; top: 1178px; width: 610px; height: 64px; border-radius: 999px; background: #14151C; border: 2px solid #22C55E;
+      color: #2BE07A; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; letter-spacing: 0.06em;
+      box-shadow: 0 0 36px rgba(34,197,94,0.35); z-index: 8; }
+  </style>
+  <div id="root" data-composition-id="scene03" data-width="1080" data-height="1920">
+    <div id="s3-stage" class="clip s3-stage" data-start="0" data-duration="4.717" data-layout-allow-overflow="true" data-layout-allow-overlap="true">
+      <div class="s3-glow"></div>
+      <div id="s3-board" class="s3-board">
+        <div class="s3-bhead"><div class="s3-btitle">SALES PIPELINE</div><div class="s3-blive" data-layout-ignore="true">● LIVE</div></div>
+        <div class="s3-cols" data-layout-ignore="true">
+          <div class="s3-col">
+            <div class="s3-ch" style="color:#E6C667">NEW LEAD</div>
+            <div class="s3-deal"><div class="s3-dn">Amit Mehta</div><div class="s3-dv">₹45,000 · Demo</div></div>
+          </div>
+          <div class="s3-col">
+            <div class="s3-ch" style="color:#A855F7">QUALIFIED</div>
+            <div class="s3-deal"><div class="s3-dn">Priya Verma</div><div class="s3-dv">₹62,000 · Pro</div></div>
+          </div>
+          <div class="s3-col">
+            <div class="s3-ch" style="color:#2BE07A">WON</div>
+            <div class="s3-deal"><div class="s3-dn">Neha Gupta</div><div class="s3-dv">₹38,000 · Paid</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s3-phone" class="s3-phone">
+        <div class="s3-scr">
+          <div class="s3-notch"></div>
+          <div id="s3-chk" class="s3-chk">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="s3-ptxt">Assigned to Priya</div>
+          <div class="s3-psub" data-layout-ignore="true">Rahul Sharma · 25 Seats</div>
+        </div>
+      </div>
+
+      <div id="s3-fly" class="s3-fly" data-layout-ignore="true"><div class="s3-fn">Rahul Sharma</div><div class="s3-fv">25 Seats · Pro</div></div>
+      <div id="sp1" class="s3-spark" style="left:360px;top:860px"></div>
+      <div id="sp2" class="s3-spark" style="left:410px;top:820px"></div>
+      <div id="sp3" class="s3-spark" style="left:510px;top:760px"></div>
+      <div id="sp4" class="s3-spark" style="left:585px;top:720px"></div>
+      <div id="s3-won" class="s3-won">✓ PIPELINE · QUALIFIED → WON</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s3-chk", { scale: 0.5 }, { scale: 1, duration: 0.35, ease: "back.out(2.2)" }, 0.05);
+    // Phone slides smoothly downward to bottom half, exposing Kanban board behind it
+    tl.fromTo("#s3-board", { opacity: 0, y: 50, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0.40);
+    tl.to("#s3-phone", { y: 318, scale: 0.96, duration: 0.65, ease: "power3.inOut" }, 0.40);
+    // Gold deal pill launches from phone into QUALIFIED column (cleanly below Priya Verma), then glides to WON column
+    tl.set("#s3-fly", { opacity: 0, scale: 0.6 }, 0);
+    tl.fromTo("#s3-fly", { opacity: 0, x: 0, y: 0, scale: 0.7 }, { opacity: 1, x: 102, y: -272, scale: 1, duration: 0.65, ease: "power3.out" }, 1.20);
+    ["#sp1","#sp2","#sp3","#sp4"].forEach((s, i) => {
+      tl.fromTo(s, { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1.2, duration: 0.18 }, 1.40 + i * 0.12);
+      tl.to(s, { opacity: 0, scale: 0.1, duration: 0.25 }, 1.70 + i * 0.12);
+    });
+    // Advance deal into WON and turn emerald
+    tl.to("#s3-fly", { x: 300, y: -272, backgroundColor: "#22C55E", color: "#052E16", boxShadow: "0 0 36px rgba(34,197,94,0.65)", duration: 0.55, ease: "power3.inOut" }, 2.40);
+    tl.fromTo("#s3-won", { opacity: 0, y: 20, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(2)" }, 3.00);
+    window.__timelines["scene03"] = tl;
+  </script>
+</template>

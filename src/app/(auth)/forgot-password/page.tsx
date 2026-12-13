@@ -15,6 +15,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { MessageSquare, CheckCircle, ArrowLeft } from "lucide-react";
+import { BrandLogo } from "@/components/brand/brand-logo";
+import { BrandSupportFooter } from "@/components/brand/auth-brand-footer";
 
 export default function ForgotPasswordPage() {
   const t = useTranslations("ForgotPasswordPage");
@@ -50,7 +52,10 @@ export default function ForgotPasswordPage() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
+        <Link href="/" className="mb-6">
+          <BrandLogo size="md" variant="full" />
+        </Link>
         <Card className="w-full max-w-md border-border bg-card">
           <CardHeader className="items-center text-center">
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
@@ -79,12 +84,16 @@ export default function ForgotPasswordPage() {
             </Link>
           </CardContent>
         </Card>
+        <BrandSupportFooter />
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
+      <Link href="/" className="mb-6">
+        <BrandLogo size="md" variant="full" />
+      </Link>
       <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="items-center text-center">
           <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
@@ -136,6 +145,7 @@ export default function ForgotPasswordPage() {
           </Link>
         </CardContent>
       </Card>
+      <BrandSupportFooter />
     </div>
   );
 }

@@ -16,6 +16,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { MessageSquare, UsersRound } from "lucide-react";
+import { BrandLogo } from "@/components/brand/brand-logo";
+import { BrandSupportFooter } from "@/components/brand/auth-brand-footer";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless it sits under a Suspense boundary. We split the form into
@@ -84,7 +86,10 @@ function LoginPageInner() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
+      <Link href="/" className="mb-6">
+        <BrandLogo size="md" variant="full" />
+      </Link>
       <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="items-center text-center">
           <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
@@ -177,6 +182,7 @@ function LoginPageInner() {
           </p>
         </CardContent>
       </Card>
+      <BrandSupportFooter />
     </div>
   );
 }

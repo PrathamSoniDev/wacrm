@@ -4,6 +4,8 @@ import {
   Inbox,
   KeyRound,
   LayoutGrid,
+  LifeBuoy,
+  MailCheck,
   Palette,
   PlugZap,
   Shield,
@@ -35,11 +37,37 @@ export const SETTINGS_SECTIONS = [
   'deals',
   'members',
   'api',
+  'reports',
+  'support',
 ] as const;
 
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 export const DEFAULT_SECTION: SettingsSection = 'overview';
+
+/**
+ * Centralized feature flag controlling visibility of the Login & Security
+ * section in the Settings UI. Flip to `true` to restore it without touching
+ * underlying authentication routes or security components.
+ */
+export const SHOW_LOGIN_SECURITY_SETTINGS = false;
+
+/**
+ * Centralized feature flag controlling visibility of the "Setup Instructions"
+ * (Create a Meta App / developers.facebook.com docs) sidebar inside
+ * Settings → WhatsApp. Flip to `true` to restore it cleanly.
+ */
+export const SHOW_META_APP_SETUP_GUIDE = false;
+
+export function isSectionVisible(section: SettingsSection): boolean {
+  if (section === 'security') {
+    return SHOW_LOGIN_SECURITY_SETTINGS;
+  }
+  return true;
+}
+
+export const VISIBLE_SETTINGS_SECTIONS: readonly SettingsSection[] =
+  SETTINGS_SECTIONS.filter(isSectionVisible);
 
 /** Rail grouping. `adminOnly` items are hidden for non-admins. */
 export interface SectionMeta {
@@ -62,6 +90,8 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   deals: { id: 'deals', label: 'Deals & currency', icon: Coins, group: 'workspace' },
   members: { id: 'members', label: 'Team members', icon: UsersRound, group: 'workspace' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'workspace' },
+  reports: { id: 'reports', label: 'Monthly reports', icon: MailCheck, group: 'workspace' },
+  support: { id: 'support', label: 'Support & about', icon: LifeBuoy, group: 'account' },
 };
 
 export const RAIL_GROUPS: { label: string | null; group: SectionMeta['group'] }[] = [
@@ -77,11 +107,16 @@ function isSection(value: string | null): value is SettingsSection {
 /**
  * Resolve a raw `?tab=` value to a section. Legacy tabs from the old
  * flat layout collapse onto their new home (Tags + Custom fields → the
- * merged "Fields & tags" section). Anything unknown falls back to the
- * Overview landing.
+ * merged "Fields & tags" section). Hidden sections or unknown/empty
+ * values fall back to the Overview landing.
  */
 export function resolveSection(raw: string | null): SettingsSection {
-  if (raw === 'tags' || raw === 'custom-fields') return 'fields';
-  if (isSection(raw)) return raw;
-  return DEFAULT_SECTION;
+  const candidate: SettingsSection =
+    raw === 'tags' || raw === 'custom-fields'
+      ? 'fields'
+      : isSection(raw)
+        ? raw
+        : DEFAULT_SECTION;
+
+  return isSectionVisible(candidate) ? candidate : DEFAULT_SECTION;
 }

@@ -1,0 +1,243 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #030806;
+      font-family: 'Inter', sans-serif;
+    }
+    .s6-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 62%, rgba(0, 200, 117, 0.22) 0%, rgba(0, 59, 41, 0.56) 44%, #030806 84%);
+      z-index: 1;
+    }
+    .s6-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    /* Upper headline dead-center in [196..884] (x center = 540px); lower bars fit inside [196..776] */
+    .s6-stage {
+      position: absolute;
+      left: 196px;
+      top: 300px;
+      width: 688px;
+      height: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+    }
+    .s6-word-slot {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .s6-word {
+      position: absolute;
+      width: 100%;
+      text-align: center;
+    }
+    .s6-everything {
+      font-size: 90px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+    .s6-connected {
+      font-size: 92px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #39ff71;
+      text-transform: uppercase;
+      text-shadow: 0 0 36px rgba(57, 255, 113, 0.6);
+    }
+    .s6-workspace {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 72px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.04;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+    .s6-workspace span {
+      color: #39ff71;
+      text-shadow: 0 0 28px rgba(57, 255, 113, 0.5);
+    }
+    .s6-bars-card {
+      width: 536px;
+      align-self: flex-start;
+      margin-left: 44px;
+      margin-top: 24px;
+      padding: 28px 30px;
+      border-radius: 26px;
+      background: linear-gradient(155deg, rgba(0, 59, 41, 0.55), rgba(3, 8, 6, 0.90));
+      border: 1.5px solid rgba(57, 255, 113, 0.36);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      height: 260px;
+    }
+    .s6-bar {
+      flex: 1;
+      border-radius: 14px 14px 6px 6px;
+      background: linear-gradient(180deg, #39ff71 0%, #00c875 45%, #003b29 100%);
+      box-shadow: 0 0 24px rgba(0, 200, 117, 0.28);
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene06" data-width="1080" data-height="1920">
+    <div class="s6-bg" data-layout-ignore></div>
+    <canvas id="s6-canvas" class="s6-canvas" width="1080" height="1920" data-layout-ignore></canvas>
+
+    <div class="s6-stage">
+      <div class="s6-word-slot">
+        <!-- 00:22 - 00:23: EVERYTHING -->
+        <div id="s6-everything" class="s6-word s6-everything" data-layout-allow-overlap>EVERYTHING</div>
+
+        <!-- 00:23 - 00:24: CONNECTED. -->
+        <div id="s6-connected" class="s6-word s6-connected" data-layout-allow-overlap>CONNECTED.</div>
+
+        <!-- 00:24 - 00:25: ONE SMARTER WORKSPACE. -->
+        <div id="s6-workspace" class="s6-word s6-workspace" data-layout-allow-overlap>
+          <div>ONE <span>SMARTER</span></div>
+          <div>WORKSPACE.</div>
+        </div>
+      </div>
+
+      <div id="s6-bars" class="s6-bars-card">
+        <div id="s6-b1" class="s6-bar" style="height: 28%;"></div>
+        <div id="s6-b2" class="s6-bar" style="height: 44%;"></div>
+        <div id="s6-b3" class="s6-bar" style="height: 60%;"></div>
+        <div id="s6-b4" class="s6-bar" style="height: 78%;"></div>
+        <div id="s6-b5" class="s6-bar" style="height: 98%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rand = mulberry32(606);
+      const streaks = Array.from({ length: 24 }, () => ({
+        x: 60 + rand() * 960,
+        y: rand() * 1920,
+        len: 120 + rand() * 240,
+        speed: 480 + rand() * 520,
+        w: 2 + rand() * 3,
+      }));
+
+      const canvas = document.getElementById("s6-canvas");
+      const ctx = canvas.getContext("2d");
+
+      function drawLines(t) {
+        ctx.clearRect(0, 0, 1080, 1920);
+        for (const s of streaks) {
+          const cy = ((s.y - t * s.speed) % 2100 + 2100) % 2100 - 150;
+          const grad = ctx.createLinearGradient(s.x, cy, s.x, cy + s.len);
+          grad.addColorStop(0, "rgba(57, 255, 113, 0.85)");
+          grad.addColorStop(1, "rgba(0, 200, 117, 0)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = s.w;
+          ctx.beginPath();
+          ctx.moveTo(s.x, cy);
+          ctx.lineTo(s.x, cy + s.len);
+          ctx.stroke();
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const st = { t: 0 };
+      tl.fromTo(
+        st,
+        { t: 0 },
+        {
+          t: 3,
+          duration: 3,
+          ease: "none",
+          onUpdate: function () {
+            drawLines(st.t);
+          },
+        },
+        0
+      );
+
+      tl.fromTo("#s6-bars", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.05);
+      ["#s6-b1", "#s6-b2", "#s6-b3", "#s6-b4", "#s6-b5"].forEach((id, idx) => {
+        tl.fromTo(
+          id,
+          { scaleY: 0.1, opacity: 0.3, transformOrigin: "bottom center" },
+          { scaleY: 1, opacity: 1, duration: 0.55, ease: "expo.out" },
+          0.12 + idx * 0.28
+        );
+      });
+
+      // 00:22 - 00:23 (local 0..1): EVERYTHING
+      tl.fromTo(
+        "#s6-everything",
+        { scale: 0.45, opacity: 0, filter: "blur(12px)" },
+        { scale: 1.0, opacity: 1, filter: "blur(0px)", duration: 0.38, ease: "expo.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#s6-everything",
+        { opacity: 1, scale: 1 },
+        { opacity: 0, scale: 1.15, filter: "blur(10px)", duration: 0.15, ease: "power3.in", immediateRender: false },
+        0.85
+      );
+
+      // 00:23 - 00:24 (local 1..2): CONNECTED.
+      tl.fromTo(
+        "#s6-connected",
+        { opacity: 0, scale: 0.9, filter: "blur(8px)" },
+        { opacity: 1, scale: 1.0, filter: "blur(0px)", duration: 0.28, ease: "expo.out" },
+        0.98
+      );
+      tl.fromTo(
+        "#s6-connected",
+        { opacity: 1, scale: 1 },
+        { opacity: 0, scale: 1.12, filter: "blur(8px)", duration: 0.15, ease: "power3.in", immediateRender: false },
+        1.85
+      );
+
+      // 00:24 - 00:25 (local 2..3): ONE SMARTER WORKSPACE.
+      tl.fromTo(
+        "#s6-workspace",
+        { scale: 0.78, opacity: 0, filter: "blur(12px)" },
+        { scale: 1.0, opacity: 1, filter: "blur(0px)", duration: 0.36, ease: "expo.out" },
+        1.98
+      );
+      tl.fromTo(".s6-stage", { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.08, filter: "blur(10px)", duration: 0.14, ease: "power3.in" }, 2.86);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene06"] = tl;
+      drawLines(0);
+      tl.seek(0);
+    })();
+  </script>
+</template>

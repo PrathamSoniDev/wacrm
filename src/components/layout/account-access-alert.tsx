@@ -45,10 +45,18 @@ export function AccountAccessAlert() {
     <Alert variant="destructive" className="mb-4">
       <TriangleAlert />
       <AlertTitle>
-        {accountStatus === "unlinked" ? t("unlinkedTitle") : t("errorTitle")}
+        {accountStatus === "suspended"
+          ? t("suspendedTitle")
+          : accountStatus === "unlinked"
+            ? t("unlinkedTitle")
+            : t("errorTitle")}
       </AlertTitle>
       <AlertDescription>
-        {accountStatus === "unlinked" ? t("unlinkedBody") : t("errorBody")}
+        {accountStatus === "suspended"
+          ? t("suspendedBody")
+          : accountStatus === "unlinked"
+            ? t("unlinkedBody")
+            : t("errorBody")}
         {accountStatusDetail ? (
           // The raw reason, so a self-hoster reading a bug report has
           // something to act on instead of just "it's broken".
