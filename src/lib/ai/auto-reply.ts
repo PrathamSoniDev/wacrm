@@ -13,6 +13,8 @@ import {
 } from '@/lib/flows/meta-send'
 import { sendTypingIndicator } from '@/lib/whatsapp/meta-api'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
+import { emitPartnerWebhook } from '@/lib/partner/webhooks'
+import { fetchBallxStoreContext } from '@/lib/partner/ballx-store-tools'
 
 interface DispatchArgs {
   /** Tenancy key — drives config, contact, and whatsapp_config lookups. */
@@ -63,6 +65,23 @@ export async function dispatchInboundToAiReply(
 
     const config = await loadAiConfig(db, accountId)
     if (!config || !config.autoReplyEnabled) return
+
+    // Check partner workspace status, monthly reply quota config, and store-API flag.
+    // Falls through safely on standard unlimited accounts (or test mocks lacking partner cols).
+    const { data: partnerAcct } = await db
+      .from('accounts')
+      .select(
+        'partner_source, external_merchant_id, partner_status, ai_monthly_reply_limit, partner_config',
+      )
+      .eq('id', accountId)
+      .maybeSingle()
+
+    if (
+      partnerAcct?.partner_status === 'suspended' ||
+      partnerAcct?.partner_status === 'canceled'
+    ) {
+      return
+    }
 
     // Deterministic, user-configured responders win over the LLM — the
     // caller already excludes messages a Flow consumed. Message-level
@@ -123,18 +142,85 @@ export async function dispatchInboundToAiReply(
     }
 
     // Ground the reply in the account's knowledge base (best-effort).
+    const latestInbound = latestUserMessage(messages)
     const knowledge = await retrieveKnowledge(
       db,
       accountId,
       config,
-      latestUserMessage(messages),
+      latestInbound,
     )
 
-    const systemPrompt = buildSystemPrompt({
+    let systemPrompt = buildSystemPrompt({
       userPrompt: config.systemPrompt,
       mode: 'auto_reply',
       knowledge,
     })
+
+    // Read-only BALLX Store lookup (orders, raffles, partners, store info).
+    // Strictly injects the verified inbound contact phone; customer message
+    // text can never override or query another customer's phone number.
+    const partnerCfg = partnerAcct?.partner_config as
+      | { bot_api_enabled?: boolean }
+      | null
+      | undefined
+    if (partnerCfg?.bot_api_enabled === true && latestInbound) {
+      const { data: contactRow } = await db
+        .from('contacts')
+        .select('phone')
+        .eq('id', contactId)
+        .eq('account_id', accountId)
+        .maybeSingle()
+      const storeCtx = await fetchBallxStoreContext({
+        verifiedPhone: contactRow?.phone,
+        messageText: latestInbound,
+      })
+      if (storeCtx) {
+        systemPrompt = `${systemPrompt}\n\n${storeCtx}`
+      }
+    }
+
+    // Monthly partner quota enforcement (before spending LLM tokens).
+    if (typeof partnerAcct?.ai_monthly_reply_limit === 'number') {
+      const { data: quotaRows, error: quotaErr } = await db.rpc(
+        'consume_partner_ai_reply',
+        { p_account_id: accountId },
+      )
+      if (quotaErr) {
+        console.error(
+          '[ai auto-reply] consume_partner_ai_reply failed:',
+          quotaErr,
+        )
+        return
+      }
+      const quota = Array.isArray(quotaRows) ? quotaRows[0] : quotaRows
+      if (quota?.crossed_90 && partnerAcct.partner_source) {
+        await emitPartnerWebhook(db, {
+          partnerSource: partnerAcct.partner_source,
+          accountId,
+          eventType: 'usage.threshold_90',
+          data: {
+            external_merchant_id: partnerAcct.external_merchant_id,
+            used: quota.used,
+            limit: quota.total_limit,
+          },
+        })
+      }
+      if (quota?.just_exhausted && partnerAcct.partner_source) {
+        await emitPartnerWebhook(db, {
+          partnerSource: partnerAcct.partner_source,
+          accountId,
+          eventType: 'usage.exhausted',
+          data: {
+            external_merchant_id: partnerAcct.external_merchant_id,
+            used: quota.used,
+            limit: quota.total_limit,
+          },
+        })
+      }
+      if (!quota?.allowed) {
+        return
+      }
+    }
 
     const { text, handoff, usage } = await generateReply({
       config,

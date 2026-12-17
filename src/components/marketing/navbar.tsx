@@ -25,7 +25,11 @@ export function MarketingNavbar({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md">
+    <header
+      data-wb-navbar
+      data-wb-hero-nav
+      className="wb-nav-header sticky top-0 z-40 border-b border-border/80 bg-background/75 backdrop-blur-md"
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="shrink-0" onClick={() => setMobileOpen(false)}>
           <BrandLogo size="md" showSubtitle />

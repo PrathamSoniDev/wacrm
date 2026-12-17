@@ -11,6 +11,7 @@ import {
 import { BRAND, getWhatsAppSupportUrl } from "@/lib/brand";
 import { MarketingNavbar } from "@/components/marketing/navbar";
 import { MarketingFooter } from "@/components/marketing/footer";
+import { MarketingMotionShell } from "@/components/marketing/marketing-motion-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -22,26 +23,35 @@ export const metadata: Metadata = {
 
 export default function SupportPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <MarketingMotionShell>
       <MarketingNavbar />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
+      <main data-wb-section className="mx-auto w-full max-w-5xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+          <span
+            data-wb-hero-badge
+            className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary"
+          >
             <Headphones className="size-3.5" />
             Official Customer Support
           </span>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1
+            data-wb-hero-title
+            className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl"
+          >
             How can WatBot Support help you?
           </h1>
-          <p className="mt-3 text-base text-muted-foreground">
+          <p
+            data-wb-hero-sub
+            className="mt-3 text-base text-muted-foreground"
+          >
             {BRAND.name} is developed and supported by {BRAND.companyName}. Reach
             our team directly for workspace onboarding, WhatsApp Business setup,
             or account assistance.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2">
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-6">
+        <div data-wb-section className="mt-10 grid gap-5 sm:grid-cols-2">
+          <div className="wb-glass-card wb-reveal rounded-xl border border-emerald-500/30 p-6">
             <MessageCircle className="size-6 text-emerald-500" />
             <h2 className="mt-4 text-lg font-semibold">WhatsApp Support</h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -65,7 +75,7 @@ export default function SupportPage() {
             </a>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-6">
+          <div className="wb-glass-card wb-reveal rounded-xl border p-6">
             <Mail className="size-6 text-primary" />
             <h2 className="mt-4 text-lg font-semibold">Email &amp; Phone</h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -106,7 +116,11 @@ export default function SupportPage() {
           </div>
         </div>
 
-        <section className="mt-12 rounded-xl border border-border bg-card p-6 sm:p-8">
+        <section
+          data-wb-section
+          data-wb-end
+          className="wb-glass-card wb-reveal mt-12 rounded-xl border p-6 sm:p-8"
+        >
           <div className="flex items-center gap-2 text-base font-semibold">
             <PlugZap className="size-5 text-primary" />
             Quick Setup Checklist
@@ -141,6 +155,6 @@ export default function SupportPage() {
         </section>
       </main>
       <MarketingFooter />
-    </div>
+    </MarketingMotionShell>
   );
 }

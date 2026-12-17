@@ -23,6 +23,7 @@ import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
+import { emitPartnerWebhook } from '@/lib/partner/webhooks'
 import {
   applyBroadcastRecipientStatus,
   flagBroadcastReply,
@@ -31,6 +32,10 @@ import {
   handleTemplateWebhookChange,
   isTemplateWebhookField,
 } from '@/lib/whatsapp/template-webhook'
+import {
+  handleCoexistenceWebhookChange,
+  isCoexistenceWebhookField,
+} from '@/lib/whatsapp/coexistence-webhook'
 import { applyMessageStatus } from '@/lib/whatsapp/message-status-sync'
 
 // The `after()` callback in POST runs within this route's max duration.
@@ -332,6 +337,18 @@ async function processWebhook(body: { entry?: WhatsAppWebhookEntry[] }) {
       // no local row yet (#534).
       if (isTemplateWebhookField(change.field)) {
         await handleTemplateWebhookChange(
+          {
+            field: change.field,
+            value: change.value as unknown,
+            wabaId: entry.id,
+          },
+          supabaseAdmin(),
+        )
+        continue
+      }
+
+      if (isCoexistenceWebhookField(change.field)) {
+        await handleCoexistenceWebhookChange(
           {
             field: change.field,
             value: change.value as unknown,
@@ -971,6 +988,32 @@ async function processMessage(
     content_type: contentType,
     text: contentText,
   })
+
+  if (contactOutcome.wasCreated) {
+    try {
+      const { data: partnerAcct } = await supabaseAdmin()
+        .from('accounts')
+        .select('partner_source, external_merchant_id')
+        .eq('id', accountId)
+        .maybeSingle()
+      if (partnerAcct?.partner_source) {
+        await emitPartnerWebhook(supabaseAdmin(), {
+          partnerSource: partnerAcct.partner_source,
+          accountId,
+          eventType: 'lead.created',
+          data: {
+            external_merchant_id: partnerAcct.external_merchant_id,
+            contact_id: contactRecord.id,
+            conversation_id: conversation.id,
+            name: contactRecord.name ?? null,
+            phone: contactRecord.phone ?? null,
+          },
+        })
+      }
+    } catch {
+      // Non-blocking partner webhook notification
+    }
+  }
 }
 
 async function parseMessageContent(

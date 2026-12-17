@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { MarketingNavbar } from "@/components/marketing/navbar";
 import { MarketingFooter } from "@/components/marketing/footer";
+import { MarketingMotionShell } from "@/components/marketing/marketing-motion-shell";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -11,15 +12,18 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <MarketingMotionShell>
       <MarketingNavbar />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-bold tracking-tight">Privacy Policy</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+      <main data-wb-section className="mx-auto w-full max-w-3xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
+        <h1 data-wb-hero-title className="text-3xl font-bold tracking-tight">Privacy Policy</h1>
+        <p data-wb-hero-sub className="mt-2 text-sm text-muted-foreground">
           {BRAND.fullName} · Effective 2026
         </p>
 
-        <div className="mt-8 space-y-6 text-sm leading-relaxed text-muted-foreground">
+        <div
+          data-wb-end
+          className="wb-glass-card mt-8 space-y-6 rounded-xl border p-6 text-sm leading-relaxed text-muted-foreground sm:p-8"
+        >
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-foreground">
               1. Information We Process
@@ -91,6 +95,6 @@ export default function PrivacyPage() {
         </div>
       </main>
       <MarketingFooter />
-    </div>
+    </MarketingMotionShell>
   );
 }

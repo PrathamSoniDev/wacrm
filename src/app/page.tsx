@@ -49,6 +49,7 @@ import {
 import { MarketingNavbar } from "@/components/marketing/navbar";
 import { MarketingFooter } from "@/components/marketing/footer";
 import { DashboardPreview } from "@/components/marketing/dashboard-preview";
+import { MarketingMotionShell } from "@/components/marketing/marketing-motion-shell";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { cn } from "@/lib/utils";
 
@@ -323,7 +324,8 @@ export default async function HomePage() {
   };
 
   return (
-    <div id="home" className="flex min-h-screen flex-col bg-background text-foreground">
+    <MarketingMotionShell>
+      <div id="home" className="flex min-h-screen flex-col text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -333,28 +335,43 @@ export default async function HomePage() {
 
       <main className="flex-1">
         {/* Hero */}
-        <section className="border-b border-border/70 bg-gradient-to-b from-primary/5 via-background to-background">
+        <section
+          data-wb-section
+          className="border-b border-border/50 bg-transparent"
+        >
           <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
             <div className="mx-auto max-w-3xl text-center">
-              <div className="mb-5 flex justify-center">
+              <div data-wb-hero-badge className="mb-5 flex justify-center">
                 <BrandLogo size="lg" variant="full" />
               </div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary">
+              <div
+                data-wb-hero-badge
+                className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary backdrop-blur-sm"
+              >
                 <span className="size-2 rounded-full bg-primary" />
                 {BRAND.fullName}
               </div>
 
-              <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+              <h1
+                data-wb-hero-title
+                className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl"
+              >
                 Turn WhatsApp Conversations Into Business Growth.
               </h1>
 
-              <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p
+                data-wb-hero-sub
+                className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg"
+              >
                 Manage customer conversations, automate workflows, organize your
                 sales pipeline, and build stronger customer relationships — all
                 from one powerful WhatsApp CRM platform.
               </p>
 
-              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <div
+                data-wb-hero-cta
+                className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
+              >
                 <Link
                   href={isAuthenticated ? "/dashboard" : "/signup"}
                   className={cn(
@@ -369,7 +386,7 @@ export default async function HomePage() {
                   href="#features"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "lg" }),
-                    "h-11 w-full px-6 text-sm font-semibold sm:w-auto",
+                    "h-11 w-full px-6 text-sm font-semibold backdrop-blur-sm sm:w-auto",
                   )}
                 >
                   Explore Features
@@ -377,16 +394,16 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="mt-12 sm:mt-16">
+            <div data-wb-hero-preview className="mt-12 sm:mt-16">
               <DashboardPreview />
             </div>
           </div>
         </section>
 
         {/* Features */}
-        <section id="features" className="scroll-mt-20 py-16 sm:py-24">
+        <section id="features" data-wb-section className="scroll-mt-20 py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-2xl text-center">
+            <div className="wb-reveal mx-auto max-w-2xl text-center">
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                 Platform Capabilities
               </p>
@@ -404,7 +421,7 @@ export default async function HomePage() {
               {FEATURES.map((feature) => (
                 <article
                   key={feature.title}
-                  className="flex flex-col rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/40"
+                  className="wb-glass-card wb-reveal flex flex-col rounded-xl border p-6"
                 >
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <feature.icon className="size-5" />
@@ -424,10 +441,11 @@ export default async function HomePage() {
         {/* How It Works */}
         <section
           id="how-it-works"
-          className="scroll-mt-20 border-y border-border/70 bg-card/40 py-16 sm:py-24"
+          data-wb-section
+          className="scroll-mt-20 border-y border-border/50 bg-card/15 py-16 sm:py-24"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-2xl text-center">
+            <div className="wb-reveal mx-auto max-w-2xl text-center">
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                 How It Works
               </p>
@@ -440,7 +458,7 @@ export default async function HomePage() {
               {HOW_IT_WORKS.map((item) => (
                 <div
                   key={item.step}
-                  className="relative flex flex-col rounded-xl border border-border bg-card p-6"
+                  className="wb-glass-card wb-reveal relative flex flex-col rounded-xl border p-6"
                 >
                   <span className="inline-flex w-fit rounded-md bg-primary/10 px-2.5 py-1 font-mono text-xs font-bold text-primary">
                     Step {item.step}
@@ -458,9 +476,9 @@ export default async function HomePage() {
         </section>
 
         {/* Business Solutions */}
-        <section id="solutions" className="scroll-mt-20 py-16 sm:py-24">
+        <section id="solutions" data-wb-section className="scroll-mt-20 py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-2xl text-center">
+            <div className="wb-reveal mx-auto max-w-2xl text-center">
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                 Business Solutions
               </p>
@@ -477,7 +495,7 @@ export default async function HomePage() {
               {SOLUTIONS.map((item) => (
                 <div
                   key={item.industry}
-                  className="rounded-xl border border-border bg-card p-5"
+                  className="wb-glass-card wb-reveal rounded-xl border p-5"
                 >
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <item.icon className="size-4" />
@@ -495,9 +513,12 @@ export default async function HomePage() {
         </section>
 
         {/* AI & Automation */}
-        <section className="border-y border-border/70 bg-card/40 py-16 sm:py-24">
+        <section
+          data-wb-section
+          className="border-y border-border/50 bg-card/15 py-16 sm:py-24"
+        >
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-            <div>
+            <div className="wb-reveal">
               <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                 <Bot className="size-3.5" />
                 AI &amp; Automation Engine
@@ -528,7 +549,7 @@ export default async function HomePage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-border bg-card p-5">
+              <div className="wb-glass-card wb-reveal rounded-xl border p-5">
                 <Sparkles className="size-5 text-primary" />
                 <h3 className="mt-3 text-sm font-semibold text-foreground">
                   AI Reply Drafts &amp; Playground
@@ -538,7 +559,7 @@ export default async function HomePage() {
                   before enabling live inbox drafts or bounded auto-replies.
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-card p-5">
+              <div className="wb-glass-card wb-reveal rounded-xl border p-5">
                 <BookOpen className="size-5 text-primary" />
                 <h3 className="mt-3 text-sm font-semibold text-foreground">
                   Knowledge Base Grounding
@@ -548,7 +569,7 @@ export default async function HomePage() {
                   with instant re-indexing and usage tracking.
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-card p-5">
+              <div className="wb-glass-card wb-reveal rounded-xl border p-5">
                 <Zap className="size-5 text-primary" />
                 <h3 className="mt-3 text-sm font-semibold text-foreground">
                   Multi-Step Automations
@@ -558,7 +579,7 @@ export default async function HomePage() {
                   customer replies, send templates, or trigger webhooks.
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-card p-5">
+              <div className="wb-glass-card wb-reveal rounded-xl border p-5">
                 <Layers className="size-5 text-primary" />
                 <h3 className="mt-3 text-sm font-semibold text-foreground">
                   Visual Flow Builder
@@ -573,9 +594,9 @@ export default async function HomePage() {
         </section>
 
         {/* Security */}
-        <section id="security" className="scroll-mt-20 py-16 sm:py-24">
+        <section id="security" data-wb-section className="scroll-mt-20 py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-2xl text-center">
+            <div className="wb-reveal mx-auto max-w-2xl text-center">
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                 Platform Security
               </p>
@@ -592,7 +613,7 @@ export default async function HomePage() {
               {SECURITY_PILLARS.map((item) => (
                 <div
                   key={item.title}
-                  className="rounded-xl border border-border bg-card p-6"
+                  className="wb-glass-card wb-reveal rounded-xl border p-6"
                 >
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <item.icon className="size-5" />
@@ -612,10 +633,11 @@ export default async function HomePage() {
         {/* Pricing */}
         <section
           id="pricing"
-          className="scroll-mt-20 border-t border-border/70 py-16 sm:py-24"
+          data-wb-section
+          className="scroll-mt-20 border-t border-border/50 py-16 sm:py-24"
         >
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-2xl text-center">
+            <div className="wb-reveal mx-auto max-w-2xl text-center">
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                 Simple Annual Pricing
               </p>
@@ -628,7 +650,7 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="mx-auto mt-10 max-w-xl rounded-2xl border border-primary/30 bg-card p-8 shadow-sm">
+            <div className="wb-glass-card wb-reveal mx-auto mt-10 max-w-xl rounded-2xl border p-8">
               <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-border pb-6">
                 <div>
                   <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
@@ -690,10 +712,11 @@ export default async function HomePage() {
         {/* FAQ */}
         <section
           id="faq"
-          className="scroll-mt-20 border-y border-border/70 bg-card/40 py-16 sm:py-24"
+          data-wb-section
+          className="scroll-mt-20 border-y border-border/50 bg-card/15 py-16 sm:py-24"
         >
           <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center">
+            <div className="wb-reveal text-center">
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                 Frequently Asked Questions
               </p>
@@ -702,7 +725,7 @@ export default async function HomePage() {
               </h2>
             </div>
 
-            <div className="mt-10 rounded-xl border border-border bg-card px-6 py-2">
+            <div className="wb-glass-card wb-reveal mt-10 rounded-xl border px-6 py-2">
               <Accordion>
                 {FAQS.map((faq, idx) => (
                   <AccordionItem key={faq.question} value={`faq-${idx}`}>
@@ -720,9 +743,9 @@ export default async function HomePage() {
         </section>
 
         {/* Contact & Official Developer Info */}
-        <section id="contact" className="scroll-mt-20 py-16 sm:py-24">
+        <section id="contact" data-wb-section className="scroll-mt-20 py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-2xl text-center">
+            <div className="wb-reveal mx-auto max-w-2xl text-center">
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                 Contact &amp; Support
               </p>
@@ -740,7 +763,7 @@ export default async function HomePage() {
                 href={BRAND.website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
+                className="wb-glass-card wb-reveal flex flex-col rounded-xl border p-5"
               >
                 <Globe className="size-5 text-primary" />
                 <span className="mt-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
@@ -753,7 +776,7 @@ export default async function HomePage() {
 
               <a
                 href={BRAND.emailHref}
-                className="flex flex-col rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
+                className="wb-glass-card wb-reveal flex flex-col rounded-xl border p-5"
               >
                 <Mail className="size-5 text-primary" />
                 <span className="mt-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
@@ -766,7 +789,7 @@ export default async function HomePage() {
 
               <a
                 href={BRAND.phoneHref}
-                className="flex flex-col rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
+                className="wb-glass-card wb-reveal flex flex-col rounded-xl border p-5"
               >
                 <Phone className="size-5 text-primary" />
                 <span className="mt-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
@@ -781,7 +804,7 @@ export default async function HomePage() {
                 href={getWhatsAppSupportUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-5 transition-colors hover:border-emerald-500/60"
+                className="wb-glass-card wb-reveal flex flex-col rounded-xl border border-emerald-500/30 p-5"
               >
                 <MessageCircle className="size-5 text-emerald-500" />
                 <span className="mt-3 text-xs font-medium uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
@@ -796,8 +819,12 @@ export default async function HomePage() {
         </section>
 
         {/* Final CTA */}
-        <section className="border-t border-border/70 bg-primary/5 py-16 sm:py-20">
-          <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+        <section
+          data-wb-section
+          data-wb-end
+          className="border-t border-border/50 bg-primary/5 py-16 backdrop-blur-xs sm:py-20"
+        >
+          <div className="wb-reveal mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
             <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Ready to Make Your WhatsApp Communication Smarter?
             </h2>
@@ -820,7 +847,7 @@ export default async function HomePage() {
                 href="/support"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "lg" }),
-                  "h-11 px-6 text-sm font-semibold",
+                  "h-11 px-6 text-sm font-semibold backdrop-blur-sm",
                 )}
               >
                 Visit Customer Support
@@ -831,6 +858,7 @@ export default async function HomePage() {
       </main>
 
       <MarketingFooter />
-    </div>
+      </div>
+    </MarketingMotionShell>
   );
 }

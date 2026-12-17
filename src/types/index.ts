@@ -52,11 +52,30 @@ export interface Profile {
 // Account-sharing entities (017_account_sharing.sql)
 // ============================================================
 
+export type PartnerStatus = 'active' | 'suspended' | 'canceled';
+
+export interface PartnerConfig {
+  bot_api_enabled?: boolean;
+  default_handoff_phone?: string;
+  [key: string]: unknown;
+}
+
 export interface Account {
   id: string;
   name: string;
   /** auth.users.id of the immutable owner. */
   owner_user_id: string;
+  partner_source?: string | null;
+  external_merchant_id?: string | null;
+  partner_plan?: string | null;
+  partner_status?: PartnerStatus;
+  ai_monthly_reply_limit?: number | null;
+  ai_monthly_replies_used?: number;
+  ai_extra_credits?: number;
+  ai_quota_period_start?: string;
+  use_platform_ai?: boolean;
+  locale?: string;
+  partner_config?: PartnerConfig;
   created_at: string;
   updated_at: string;
 }
@@ -320,6 +339,12 @@ export interface WhatsAppConfig {
    * inbound attachments expire. Migration 039.
    */
   mirror_inbound_media?: boolean;
+  /** How the number was linked (migration 064). */
+  connection_method?: 'manual' | 'embedded_signup';
+  /** True when linked via Meta WhatsApp Business App Coexistence mode. */
+  coexistence_enabled?: boolean;
+  display_phone_number?: string | null;
+  verified_name?: string | null;
 }
 
 // Raw Meta status enum. We persist this verbatim from Meta (sync + webhook)

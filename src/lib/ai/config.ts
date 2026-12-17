@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { PLATFORM_MANAGED_KEY_MARKER } from '@/lib/partner/auth'
 import type { AiConfig, AiProvider } from './types'
 
 interface AiConfigRow {
@@ -49,9 +50,25 @@ export async function loadAiConfig(
   // agent before flipping the master switch on.
   if (requireActive && !row.is_active) return null
   // Defensive: the column is NOT NULL, but a partial write / manual DB
-  // edit could leave it empty. Treat a missing key as "not configured"
-  // rather than letting decrypt() throw on null.
-  if (!row.api_key) return null
+  // edit could leave it empty. If the workspace uses WatBot's managed
+  // platform Gemini key (BALLX partner workspaces), resolve it from
+  // PLATFORM_GEMINI_API_KEY without ever storing or exposing it in DB/UI.
+  let resolvedApiKey: string
+  if (row.api_key === PLATFORM_MANAGED_KEY_MARKER) {
+    const { data: acct } = await db
+      .from('accounts')
+      .select('use_platform_ai, partner_status')
+      .eq('id', accountId)
+      .maybeSingle()
+    const platformKey = process.env.PLATFORM_GEMINI_API_KEY?.trim()
+    if (!acct?.use_platform_ai || acct.partner_status !== 'active' || !platformKey) {
+      return null
+    }
+    resolvedApiKey = platformKey
+  } else {
+    if (!row.api_key) return null
+    resolvedApiKey = decrypt(row.api_key)
+  }
 
   // The embeddings key is optional and independent of the chat key —
   // a corrupt/undecryptable one should downgrade to lexical KB, not
@@ -74,7 +91,7 @@ export async function loadAiConfig(
     provider: row.provider,
     model: row.model,
     baseUrl: row.base_url,
-    apiKey: decrypt(row.api_key),
+    apiKey: resolvedApiKey,
     systemPrompt: row.system_prompt,
     isActive: row.is_active,
     autoReplyEnabled: row.auto_reply_enabled,

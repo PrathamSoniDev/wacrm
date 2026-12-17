@@ -29,6 +29,7 @@ import {
 import { encrypt, decrypt } from '@/lib/whatsapp/encryption'
 import { resolveVerifyTokenForSave } from '@/lib/whatsapp/verify-token'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
+import { emitPartnerWebhook } from '@/lib/partner/webhooks'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -590,6 +591,12 @@ export async function DELETE() {
   try {
     const { supabase, accountId } = await requireRole('admin')
 
+    const { data: existingCfg } = await supabase
+      .from('whatsapp_config')
+      .select('phone_number_id, waba_id')
+      .eq('account_id', accountId)
+      .maybeSingle()
+
     const { error: deleteError } = await supabase
       .from('whatsapp_config')
       .delete()
@@ -601,6 +608,28 @@ export async function DELETE() {
         { error: t('whatsappConfig.deleteFailed') },
         { status: 500 }
       )
+    }
+
+    try {
+      const { data: acct } = await supabase
+        .from('accounts')
+        .select('partner_source, external_merchant_id')
+        .eq('id', accountId)
+        .maybeSingle()
+      if (acct?.partner_source) {
+        await emitPartnerWebhook(supabaseAdmin(), {
+          partnerSource: acct.partner_source as string,
+          accountId,
+          eventType: 'merchant.whatsapp_disconnected',
+          data: {
+            external_merchant_id: acct.external_merchant_id ?? null,
+            phone_number_id: existingCfg?.phone_number_id ?? null,
+            waba_id: existingCfg?.waba_id ?? null,
+          },
+        })
+      }
+    } catch {
+      // Non-blocking partner webhook notification
     }
 
     return NextResponse.json({ success: true })

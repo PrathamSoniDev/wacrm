@@ -4,6 +4,7 @@ import { Building2, Globe, Mail, MessageCircle, Phone } from "lucide-react";
 import { BRAND, getWhatsAppSupportUrl } from "@/lib/brand";
 import { MarketingNavbar } from "@/components/marketing/navbar";
 import { MarketingFooter } from "@/components/marketing/footer";
+import { MarketingMotionShell } from "@/components/marketing/marketing-motion-shell";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -16,21 +17,30 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <MarketingMotionShell>
       <MarketingNavbar />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
-        <div className="mb-6">
+      <main data-wb-section className="mx-auto w-full max-w-4xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
+        <div data-wb-hero-badge className="mb-6">
           <BrandLogo size="lg" variant="full" />
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+        <span
+          data-wb-hero-badge
+          className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary"
+        >
           <Building2 className="size-3.5" />
           {BRAND.companyName}
         </span>
 
-        <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1
+          data-wb-hero-title
+          className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl"
+        >
           About {BRAND.fullName}
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+        <p
+          data-wb-hero-sub
+          className="mt-4 text-base leading-relaxed text-muted-foreground"
+        >
           {BRAND.name} is a {BRAND.category} built and maintained by{" "}
           <strong className="text-foreground">{BRAND.companyName}</strong>. It
           helps growing businesses turn customer WhatsApp conversations into
@@ -38,8 +48,8 @@ export default function AboutPage() {
           customer experiences.
         </p>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-border bg-card p-6">
+        <div data-wb-section className="mt-8 grid gap-4 sm:grid-cols-2">
+          <div className="wb-glass-card wb-reveal rounded-xl border p-6">
             <h2 className="text-base font-semibold">Core Platform Modules</h2>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li>• Shared WhatsApp Cloud API Team Inbox</li>
@@ -52,7 +62,7 @@ export default function AboutPage() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-6">
+          <div className="wb-glass-card wb-reveal rounded-xl border p-6">
             <h2 className="text-base font-semibold">Developer Information</h2>
             <dl className="mt-3 space-y-3 text-sm">
               <div>
@@ -114,7 +124,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div data-wb-end className="wb-reveal mt-8 flex flex-wrap gap-3">
           <Link
             href="/signup"
             className={cn(buttonVariants({ variant: "default", size: "lg" }))}
@@ -130,6 +140,6 @@ export default function AboutPage() {
         </div>
       </main>
       <MarketingFooter />
-    </div>
+    </MarketingMotionShell>
   );
 }

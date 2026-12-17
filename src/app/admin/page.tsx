@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Activity,
+  ArrowRight,
+  Bot,
   Building2,
+  Coins,
+  Globe,
+  IndianRupee,
   Loader2,
   Mail,
   MessageSquare,
@@ -12,6 +18,7 @@ import {
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
+  Smartphone,
   Users,
   Workflow,
 } from "lucide-react";
@@ -27,8 +34,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 interface OverviewResponse {
   metrics: {
@@ -44,6 +52,32 @@ interface OverviewResponse {
     totalAutomations: number;
     monthlyActiveAccounts: number;
     messagesLast30Days: number;
+  };
+  platformBreakdown?: {
+    directWorkspaces: number;
+    ballxWorkspaces: number;
+    embeddedSignupConnected: number;
+    coexistenceConnected: number;
+    aiGeneratedReplies30d: number;
+    totalDeals: number;
+    wonDealsCount: number;
+    wonDealsValue: number;
+    paidSubscriptionsCount: number;
+    subscriptionRevenueInr: number;
+  };
+  ballxSummary?: {
+    migrationPending: boolean;
+    totalMerchants: number;
+    activeMerchants: number;
+    connectedWhatsapp: number;
+    coexistenceEnabled: number;
+    aiRepliesUsed: number;
+    aiRepliesLimit: number;
+    aiUtilizationPct: number;
+    estimatedGrossBrl: number;
+    sellTechShare35Brl: number;
+    ballxShare65Brl: number;
+    webhookSuccessRatePct: number;
   };
   charts: {
     registrationTrend: Array<{ month: string; registrations: number }>;
@@ -113,6 +147,9 @@ export default function AdminOverviewPage() {
   }
 
   const m = data.metrics;
+  const pb = data.platformBreakdown;
+  const bx = data.ballxSummary;
+
   const cards = [
     { label: "Total Workspaces", value: m.totalAccounts, icon: Building2 },
     { label: "Active Workspaces", value: m.activeAccounts, icon: ShieldCheck },
@@ -136,13 +173,22 @@ export default function AdminOverviewPage() {
             Platform Overview
           </h1>
           <p className="text-sm text-muted-foreground">
-            Live database metrics across all registered WatBot workspaces.
+            Live database metrics across all registered WatBot &amp; BALLX partner workspaces.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={load} disabled={loading}>
-          <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
-          Refresh
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/ballx"
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
+          >
+            <Globe className="size-3.5" />
+            BALLX Analytics
+          </Link>
+          <Button variant="outline" size="sm" onClick={load} disabled={loading}>
+            <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       {/* 12 real KPI cards */}
@@ -165,6 +211,146 @@ export default function AdminOverviewPage() {
           </Card>
         ))}
       </div>
+
+      {/* Platform Breakdown & Revenue Highlights */}
+      {pb && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Card size="sm">
+            <CardContent className="flex items-center justify-between pt-2">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">
+                  Direct vs BALLX Workspaces
+                </p>
+                <p className="mt-1 text-2xl font-bold">
+                  {pb.directWorkspaces} / {pb.ballxWorkspaces}
+                </p>
+              </div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
+                <Globe className="size-4" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card size="sm">
+            <CardContent className="flex items-center justify-between pt-2">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">
+                  Embedded / Coexistence
+                </p>
+                <p className="mt-1 text-2xl font-bold">
+                  {pb.embeddedSignupConnected} / {pb.coexistenceConnected}
+                </p>
+              </div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500/10 text-sky-500">
+                <Smartphone className="size-4" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card size="sm">
+            <CardContent className="flex items-center justify-between pt-2">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">
+                  AI Replies (30d)
+                </p>
+                <p className="mt-1 text-2xl font-bold">
+                  {pb.aiGeneratedReplies30d.toLocaleString()}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {pb.wonDealsCount} won deals ({pb.totalDeals} total)
+                </p>
+              </div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-500/10 text-purple-500">
+                <Bot className="size-4" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card size="sm">
+            <CardContent className="flex items-center justify-between pt-2">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">
+                  Direct Subscriptions (INR)
+                </p>
+                <p className="mt-1 text-2xl font-bold">
+                  ₹{pb.subscriptionRevenueInr.toLocaleString()}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {pb.paidSubscriptionsCount} paid annual plans
+                </p>
+              </div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
+                <IndianRupee className="size-4" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* BALLX Partnership Summary Card */}
+      {bx && (
+        <Card className="border-emerald-500/30 bg-emerald-950/5">
+          <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2">
+            <div>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Coins className="size-4 text-emerald-500" />
+                BALLX Partnership Summary (Brazil Track 1)
+              </CardTitle>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {bx.migrationPending
+                  ? "Partner schema migration 064 pending on connected database."
+                  : "Real-time merchant count, WhatsApp onboarding, AI quota utilization, and 35% Sell Tech revenue share."}
+              </p>
+            </div>
+            <Link
+              href="/admin/ballx"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
+            >
+              Open Full Report
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              <div>
+                <p className="text-xs text-muted-foreground">Merchants (Active/Total)</p>
+                <p className="mt-1 text-xl font-bold">
+                  {bx.activeMerchants} / {bx.totalMerchants}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">WhatsApp / Coexistence</p>
+                <p className="mt-1 text-xl font-bold">
+                  {bx.connectedWhatsapp} ({bx.coexistenceEnabled} coex)
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">AI Quota Used</p>
+                <p className="mt-1 text-xl font-bold">
+                  {bx.aiRepliesUsed.toLocaleString()} / {bx.aiRepliesLimit.toLocaleString()}
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                  {bx.aiUtilizationPct}% utilized
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Est. Gross MRR (BRL)</p>
+                <p className="mt-1 text-xl font-bold">
+                  R$ {bx.estimatedGrossBrl.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                </p>
+                <p className="text-[11px] text-emerald-500 font-medium">
+                  35% Sell Tech: R$ {bx.sellTechShare35Brl.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Webhook Reliability</p>
+                <p className="mt-1 text-xl font-bold">{bx.webhookSuccessRatePct}%</p>
+                <p className="text-[11px] text-muted-foreground">WatBot → BALLX hooks</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-3">

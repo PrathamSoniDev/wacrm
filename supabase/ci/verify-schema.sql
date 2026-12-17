@@ -185,6 +185,24 @@ BEGIN
       'ai_configs/ai_usage_log provider CHECK constraints do not allow gemini — migration 063 did not apply';
   END IF;
 
+  IF to_regclass('public.partner_idempotency_keys') IS NULL
+     OR to_regclass('public.partner_ai_credit_grants') IS NULL
+     OR to_regclass('public.partner_sso_tokens') IS NULL
+     OR to_regclass('public.partner_onboarding_tokens') IS NULL
+     OR to_regclass('public.partner_webhook_deliveries') IS NULL THEN
+    RAISE EXCEPTION 'partner integration tables are missing — migration 064 did not apply';
+  END IF;
+
+  IF to_regprocedure('public.consume_partner_ai_reply(uuid)') IS NULL THEN
+    RAISE EXCEPTION 'public.consume_partner_ai_reply(uuid) is missing — migration 064 did not apply';
+  END IF;
+
+  IF has_function_privilege('anon', 'public.consume_partner_ai_reply(uuid)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.consume_partner_ai_reply(uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.consume_partner_ai_reply(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'consume_partner_ai_reply(uuid) grants are wrong — migration 064 grants check failed';
+  END IF;
+
   RAISE NOTICE 'schema verification passed';
 END
 $$;

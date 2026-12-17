@@ -33,6 +33,7 @@ import {
 import { SHOW_META_APP_SETUP_GUIDE } from './settings-sections';
 import type { WhatsAppConfig as WhatsAppConfigType } from '@/types';
 import { getSiteUrl } from '@/lib/brand';
+import { WhatsAppEmbeddedSignupButton } from '@/components/whatsapp/embedded-signup-button';
 
 const MASKED_TOKEN = '••••••••••••••••';
 
@@ -746,6 +747,59 @@ export function WhatsAppConfig() {
             )}
           </Alert>
         )}
+
+        {/* Quick Connect via Meta Embedded Signup */}
+        <Card className="border-emerald-500/30 bg-emerald-950/10">
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <CardTitle className="text-foreground">
+                {t('embeddedSignupTitle')}
+              </CardTitle>
+              {config?.connection_method === 'embedded_signup' && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+                  {config.coexistence_enabled
+                    ? t('embeddedSignupCoexistenceBadge')
+                    : t('embeddedSignupBadge')}
+                </span>
+              )}
+            </div>
+            <CardDescription className="text-muted-foreground">
+              {t('embeddedSignupDesc')}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <WhatsAppEmbeddedSignupButton
+              mode="core"
+              disabled={!canEditSettings}
+              prefill={{
+                email: user?.email ?? undefined,
+              }}
+              labels={{
+                button: t('embeddedSignupButton'),
+                connecting: t('embeddedSignupConnecting'),
+                coexistenceLabel: t('embeddedSignupCoexistenceLabel'),
+                coexistenceHint: t('embeddedSignupCoexistenceHint'),
+                notConfigured: t('embeddedSignupNotConfigured'),
+                popupCanceled: t('embeddedSignupCanceled'),
+              }}
+              onSuccess={(result) => {
+                toast.success(
+                  result.phone_info?.display_phone_number
+                    ? t('embeddedSignupSuccess', {
+                        phone: result.phone_info.display_phone_number,
+                      })
+                    : t('embeddedSignupSuccessGeneric'),
+                );
+                if (accountId) {
+                  void fetchConfig(accountId);
+                }
+              }}
+              onError={(msg) => {
+                toast.error(msg);
+              }}
+            />
+          </CardContent>
+        </Card>
 
         {/* API Credentials */}
         <Card>

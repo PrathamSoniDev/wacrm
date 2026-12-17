@@ -1,13 +1,5 @@
-import {
-  Bot,
-  CheckCheck,
-  GitBranch,
-  Inbox,
-  Radio,
-  Sparkles,
-  Users,
-  Workflow,
-} from "lucide-react";
+import { Sparkles, Users, Workflow, Bot, CheckCheck, GitBranch, Inbox, Radio } from "lucide-react";
+import { AiDraftTypewriter } from "./ai-draft-typewriter";
 
 /**
  * Interactive-looking static SaaS preview of actual WatBot workspace modules:
@@ -18,7 +10,7 @@ export function DashboardPreview() {
   return (
     <div
       aria-label="WatBot platform workspace preview"
-      className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-xl"
+      className="wb-glass-card relative overflow-hidden rounded-2xl border shadow-xl"
     >
       {/* Window chrome */}
       <div className="flex items-center justify-between border-b border-border bg-muted/50 px-4 py-3">
@@ -119,9 +111,7 @@ export function DashboardPreview() {
                   <Sparkles className="size-3" />
                   AI Draft · Grounded in Knowledge Base
                 </div>
-                Yes! WatBot supports shared team workspaces with role-based
-                access (Owner, Admin, Agent, Viewer) and official WhatsApp
-                Business API routing.
+                <AiDraftTypewriter text="Yes! WatBot supports shared team workspaces with role-based access (Owner, Admin, Agent, Viewer) and official WhatsApp Business API routing." />
                 <div className="mt-1 flex items-center justify-end gap-1 text-[10px] opacity-80">
                   <span>09:42</span>
                   <CheckCheck className="size-3" />

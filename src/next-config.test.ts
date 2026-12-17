@@ -32,4 +32,15 @@ describe("next.config Cache-Control", () => {
       expect(await cacheControlFor(pathname)).toBeUndefined();
     },
   );
+
+  it("allows Meta Embedded Signup SDK and OAuth frames in CSP", async () => {
+    const rules = (await nextConfig.headers?.()) ?? [];
+    const cspHeader = rules
+      .flatMap((r) => r.headers)
+      .find((h) => h.key.toLowerCase().startsWith("content-security-policy"));
+    expect(cspHeader?.value).toContain("https://connect.facebook.net");
+    expect(cspHeader?.value).toContain("https://graph.facebook.com");
+    expect(cspHeader?.value).toContain("https://www.facebook.com");
+    expect(cspHeader?.value).toContain("https://business.facebook.com");
+  });
 });

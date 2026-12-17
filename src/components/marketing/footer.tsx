@@ -5,7 +5,10 @@ import { BrandLogo } from "@/components/brand/brand-logo";
 
 export function MarketingFooter() {
   return (
-    <footer className="border-t border-border bg-card/60">
+    <footer
+      data-wb-footer
+      className="border-t border-border/80 bg-card/55 backdrop-blur-xl"
+    >
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand column */}

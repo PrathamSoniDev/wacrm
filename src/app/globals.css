@@ -122,6 +122,18 @@ html[data-mode="dark"] {
   --status-warning: #fab219;
   --status-serious: #ec835a;
   --status-critical: #e05252;
+  /* Additive WatBot 3D & WebGL motion aliases (bound strictly to existing palette) */
+  --wb-bg: var(--background);
+  --wb-bg-mid: color-mix(in oklch, var(--background) 92%, var(--primary) 8%);
+  --wb-bg-deep: color-mix(in oklch, var(--background) 84%, #000000 16%);
+  --wb-accent: var(--primary);
+  --wb-accent-soft: color-mix(in oklch, var(--primary) 16%, transparent);
+  --wb-ink: var(--foreground);
+  --wb-ink-2: var(--muted-foreground);
+  --wb-ink-3: color-mix(in oklch, var(--muted-foreground) 72%, transparent);
+  --wb-glass-bg: color-mix(in oklch, var(--card) 60%, transparent);
+  --wb-glass-border: color-mix(in oklch, var(--primary) 18%, var(--border));
+  --wb-glass-highlight: rgba(255, 255, 255, 0.08);
 }
 
 html[data-mode="light"] {
@@ -155,6 +167,18 @@ html[data-mode="light"] {
   --status-warning: #946100;
   --status-serious: #c2532a;
   --status-critical: #c43232;
+  /* Additive WatBot light-mode motion aliases */
+  --wb-bg: var(--background);
+  --wb-bg-mid: color-mix(in oklch, var(--background) 94%, var(--primary) 6%);
+  --wb-bg-deep: color-mix(in oklch, var(--background) 88%, var(--primary) 12%);
+  --wb-accent: var(--primary);
+  --wb-accent-soft: color-mix(in oklch, var(--primary) 16%, transparent);
+  --wb-ink: var(--foreground);
+  --wb-ink-2: var(--muted-foreground);
+  --wb-ink-3: color-mix(in oklch, var(--muted-foreground) 72%, transparent);
+  --wb-glass-bg: color-mix(in oklch, var(--card) 72%, transparent);
+  --wb-glass-border: color-mix(in oklch, var(--primary) 18%, var(--border));
+  --wb-glass-highlight: rgba(255, 255, 255, 0.72);
 }
 
 /* ---- ACCENT: primary color ---- */
@@ -241,5 +265,73 @@ html[data-theme="rose"] {
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* ============================================================
+ * WatBot Cinematic 3D & WebGL Motion Layer (additive only)
+ * ============================================================ */
+
+.wb-page-shell {
+  position: relative;
+  z-index: 1;
+  overflow-x: clip;
+}
+
+.wb-nav-header {
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.wb-nav-header.scrolled {
+  background-color: color-mix(in oklch, var(--background) 78%, transparent);
+  border-color: var(--wb-glass-border);
+  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.45);
+}
+
+.wb-glass-card {
+  background-color: var(--wb-glass-bg) !important;
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  border-color: var(--wb-glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--wb-glass-highlight),
+    0 12px 32px -18px rgba(0, 0, 0, 0.32);
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.35s ease,
+    box-shadow 0.45s ease,
+    opacity 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.wb-glass-card:hover {
+  transform: translateY(-6px);
+  border-color: color-mix(in oklch, var(--wb-accent) 42%, var(--border));
+}
+
+.wb-reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition:
+    opacity 1s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.wb-reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-reveal,
+  .wb-reveal.in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .wb-glass-card,
+  .wb-glass-card:hover {
+    transform: none !important;
+    transition: none !important;
   }
 }

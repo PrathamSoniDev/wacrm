@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requirePlatformAdmin } from "@/lib/admin/auth";
+import { loadBallxAnalytics } from "@/lib/admin/ballx-analytics";
 import { toErrorResponse } from "@/lib/auth/account";
 
 export async function GET(request: Request) {
@@ -22,10 +23,15 @@ export async function GET(request: Request) {
       webhookEndpointsRes,
       apiKeysRes,
       waErrorsRes,
+      waOnboardingRes,
+      contactsNewRes,
+      conversationsRes,
+      dealsRes,
+      ballx,
     ] = await Promise.all([
       admin
         .from("messages")
-        .select("created_at, sender_type, status")
+        .select("created_at, sender_type, status, ai_generated")
         .gte("created_at", sinceIso)
         .limit(50000),
       admin
@@ -64,6 +70,23 @@ export async function GET(request: Request) {
         .select("id, account_id, phone_number_id, last_registration_error, last_webhook_error")
         .or("last_registration_error.not.is.null,last_webhook_error.not.is.null")
         .limit(100),
+      admin
+        .from("whatsapp_config")
+        .select("status, connection_method, coexistence_enabled")
+        .limit(5000),
+      admin
+        .from("contacts")
+        .select("id", { count: "exact", head: true })
+        .gte("created_at", sinceIso),
+      admin
+        .from("conversations")
+        .select("status, created_at")
+        .limit(20000),
+      admin
+        .from("deals")
+        .select("status, value, created_at")
+        .limit(20000),
+      loadBallxAnalytics(admin, days),
     ]);
 
     const dailyMap = new Map<
@@ -74,6 +97,11 @@ export async function GET(request: Request) {
       string,
       { month: string; inbound: number; outbound: number }
     >();
+
+    let inboundMessages = 0;
+    let outboundMessages = 0;
+    let failedMessages = 0;
+    let aiRepliesCount = 0;
 
     for (const m of messagesRes.data ?? []) {
       const created = m.created_at as string;
@@ -94,11 +122,19 @@ export async function GET(request: Request) {
       if (m.sender_type === "customer") {
         dBucket.inbound += 1;
         mBucket.inbound += 1;
+        inboundMessages += 1;
       } else {
         dBucket.outbound += 1;
         mBucket.outbound += 1;
+        outboundMessages += 1;
       }
-      if (m.status === "failed") dBucket.failed += 1;
+      if (m.status === "failed") {
+        dBucket.failed += 1;
+        failedMessages += 1;
+      }
+      if ((m as { ai_generated?: boolean }).ai_generated === true) {
+        aiRepliesCount += 1;
+      }
 
       dailyMap.set(dKey, dBucket);
       monthlyMap.set(mKey, mBucket);
@@ -145,6 +181,47 @@ export async function GET(request: Request) {
       draftCalls: aiRows.filter((r) => r.mode === "draft").length,
     };
 
+    const providerMap = new Map<string, { provider: string; calls: number; totalTokens: number }>();
+    for (const r of aiRows) {
+      const provider = (r.provider as string) || "unknown";
+      const bucket = providerMap.get(provider) ?? { provider, calls: 0, totalTokens: 0 };
+      bucket.calls += 1;
+      bucket.totalTokens += (r.total_tokens as number) ?? 0;
+      providerMap.set(provider, bucket);
+    }
+
+    const totalMessages = inboundMessages + outboundMessages;
+    const failureRatePct =
+      outboundMessages > 0
+        ? Math.round((failedMessages / outboundMessages) * 1000) / 10
+        : 0;
+    const broadcastDeliveryRatePct =
+      broadcastStats.sentMessages > 0
+        ? Math.round((broadcastStats.deliveredMessages / broadcastStats.sentMessages) * 1000) / 10
+        : 0;
+    const broadcastReadRatePct =
+      broadcastStats.deliveredMessages > 0
+        ? Math.round((broadcastStats.readMessages / broadcastStats.deliveredMessages) * 1000) / 10
+        : 0;
+    const automationSuccessRatePct =
+      executionStats.automationTotal > 0
+        ? Math.round((executionStats.automationSuccess / executionStats.automationTotal) * 1000) / 10
+        : 100;
+    const flowSuccessRatePct =
+      executionStats.flowTotal > 0
+        ? Math.round((executionStats.flowCompleted / executionStats.flowTotal) * 1000) / 10
+        : 100;
+
+    const convRows = (conversationsRes.data ?? []) as Array<{ status?: string; created_at?: string }>;
+    const dealRows = (dealsRes.data ?? []) as Array<{ status?: string; value?: number | null; created_at?: string }>;
+    const wonDeals = dealRows.filter((d) => d.status === "won");
+
+    const waRows = (waOnboardingRes.data ?? []) as Array<{
+      status?: string | null;
+      connection_method?: string | null;
+      coexistence_enabled?: boolean | null;
+    }>;
+
     const apiStats = {
       activeKeys: (apiKeysRes.data ?? []).length,
       usedInWindow: (apiKeysRes.data ?? []).filter(
@@ -175,6 +252,36 @@ export async function GET(request: Request) {
       broadcastStats,
       executionStats,
       aiStats,
+      aiProviderBreakdown: [...providerMap.values()].sort((a, b) => b.calls - a.calls),
+      deliveryMetrics: {
+        totalMessages,
+        inboundMessages,
+        outboundMessages,
+        failedMessages,
+        failureRatePct,
+        aiRepliesCount,
+        broadcastDeliveryRatePct,
+        broadcastReadRatePct,
+        automationSuccessRatePct,
+        flowSuccessRatePct,
+      },
+      crmMetrics: {
+        newContacts: contactsNewRes.count ?? 0,
+        newConversations: convRows.filter((c) => c.created_at && c.created_at >= sinceIso).length,
+        openConversations: convRows.filter((c) => c.status === "open").length,
+        closedConversations: convRows.filter((c) => c.status === "closed").length,
+        newDeals: dealRows.filter((d) => d.created_at && d.created_at >= sinceIso).length,
+        wonDeals: wonDeals.length,
+        wonDealsValue: wonDeals.reduce((s, d) => s + (Number(d.value) || 0), 0),
+      },
+      whatsappOnboarding: {
+        totalConfigs: waRows.length,
+        connected: waRows.filter((w) => w.status === "connected").length,
+        embeddedSignup: waRows.filter((w) => w.connection_method === "embedded_signup").length,
+        manual: waRows.filter((w) => (w.connection_method ?? "manual") === "manual").length,
+        coexistence: waRows.filter((w) => w.coexistence_enabled === true).length,
+      },
+      ballx,
       apiStats,
       failedWebhookEndpoints: webhookEndpointsRes.data ?? [],
       whatsappConfigErrors: waErrorsRes.data ?? [],

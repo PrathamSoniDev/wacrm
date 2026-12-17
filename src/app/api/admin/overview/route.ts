@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requirePlatformAdmin } from "@/lib/admin/auth";
+import { loadBallxAnalytics } from "@/lib/admin/ballx-analytics";
 import { toErrorResponse } from "@/lib/auth/account";
 
 function monthKey(iso: string): string {
@@ -35,6 +36,10 @@ export async function GET() {
       recentAccountsRes,
       recentMessagesRes,
       monthlyConvRes,
+      dealsRes,
+      subsRes,
+      waMethodsRes,
+      ballxSummary,
     ] = await Promise.all([
       admin.from("accounts").select("id", { count: "exact", head: true }),
       admin
@@ -64,7 +69,7 @@ export async function GET() {
         .limit(5000),
       admin
         .from("messages")
-        .select("created_at, sender_type")
+        .select("created_at, sender_type, ai_generated")
         .gte("created_at", thirtyDaysAgo.toISOString())
         .order("created_at", { ascending: true })
         .limit(20000),
@@ -73,6 +78,20 @@ export async function GET() {
         .select("account_id, updated_at")
         .gte("updated_at", thirtyDaysAgo.toISOString())
         .limit(10000),
+      admin
+        .from("deals")
+        .select("status, value")
+        .limit(20000),
+      admin
+        .from("subscription_orders")
+        .select("amount_inr, status")
+        .eq("status", "paid")
+        .limit(5000),
+      admin
+        .from("whatsapp_config")
+        .select("status, connection_method, coexistence_enabled")
+        .limit(5000),
+      loadBallxAnalytics(admin, 30),
     ]);
 
     const monthlyActiveAccountIds = new Set<string>();
@@ -103,6 +122,7 @@ export async function GET() {
       const key = d.toISOString().slice(0, 10);
       msgBuckets.set(key, { date: key, inbound: 0, outbound: 0, total: 0 });
     }
+    let aiGeneratedReplies30d = 0;
     for (const row of recentMessagesRes.data ?? []) {
       const key = dayKey(row.created_at as string);
       const bucket = msgBuckets.get(key);
@@ -110,6 +130,9 @@ export async function GET() {
         bucket.total += 1;
         if (row.sender_type === "customer") bucket.inbound += 1;
         else bucket.outbound += 1;
+      }
+      if ((row as { ai_generated?: boolean }).ai_generated === true) {
+        aiGeneratedReplies30d += 1;
       }
     }
 
@@ -123,6 +146,28 @@ export async function GET() {
     const totalAccounts = totalAccountsRes.count ?? 0;
     const activeAccounts = activeAccountsRes.count ?? 0;
     const suspendedAccounts = suspendedAccountsRes.count ?? 0;
+
+    const dealRows = (dealsRes.data ?? []) as Array<{ status?: string; value?: number | null }>;
+    const wonDeals = dealRows.filter((d) => d.status === "won");
+    const wonDealsValue = wonDeals.reduce((sum, d) => sum + (Number(d.value) || 0), 0);
+
+    const paidSubs = (subsRes.data ?? []) as Array<{ amount_inr?: number | null }>;
+    const subscriptionRevenueInr = paidSubs.reduce(
+      (sum, s) => sum + (Number(s.amount_inr) || 0),
+      0,
+    );
+
+    const waRows = (waMethodsRes.data ?? []) as Array<{
+      status?: string | null;
+      connection_method?: string | null;
+      coexistence_enabled?: boolean | null;
+    }>;
+    const embeddedSignupConnected = waRows.filter(
+      (w) => w.status === "connected" && w.connection_method === "embedded_signup",
+    ).length;
+    const coexistenceConnected = waRows.filter(
+      (w) => w.status === "connected" && w.coexistence_enabled === true,
+    ).length;
 
     return NextResponse.json({
       metrics: {
@@ -139,6 +184,32 @@ export async function GET() {
           (totalAutomationsRes.count ?? 0) + (totalFlowsRes.count ?? 0),
         monthlyActiveAccounts: monthlyActiveAccountIds.size,
         messagesLast30Days: (recentMessagesRes.data ?? []).length,
+      },
+      platformBreakdown: {
+        directWorkspaces: Math.max(0, totalAccounts - ballxSummary.totalMerchants),
+        ballxWorkspaces: ballxSummary.totalMerchants,
+        embeddedSignupConnected,
+        coexistenceConnected,
+        aiGeneratedReplies30d,
+        totalDeals: dealRows.length,
+        wonDealsCount: wonDeals.length,
+        wonDealsValue,
+        paidSubscriptionsCount: paidSubs.length,
+        subscriptionRevenueInr,
+      },
+      ballxSummary: {
+        migrationPending: ballxSummary.migrationPending,
+        totalMerchants: ballxSummary.totalMerchants,
+        activeMerchants: ballxSummary.activeMerchants,
+        connectedWhatsapp: ballxSummary.connectedWhatsapp,
+        coexistenceEnabled: ballxSummary.coexistenceEnabled,
+        aiRepliesUsed: ballxSummary.totalAiRepliesUsed,
+        aiRepliesLimit: ballxSummary.totalAiLimit,
+        aiUtilizationPct: ballxSummary.aiUtilizationPct,
+        estimatedGrossBrl: ballxSummary.estimatedGrossBrl,
+        sellTechShare35Brl: ballxSummary.sellTechShare35Brl,
+        ballxShare65Brl: ballxSummary.ballxShare65Brl,
+        webhookSuccessRatePct: ballxSummary.webhookSuccessRatePct,
       },
       charts: {
         registrationTrend: [...regBuckets.values()],

@@ -150,4 +150,24 @@ describe("middleware — every dashboard route requires a session", () => {
     const res = await middleware(new NextRequest("https://app.test/api/admin/overview"));
     expect(res.status).toBe(401);
   });
+
+  it("returns 401 JSON for unauthenticated /api/whatsapp/embedded-signup requests", async () => {
+    mockUser = null;
+    const res = await middleware(
+      new NextRequest("https://app.test/api/whatsapp/embedded-signup"),
+    );
+    expect(res.status).toBe(401);
+  });
+
+  it.each([
+    "/connect/whatsapp?token=abc",
+    "/auth/partner-sso?token=abc",
+    "/api/partner/v1/merchants",
+    "/api/partner/embedded-signup?token=abc",
+  ])("passes %s through without login redirect or cookie auth block", async (route) => {
+    mockUser = null;
+    const res = await middleware(new NextRequest(`https://app.test${route}`));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("location")).toBeNull();
+  });
 });
