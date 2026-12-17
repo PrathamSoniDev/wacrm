@@ -15,8 +15,8 @@ describe('settings-sections visibility', () => {
     expect(VISIBLE_SETTINGS_SECTIONS).not.toContain('security');
   });
 
-  it('hides Meta App setup guide while keeping WhatsApp credentials tab visible', () => {
-    expect(SHOW_META_APP_SETUP_GUIDE).toBe(false);
+  it('shows Meta App setup guide and keeps WhatsApp credentials tab visible', () => {
+    expect(SHOW_META_APP_SETUP_GUIDE).toBe(true);
     expect(isSectionVisible('whatsapp')).toBe(true);
     expect(resolveSection('whatsapp')).toBe('whatsapp');
   });

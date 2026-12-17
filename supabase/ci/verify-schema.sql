@@ -175,6 +175,16 @@ BEGIN
     RAISE EXCEPTION 'idx_monthly_report_unique_scheduled is missing — migration 061 did not apply';
   END IF;
 
+  IF pg_get_constraintdef(
+       (SELECT oid FROM pg_constraint WHERE conname = 'ai_configs_provider_check')
+     ) NOT LIKE '%gemini%'
+     OR pg_get_constraintdef(
+       (SELECT oid FROM pg_constraint WHERE conname = 'ai_usage_log_provider_check')
+     ) NOT LIKE '%gemini%' THEN
+    RAISE EXCEPTION
+      'ai_configs/ai_usage_log provider CHECK constraints do not allow gemini — migration 063 did not apply';
+  END IF;
+
   RAISE NOTICE 'schema verification passed';
 END
 $$;

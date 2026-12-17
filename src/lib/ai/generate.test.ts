@@ -194,6 +194,151 @@ describe('generateReply — Anthropic', () => {
   })
 })
 
+describe('generateReply — Gemini', () => {
+  it('calls generateContent with x-goog-api-key, normalizes roles, and parses usage', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      okResponse({
+        candidates: [
+          {
+            content: {
+              parts: [
+                { thought: true, text: 'Internal reasoning should not leak' },
+                { text: 'Hello from Gemini!' },
+              ],
+            },
+          },
+        ],
+        usageMetadata: {
+          promptTokenCount: 24,
+          candidatesTokenCount: 6,
+          totalTokenCount: 30,
+        },
+      }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const res = await generateReply({
+      config: config({
+        provider: 'gemini',
+        model: 'models/gemini-2.5-flash',
+        apiKey: 'AIza-test-key',
+      }),
+      systemPrompt: 'sys',
+      messages: [
+        { role: 'assistant', content: 'Welcome!' },
+        { role: 'user', content: 'Hi' },
+        { role: 'user', content: 'Need pricing' },
+        { role: 'assistant', content: 'Sure' },
+        { role: 'user', content: 'Thanks' },
+      ],
+    })
+
+    expect(res).toEqual({
+      text: 'Hello from Gemini!',
+      handoff: false,
+      usage: { promptTokens: 24, completionTokens: 6, totalTokens: 30 },
+    })
+
+    const [url, opts] = fetchMock.mock.calls[0]
+    expect(url).toBe(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+    )
+    expect(opts.headers['x-goog-api-key']).toBe('AIza-test-key')
+
+    const body = JSON.parse(opts.body)
+    expect(body.systemInstruction).toEqual({ parts: [{ text: 'sys' }] })
+    expect(body.generationConfig).toEqual({ maxOutputTokens: 1024 })
+    expect(body.contents).toEqual([
+      { role: 'user', parts: [{ text: 'Hi\n\nNeed pricing' }] },
+      { role: 'model', parts: [{ text: 'Sure' }] },
+      { role: 'user', parts: [{ text: 'Thanks' }] },
+    ])
+  })
+
+  it('detects handoff sentinel in Gemini output', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        okResponse({
+          candidates: [{ content: { parts: [{ text: '[[HANDOFF]]' }] } }],
+        }),
+      ),
+    )
+
+    const res = await generateReply({
+      config: config({ provider: 'gemini', model: 'gemini-2.5-flash' }),
+      systemPrompt: 'sys',
+      messages: [{ role: 'user', content: 'Connect me to support' }],
+    })
+    expect(res.handoff).toBe(true)
+    expect(res.text).toBe('')
+  })
+
+  it('maps Gemini HTTP 400 API_KEY_INVALID to invalid_key (401)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        errResponse(400, {
+          error: {
+            message: 'API key not valid. Please pass a valid API key.',
+            details: [{ reason: 'API_KEY_INVALID' }],
+          },
+        }),
+      ),
+    )
+
+    await expect(
+      generateReply({
+        config: config({ provider: 'gemini', model: 'gemini-2.5-flash' }),
+        systemPrompt: 'sys',
+        messages: [{ role: 'user', content: 'Hi' }],
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_key', status: 401 })
+  })
+
+  it('maps 403 and 429 and empty responses cleanly', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        errResponse(403, { error: { message: 'Forbidden' } }),
+      ),
+    )
+    await expect(
+      generateReply({
+        config: config({ provider: 'gemini', model: 'gemini-2.5-flash' }),
+        systemPrompt: 'sys',
+        messages: [{ role: 'user', content: 'Hi' }],
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_key', status: 401 })
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        errResponse(429, { error: { message: 'Quota exceeded' } }),
+      ),
+    )
+    await expect(
+      generateReply({
+        config: config({ provider: 'gemini', model: 'gemini-2.5-flash' }),
+        systemPrompt: 'sys',
+        messages: [{ role: 'user', content: 'Hi' }],
+      }),
+    ).rejects.toMatchObject({ code: 'rate_limited', status: 502 })
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(okResponse({ candidates: [] })),
+    )
+    await expect(
+      generateReply({
+        config: config({ provider: 'gemini', model: 'gemini-2.5-flash' }),
+        systemPrompt: 'sys',
+        messages: [{ role: 'user', content: 'Hi' }],
+      }),
+    ).rejects.toBeInstanceOf(AiError)
+  })
+})
+
 
 describe('generateReply — OpenAI-compatible', () => {
   it('uses the configured endpoint and max_tokens', async () => {

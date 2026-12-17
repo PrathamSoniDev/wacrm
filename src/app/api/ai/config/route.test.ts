@@ -134,4 +134,26 @@ describe('POST /api/ai/config stored key reuse', () => {
     ])
     expect(h.updates[0]).toMatchObject({ base_url: 'https://1.1.1.1/v1', api_key: 'enc:new-key' })
   })
+
+  it('saves Gemini provider with a fresh key and refuses reusing another provider key', async () => {
+    const refused = await post({ provider: 'gemini', model: 'gemini-2.5-flash' })
+    expect(refused.status).toBe(400)
+    expect(h.validateCalls).toHaveLength(0)
+
+    const ok = await post({
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      api_key: 'AIza-new-key',
+    })
+    expect(ok.status).toBe(200)
+    expect(h.validateCalls).toEqual([
+      { provider: 'gemini', apiKey: 'AIza-new-key', baseUrl: null },
+    ])
+    expect(h.updates[0]).toMatchObject({
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      base_url: null,
+      api_key: 'enc:AIza-new-key',
+    })
+  })
 })

@@ -57,7 +57,7 @@ export const SHOW_LOGIN_SECURITY_SETTINGS = false;
  * (Create a Meta App / developers.facebook.com docs) sidebar inside
  * Settings → WhatsApp. Flip to `true` to restore it cleanly.
  */
-export const SHOW_META_APP_SETUP_GUIDE = false;
+export const SHOW_META_APP_SETUP_GUIDE = true;
 
 export function isSectionVisible(section: SettingsSection): boolean {
   if (section === 'security') {
