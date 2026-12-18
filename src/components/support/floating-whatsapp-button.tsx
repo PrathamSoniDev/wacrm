@@ -21,8 +21,8 @@ export function FloatingWhatsAppButton() {
       className={cn(
         "fixed z-50 flex items-center gap-2.5",
         isInbox
-          ? "bottom-20 right-4 lg:bottom-6 lg:right-6"
-          : "bottom-5 right-5",
+          ? "bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] right-[calc(1rem+env(safe-area-inset-right,0px))] lg:bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] lg:right-[calc(1.5rem+env(safe-area-inset-right,0px))]"
+          : "bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] right-[calc(1.25rem+env(safe-area-inset-right,0px))]",
       )}
     >
       <a
@@ -31,7 +31,7 @@ export function FloatingWhatsAppButton() {
         rel="noopener noreferrer"
         title="Chat with WatBot Support"
         aria-label="Chat with WatBot Support"
-        className="group relative flex items-center gap-2.5 rounded-full bg-[#25D366] p-3.5 text-white shadow-lg ring-1 ring-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1EBE5D] hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 focus-visible:ring-offset-background md:px-4 md:py-2.5"
+        className="group relative flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full bg-[#25D366] p-3 text-white shadow-lg ring-1 ring-black/10 transition-all duration-200 [@media(hover:hover)]:hover:-translate-y-0.5 hover:bg-[#1EBE5D] hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 focus-visible:ring-offset-background md:px-4 md:py-2.5"
       >
         {/* Hover tooltip on desktop/keyboard focus */}
         <span

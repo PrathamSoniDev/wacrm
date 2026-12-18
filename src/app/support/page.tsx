@@ -9,23 +9,37 @@ import {
   PlugZap,
 } from "lucide-react";
 import { BRAND, getWhatsAppSupportUrl } from "@/lib/brand";
+import { buildRouteMetadata } from "@/config/seo.config";
+import { buildSubpageSchemaGraph } from "@/lib/seo/schema";
 import { MarketingNavbar } from "@/components/marketing/navbar";
 import { MarketingFooter } from "@/components/marketing/footer";
 import { MarketingMotionShell } from "@/components/marketing/marketing-motion-shell";
+import { MarketingBreadcrumbs } from "@/components/marketing/breadcrumbs";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Customer Support",
-  description: `Official customer support channels for ${BRAND.fullName}.`,
-  alternates: { canonical: "/support" },
-};
+export const metadata: Metadata = buildRouteMetadata("support");
 
 export default function SupportPage() {
+  const jsonLd = buildSubpageSchemaGraph({
+    routeKey: "support",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "Customer Support", path: "/support" },
+    ],
+  });
+
   return (
     <MarketingMotionShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <MarketingNavbar />
       <main data-wb-section className="mx-auto w-full max-w-5xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
+        <MarketingBreadcrumbs
+          items={[{ label: "Home", href: "/" }, { label: "Customer Support" }]}
+        />
         <div className="max-w-2xl">
           <span
             data-wb-hero-badge

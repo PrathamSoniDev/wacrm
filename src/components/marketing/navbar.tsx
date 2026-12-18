@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand/brand-logo";
@@ -23,15 +23,32 @@ export function MarketingNavbar({
   isAuthenticated?: boolean;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        toggleBtnRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   return (
     <header
       data-wb-navbar
       data-wb-hero-nav
-      className="wb-nav-header sticky top-0 z-40 border-b border-border/80 bg-background/75 backdrop-blur-md"
+      className="wb-nav-header wb-safe-top wb-safe-x sticky top-0 z-40 border-b border-border/80 bg-background/75 backdrop-blur-md"
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="shrink-0" onClick={() => setMobileOpen(false)}>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          className="min-w-0 shrink"
+          onClick={() => setMobileOpen(false)}
+        >
           <BrandLogo size="md" showSubtitle />
         </Link>
 
@@ -80,76 +97,94 @@ export function MarketingNavbar({
         </div>
 
         {/* Mobile controls */}
-        <div className="flex items-center gap-1.5 md:hidden">
+        <div className="flex shrink-0 items-center gap-1.5 md:hidden">
           <ModeToggle />
           <button
+            ref={toggleBtnRef}
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+            aria-controls="wb-mobile-nav-drawer"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile drawer */}
+      {/* Mobile backdrop & drawer */}
       {mobileOpen ? (
-        <div className="border-t border-border bg-card px-4 py-4 md:hidden">
-          <nav
-            aria-label="Mobile navigation"
-            className="flex flex-col gap-1"
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => {
+              setMobileOpen(false);
+              toggleBtnRef.current?.focus();
+            }}
+            className="fixed inset-x-0 bottom-0 top-16 z-30 bg-background/60 backdrop-blur-xs md:hidden"
+          />
+          <div
+            id="wb-mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation menu"
+            className="wb-safe-bottom relative z-40 border-t border-border bg-card px-4 py-4 shadow-lg md:hidden"
           >
-            {NAV_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
-            {isAuthenticated ? (
-              <Link
-                href="/dashboard"
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  buttonVariants({ variant: "default", size: "lg" }),
-                  "w-full",
-                )}
-              >
-                Open Dashboard
-              </Link>
-            ) : (
-              <>
+            <nav
+              aria-label="Mobile navigation"
+              className="flex flex-col gap-1"
+            >
+              {NAV_LINKS.map((item) => (
                 <Link
-                  href="/login"
+                  key={item.href}
+                  href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "lg" }),
-                    "w-full",
-                  )}
+                  className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
-                  Login
+                  {item.label}
                 </Link>
+              ))}
+            </nav>
+            <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
+              {isAuthenticated ? (
                 <Link
-                  href="/signup"
+                  href="/dashboard"
                   onClick={() => setMobileOpen(false)}
                   className={cn(
                     buttonVariants({ variant: "default", size: "lg" }),
-                    "w-full",
+                    "min-h-11 w-full",
                   )}
                 >
-                  Get Started
+                  Open Dashboard
                 </Link>
-              </>
-            )}
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "lg" }),
+                      "min-h-11 w-full",
+                    )}
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/signup"
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      buttonVariants({ variant: "default", size: "lg" }),
+                      "min-h-11 w-full",
+                    )}
+                  >
+                    Get Started
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        </>
       ) : null}
     </header>
   );

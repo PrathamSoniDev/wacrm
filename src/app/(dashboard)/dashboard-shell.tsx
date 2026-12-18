@@ -36,7 +36,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
+      <div className="flex h-dvh-safe items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
           <BrandLogo size="lg" variant="full" />
           <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -49,7 +49,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   if (!user) return null;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex h-dvh-safe overflow-hidden bg-background">
       {/* Reports this tab's online/away presence once we know a user is
           signed in. Headless — renders nothing. */}
       <PresenceHeartbeat />

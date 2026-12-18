@@ -1,7 +1,15 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { clamp, dampFactor, type RobotPose } from './scene-math'
+import {
+  clamp,
+  computeRobotWorldScale,
+  dampFactor,
+  DESKTOP_POSES,
+  MOBILE_BREAKPOINT_PX,
+  MOBILE_POSES,
+  type RobotPose,
+} from './scene-math'
 
 interface ProceduralRobotParts {
   root: THREE.Group
@@ -345,14 +353,11 @@ export function createWatBotRobot3D(
   }
 
   let reducedMotion = Boolean(opts?.reducedMotion)
-  let targetPose: RobotPose = {
-    x: 0.62,
-    y: 0.08,
-    s: 0.54,
-    yaw: -0.35,
-    pitch: 0.04,
-    roll: 0.04,
-  }
+  const initialPose =
+    window.innerWidth <= MOBILE_BREAKPOINT_PX
+      ? MOBILE_POSES[0]
+      : DESKTOP_POSES[0]
+  let targetPose: RobotPose = { ...initialPose }
   const currentPose: RobotPose = { ...targetPose }
   let pointerX = 0
   let pointerY = 0
@@ -378,7 +383,7 @@ export function createWatBotRobot3D(
       ((currentPose.y + bob) * fh) / 2,
       0,
     )
-    body.scale.setScalar(currentPose.s * fh)
+    body.scale.setScalar(computeRobotWorldScale(currentPose.s, fw, fh))
     body.rotation.set(
       currentPose.pitch + velTilt,
       currentPose.yaw,

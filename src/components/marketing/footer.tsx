@@ -7,12 +7,12 @@ export function MarketingFooter() {
   return (
     <footer
       data-wb-footer
-      className="border-t border-border/80 bg-card/55 backdrop-blur-xl"
+      className="wb-safe-bottom wb-safe-x border-t border-border/80 bg-card/55 backdrop-blur-xl"
     >
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand column */}
-          <div className="space-y-4">
+          <div className="space-y-4 min-w-0">
             <BrandLogo size="md" variant="full" />
             <p className="text-sm leading-relaxed text-muted-foreground">
               {BRAND.category}. Built on the official WhatsApp Business Cloud
@@ -20,7 +20,7 @@ export function MarketingFooter() {
               and automation.
             </p>
             <p className="text-xs font-medium text-foreground">
-              Company: {BRAND.companyName}
+              Company: {BRAND.companyName} · Serving teams in India, Brazil, and globally
             </p>
           </div>
 
@@ -115,7 +115,7 @@ export function MarketingFooter() {
                   className="inline-flex items-center gap-2 hover:text-foreground"
                 >
                   <Mail className="size-4 shrink-0 text-primary" />
-                  <span className="truncate">{BRAND.email}</span>
+                  <span className="break-all">{BRAND.email}</span>
                 </a>
               </li>
               <li>

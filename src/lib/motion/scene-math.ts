@@ -43,13 +43,18 @@ export const DESKTOP_POSES: readonly RobotPose[] = [
 ]
 
 export const MOBILE_POSES: readonly RobotPose[] = [
-  { x: 0.46, y: 0.34, s: 0.32, yaw: -0.32, pitch: 0.04, roll: 0.03 },
-  { x: -0.48, y: -0.56, s: 0.28, yaw: 0.42, pitch: 0.08, roll: -0.05 },
-  { x: 0.46, y: -0.52, s: 0.3, yaw: -0.38, pitch: 0.1, roll: 0.05 },
-  { x: 0.42, y: -0.58, s: 0.3, yaw: -0.28, pitch: -0.03, roll: 0.04 },
-  { x: -0.44, y: -0.48, s: 0.32, yaw: 0.38, pitch: 0.06, roll: -0.04 },
-  { x: -0.48, y: 0.36, s: 0.3, yaw: 0.28, pitch: -0.08, roll: 0.03 },
+  { x: 0.52, y: 0.44, s: 0.18, yaw: -0.32, pitch: 0.04, roll: 0.03 },
+  { x: -0.52, y: -0.58, s: 0.15, yaw: 0.42, pitch: 0.08, roll: -0.05 },
+  { x: 0.5, y: -0.54, s: 0.16, yaw: -0.38, pitch: 0.1, roll: 0.05 },
+  { x: 0.46, y: -0.6, s: 0.16, yaw: -0.28, pitch: -0.03, roll: 0.04 },
+  { x: -0.48, y: -0.5, s: 0.17, yaw: 0.38, pitch: 0.06, roll: -0.04 },
+  { x: -0.52, y: 0.4, s: 0.16, yaw: 0.28, pitch: -0.08, roll: 0.03 },
 ]
+
+export function computeRobotWorldScale(s: number, fw: number, fh: number): number {
+  if (fw >= fh) return s * fh
+  return Math.min(s * fh, s * fw * 1.65)
+}
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))

@@ -2,7 +2,12 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
-import { WatBotSceneBackground } from './watbot-scene-background'
+import dynamic from 'next/dynamic'
+
+const WatBotSceneBackground = dynamic(
+  () => import('./watbot-scene-background').then((mod) => mod.WatBotSceneBackground),
+  { ssr: false }
+)
 
 interface MarketingMotionShellProps {
   children: React.ReactNode
@@ -143,7 +148,7 @@ export function MarketingMotionShell({
   return (
     <>
       <WatBotSceneBackground modelUrl={modelUrl} />
-      <div className="wb-page-shell flex min-h-screen flex-col text-foreground">
+      <div className="wb-page-shell flex min-h-dvh-safe flex-col text-foreground">
         {children}
       </div>
     </>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND, getWhatsAppSupportUrl } from "@/lib/brand";
 import { BrandLogo } from "@/components/brand/brand-logo";
@@ -5,9 +6,17 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ArrowLeft, Home, MessageCircle } from "lucide-react";
 
+export const metadata: Metadata = {
+  title: "Page Not Found",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-16 text-center">
+    <main className="flex min-h-dvh-safe flex-col items-center justify-center bg-background px-4 py-16 text-center wb-safe-x wb-safe-bottom">
       <Link href="/" className="mb-8">
         <BrandLogo size="lg" variant="full" />
       </Link>
@@ -54,6 +63,6 @@ export default function NotFound() {
           </a>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

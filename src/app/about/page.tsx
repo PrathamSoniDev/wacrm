@@ -2,24 +2,38 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Building2, Globe, Mail, MessageCircle, Phone } from "lucide-react";
 import { BRAND, getWhatsAppSupportUrl } from "@/lib/brand";
+import { buildRouteMetadata } from "@/config/seo.config";
+import { buildSubpageSchemaGraph } from "@/lib/seo/schema";
 import { MarketingNavbar } from "@/components/marketing/navbar";
 import { MarketingFooter } from "@/components/marketing/footer";
 import { MarketingMotionShell } from "@/components/marketing/marketing-motion-shell";
+import { MarketingBreadcrumbs } from "@/components/marketing/breadcrumbs";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "About WatBot",
-  description: `About ${BRAND.fullName} — ${BRAND.category}.`,
-  alternates: { canonical: "/about" },
-};
+export const metadata: Metadata = buildRouteMetadata("about");
 
 export default function AboutPage() {
+  const jsonLd = buildSubpageSchemaGraph({
+    routeKey: "about",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "About WatBot", path: "/about" },
+    ],
+  });
+
   return (
     <MarketingMotionShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <MarketingNavbar />
       <main data-wb-section className="mx-auto w-full max-w-4xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
+        <MarketingBreadcrumbs
+          items={[{ label: "Home", href: "/" }, { label: "About WatBot" }]}
+        />
         <div data-wb-hero-badge className="mb-6">
           <BrandLogo size="lg" variant="full" />
         </div>
@@ -69,6 +83,12 @@ export default function AboutPage() {
                 <dt className="text-xs text-muted-foreground">Company</dt>
                 <dd className="font-medium text-foreground">
                   {BRAND.companyName}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Regions Served</dt>
+                <dd className="font-medium text-foreground">
+                  India (HQ), Brazil, and global WhatsApp Business teams
                 </dd>
               </div>
               <div>

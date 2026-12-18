@@ -1,36 +1,62 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/brand";
 
+const DISALLOWED_PATHS = [
+  "/dashboard",
+  "/inbox",
+  "/contacts",
+  "/pipeline",
+  "/broadcasts",
+  "/automations",
+  "/flows",
+  "/ai",
+  "/knowledge",
+  "/settings",
+  "/analytics",
+  "/team",
+  "/admin",
+  "/login",
+  "/signup",
+  "/reset-password",
+  "/forgot-password",
+  "/invite",
+  "/connect",
+  "/api/",
+];
+
+const PUBLIC_ALLOW_PATHS = [
+  "/",
+  "/about",
+  "/support",
+  "/privacy",
+  "/terms",
+  "/llms.txt",
+  "/llms-full.txt",
+  "/opengraph-image",
+];
+
+const SEARCH_AND_AI_BOTS = [
+  "*",
+  "Googlebot",
+  "Bingbot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "PerplexityBot",
+  "Claude-Web",
+  "Applebot",
+  "Google-Extended",
+] as const;
+
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = getSiteUrl();
+  const siteUrl = getSiteUrl();
 
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: ["/", "/about", "/support", "/privacy", "/terms"],
-        disallow: [
-          "/dashboard",
-          "/inbox",
-          "/contacts",
-          "/pipelines",
-          "/broadcasts",
-          "/automations",
-          "/flows",
-          "/agents",
-          "/notifications",
-          "/settings",
-          "/admin",
-          "/api",
-          "/auth",
-          "/join",
-          "/login",
-          "/signup",
-          "/forgot-password",
-          "/reset-password",
-        ],
-      },
-    ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    rules: SEARCH_AND_AI_BOTS.map((userAgent) => ({
+      userAgent,
+      allow: PUBLIC_ALLOW_PATHS,
+      disallow: DISALLOWED_PATHS,
+    })),
+    sitemap: `${siteUrl}/sitemap.xml`,
+    host: siteUrl,
   };
 }

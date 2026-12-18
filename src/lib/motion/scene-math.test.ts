@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildSectionAnchors,
   computeCrossfades,
+  computeRobotWorldScale,
   dampFactor,
   DESKTOP_POSES,
   easeInOutCubic,
@@ -96,5 +97,19 @@ describe('WatBot 3D & WebGL scene math', () => {
     const normal = dampFactor(3.2, 0.016, false)
     expect(normal).toBeGreaterThan(0)
     expect(normal).toBeLessThan(1)
+  })
+
+  it('keeps desktop world scale unchanged while capping portrait mobile scale', () => {
+    for (const pose of MOBILE_POSES) {
+      expect(pose.s).toBeLessThan(0.2)
+    }
+
+    // Desktop / landscape (fw >= fh): unaltered s * fh
+    expect(computeRobotWorldScale(0.54, 9.5, 5.36)).toBeCloseTo(0.54 * 5.36, 5)
+
+    // Portrait mobile (fw < fh): capped proportionally against fw
+    const mobileScale = computeRobotWorldScale(0.18, 2.5, 5.36)
+    expect(mobileScale).toBeCloseTo(0.18 * 2.5 * 1.65, 5)
+    expect(mobileScale).toBeLessThan(0.18 * 5.36)
   })
 })

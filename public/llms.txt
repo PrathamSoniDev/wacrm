@@ -1,0 +1,33 @@
+# WatBot – By Sell Tech IND. Productions
+
+> Chat • Automate • Grow — WhatsApp CRM & Business Automation Platform powered by the official WhatsApp Business Cloud API.
+
+Canonical URL: https://watbot.selltechindproductions.in/
+Parent Company: Sell Tech IND. Productions (https://selltechindproductions.in/)
+Support Email: info@selltechindproductions.in
+Support Phone / WhatsApp: +91 8107734889
+
+## Summary
+
+WatBot centralizes business WhatsApp customer communication into one multi-tenant workspace featuring a shared team inbox, structured contact CRM, Kanban sales pipelines, approved Meta template broadcasts, rule-based and visual node automations, bring-your-own-key (BYOK) AI reply assistance backed by a workspace knowledge base, and automated monthly Resend performance emails.
+
+## Core Capabilities
+
+- **Shared Team Inbox**: Real-time WhatsApp messaging with Owner, Admin, Agent, and Viewer permissions, assignment tracking, internal notes, and live team status.
+- **Contact CRM & Pipelines**: Contact segmentation, tags, custom fields, and multi-stage Kanban sales pipelines linked directly to chat threads.
+- **Automations & Visual Flows**: Trigger-based automations and drag-and-drop interactive WhatsApp reply buttons, list menus, conditions, wait timers, and webhooks.
+- **AI Replies & Knowledge Base**: Connect Gemini, OpenAI, Anthropic, or OpenAI-compatible API keys for agent reply drafting and RAG-grounded auto-replies with human handoff.
+- **Enterprise-Grade Security**: Supabase Row-Level Security (RLS) multi-tenant isolation, AES-256-GCM encryption at rest for tokens/keys, and HMAC-SHA256 webhook verification.
+
+## Pricing
+
+- **Annual Workspace Plan**: ₹14,999/year (INR) via Razorpay, unlocking full platform access across inbox, CRM, pipelines, broadcasts, workflows, AI replies, and monthly reporting.
+
+## Key Public Pages
+
+- [Homepage](https://watbot.selltechindproductions.in/): Full overview of WatBot WhatsApp CRM, features, pricing, and FAQs.
+- [About WatBot](https://watbot.selltechindproductions.in/about): Product architecture, modules, and company background for Sell Tech IND. Productions.
+- [Customer Support](https://watbot.selltechindproductions.in/support): Direct WhatsApp, email, and onboarding support channels.
+- [Privacy Policy](https://watbot.selltechindproductions.in/privacy): Data processing, AES-256-GCM credential encryption, and tenant isolation policy.
+- [Terms of Service](https://watbot.selltechindproductions.in/terms): Platform terms and WhatsApp Business compliance obligations.
+- [Extended Technical Documentation](https://watbot.selltechindproductions.in/llms-full.txt): Detailed feature matrix, API/webhook specs, and structured FAQs for AI assistants.

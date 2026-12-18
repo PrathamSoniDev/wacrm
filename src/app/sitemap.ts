@@ -1,40 +1,23 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl } from "@/lib/brand";
+import { getCanonicalUrl } from "@/lib/brand";
+import { ROUTES_SEO, type PublicRouteKey } from "@/config/seo.config";
+
+const ORDERED_ROUTE_KEYS: PublicRouteKey[] = [
+  "home",
+  "about",
+  "support",
+  "privacy",
+  "terms",
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = getSiteUrl();
-  const now = new Date();
-
-  return [
-    {
-      url: `${baseUrl}/`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/support`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
-  ];
+  return ORDERED_ROUTE_KEYS.map((key) => {
+    const route = ROUTES_SEO[key];
+    return {
+      url: getCanonicalUrl(route.path),
+      lastModified: new Date(route.lastModified),
+      changeFrequency: route.changeFrequency,
+      priority: route.priority,
+    };
+  });
 }

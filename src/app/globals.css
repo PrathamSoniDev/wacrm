@@ -259,6 +259,17 @@ html[data-theme="rose"] {
   }
   body {
     @apply bg-background text-foreground;
+    overflow-x: clip;
+  }
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+  :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--wb-accent, var(--ring));
+    outline-offset: 2px;
   }
   .recharts-cartesian-axis-tick-value {
     fill: var(--muted-foreground);
@@ -303,9 +314,49 @@ html[data-theme="rose"] {
     opacity 1s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.wb-glass-card:hover {
-  transform: translateY(-6px);
-  border-color: color-mix(in oklch, var(--wb-accent) 42%, var(--border));
+@media (hover: hover) and (pointer: fine) {
+  .wb-glass-card:hover {
+    transform: translateY(-6px);
+    border-color: color-mix(in oklch, var(--wb-accent) 42%, var(--border));
+  }
+}
+
+/* ============================================================
+ * Cross-Platform Responsive & Safe-Area Utilities
+ * ============================================================ */
+
+.min-h-dvh-safe {
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
+.h-dvh-safe {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.wb-safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.wb-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.wb-safe-x {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.wb-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wb-prose-measure {
+  max-width: 65ch;
 }
 
 .wb-reveal {

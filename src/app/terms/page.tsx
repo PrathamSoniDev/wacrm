@@ -1,20 +1,34 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
+import { buildRouteMetadata } from "@/config/seo.config";
+import { buildSubpageSchemaGraph } from "@/lib/seo/schema";
 import { MarketingNavbar } from "@/components/marketing/navbar";
 import { MarketingFooter } from "@/components/marketing/footer";
 import { MarketingMotionShell } from "@/components/marketing/marketing-motion-shell";
+import { MarketingBreadcrumbs } from "@/components/marketing/breadcrumbs";
 
-export const metadata: Metadata = {
-  title: "Terms of Service",
-  description: `Terms of Service for ${BRAND.fullName}.`,
-  alternates: { canonical: "/terms" },
-};
+export const metadata: Metadata = buildRouteMetadata("terms");
 
 export default function TermsPage() {
+  const jsonLd = buildSubpageSchemaGraph({
+    routeKey: "terms",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "Terms of Service", path: "/terms" },
+    ],
+  });
+
   return (
     <MarketingMotionShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <MarketingNavbar />
       <main data-wb-section className="mx-auto w-full max-w-3xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
+        <MarketingBreadcrumbs
+          items={[{ label: "Home", href: "/" }, { label: "Terms of Service" }]}
+        />
         <h1 data-wb-hero-title className="text-3xl font-bold tracking-tight">Terms of Service</h1>
         <p data-wb-hero-sub className="mt-2 text-sm text-muted-foreground">
           {BRAND.fullName} · Effective 2026

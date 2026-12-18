@@ -36,9 +36,15 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import {
   BRAND,
-  getCanonicalUrl,
   getWhatsAppSupportUrl,
 } from "@/lib/brand";
+import {
+  HOME_FAQS,
+  HOME_HOW_IT_WORKS,
+  WHATSAPP_CAPABILITIES_COMPARISON,
+  buildRouteMetadata,
+} from "@/config/seo.config";
+import { buildHomeSchemaGraph } from "@/lib/seo/schema";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Accordion,
@@ -53,14 +59,7 @@ import { MarketingMotionShell } from "@/components/marketing/marketing-motion-sh
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: `${BRAND.name} – WhatsApp CRM & Business Automation | ${BRAND.companyName}`,
-  description:
-    "Manage WhatsApp conversations, automate customer interactions, organize your sales pipeline, and grow your business with WatBot by Sell Tech IND. Productions.",
-  alternates: {
-    canonical: "/",
-  },
-};
+export const metadata: Metadata = buildRouteMetadata("home");
 
 const FEATURES = [
   {
@@ -125,32 +124,8 @@ const FEATURES = [
   },
 ] as const;
 
-const HOW_IT_WORKS = [
-  {
-    step: "01",
-    title: "Connect your WhatsApp Business Account",
-    description:
-      "Connect your official WhatsApp Business number inside WatBot Settings, with guided onboarding from our support team whenever you need it.",
-  },
-  {
-    step: "02",
-    title: "Organize customer conversations",
-    description:
-      "Receive customer messages in a shared team inbox, assign conversations to agents, apply tags, and link threads directly to sales pipeline deals.",
-  },
-  {
-    step: "03",
-    title: "Automate customer communication",
-    description:
-      "Launch interactive button/list flows, schedule template broadcasts, and enable knowledge-grounded AI drafts or auto-replies with human handoff.",
-  },
-  {
-    step: "04",
-    title: "Track business performance",
-    description:
-      "Watch live KPIs on your workspace dashboard and receive automated monthly performance summaries in your inbox on the 1st of each month.",
-  },
-] as const;
+// Steps and FAQs are sourced from @/config/seo.config (HOME_HOW_IT_WORKS, HOME_FAQS)
+// so visible content and HowTo / FAQPage JSON-LD always remain in exact 1:1 sync.
 
 const SOLUTIONS = [
   {
@@ -236,52 +211,7 @@ const SECURITY_PILLARS = [
   },
 ] as const;
 
-const FAQS = [
-  {
-    question: "What is WatBot?",
-    answer:
-      "WatBot is a WhatsApp CRM and business automation platform developed by Sell Tech IND. Productions. It brings together a shared WhatsApp team inbox, contact CRM, Kanban sales pipelines, template broadcasts, workflow automations, visual flows, AI reply assistance, and automated monthly reporting.",
-  },
-  {
-    question: "How does WatBot work?",
-    answer:
-      "After activating your annual workspace subscription on signup, you connect your official WhatsApp Business API credentials inside WatBot Settings. Inbound customer messages arrive via secure webhooks into your shared team inbox, where agents, automations, flows, or your AI assistant can respond, tag contacts, and update pipeline deals.",
-  },
-  {
-    question: "Do I need a WhatsApp Business Account?",
-    answer:
-      "Yes. WatBot connects with an official WhatsApp Business Account to send and receive live customer messages. Our support team assists with WhatsApp Business onboarding whenever required.",
-  },
-  {
-    question: "How does WatBot pricing and subscription work?",
-    answer:
-      "WatBot offers a straightforward Annual Plan at ₹14,999/year (INR) billed once per year via Razorpay during workspace signup, giving your business full access to the shared inbox, pipelines, broadcasts, workflows, AI replies, and monthly reports.",
-  },
-  {
-    question: "Can multiple team members manage conversations?",
-    answer:
-      "Yes. Workspace owners and admins can generate one-time invite links to add teammates with Owner, Admin, Agent, or Viewer roles, assign conversations to specific agents or via round-robin, and see live team online/away status.",
-  },
-  {
-    question: "Can I automate customer replies?",
-    answer:
-      "Yes. WatBot includes both rule-based Automations (triggers like new message, first inbound message, keyword match, tag added, or schedule) and a visual node-based Flow builder supporting interactive reply buttons, lists, conditions, wait steps, and webhooks.",
-  },
-  {
-    question: "Can I manage sales leads?",
-    answer:
-      "Yes. You can create multiple sales pipelines, customize stages, link deals directly to contacts and WhatsApp conversations, assign deal owners, track monetary value in your workspace currency, and monitor won/lost outcomes.",
-  },
-  {
-    question: "Does WatBot support AI-powered replies?",
-    answer:
-      "Yes. WatBot lets you connect your own OpenAI, Anthropic, or OpenAI-compatible API key to draft replies in the inbox, run a knowledge-base-grounded auto-reply bot with per-conversation reply caps, and hand off conversations to human agents with an automatic summary.",
-  },
-  {
-    question: "How can I contact customer support?",
-    answer: `You can chat directly with WatBot Support on WhatsApp at ${BRAND.phoneDisplay}, email ${BRAND.email}, call ${BRAND.phoneDisplay}, or visit our Customer Support page.`,
-  },
-] as const;
+// FAQ data imported from @/config/seo.config (HOME_FAQS)
 
 export default async function HomePage() {
   let isAuthenticated = false;
@@ -295,37 +225,11 @@ export default async function HomePage() {
     isAuthenticated = false;
   }
 
-  const canonicalAppUrl = getCanonicalUrl("/");
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        name: BRAND.companyName,
-        url: BRAND.website,
-        email: BRAND.email,
-        telephone: BRAND.phoneDisplay,
-      },
-      {
-        "@type": "SoftwareApplication",
-        name: BRAND.name,
-        applicationCategory: "BusinessApplication",
-        operatingSystem: "Web",
-        url: canonicalAppUrl,
-        description:
-          "WhatsApp CRM & Business Automation Platform by Sell Tech IND. Productions featuring shared team inbox, contacts, sales pipelines, broadcasts, automations, and AI-assisted replies.",
-        creator: {
-          "@type": "Organization",
-          name: BRAND.companyName,
-          url: BRAND.website,
-        },
-      },
-    ],
-  };
+  const jsonLd = buildHomeSchemaGraph();
 
   return (
     <MarketingMotionShell>
-      <div id="home" className="flex min-h-screen flex-col text-foreground">
+      <div id="home" className="flex min-h-dvh-safe flex-col text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -354,14 +258,15 @@ export default async function HomePage() {
 
               <h1
                 data-wb-hero-title
-                className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl"
+                className="mt-6 text-[clamp(2rem,5vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-foreground"
               >
                 Turn WhatsApp Conversations Into Business Growth.
               </h1>
 
               <p
                 data-wb-hero-sub
-                className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg"
+                data-speakable="true"
+                className="wb-prose-measure mx-auto mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg"
               >
                 Manage customer conversations, automate workflows, organize your
                 sales pipeline, and build stronger customer relationships — all
@@ -410,10 +315,14 @@ export default async function HomePage() {
               <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 Everything your team needs on WhatsApp
               </h2>
-              <p className="mt-3 text-base text-muted-foreground">
-                Every module in WatBot is built around the official WhatsApp
-                Business Cloud API so your sales, marketing, and support teams
-                operate from one workspace.
+              <p
+                data-speakable="true"
+                className="wb-prose-measure mx-auto mt-3 text-base text-muted-foreground"
+              >
+                WatBot unifies the official WhatsApp Business Cloud API with a
+                multi-agent shared inbox, Kanban sales pipelines, segmented
+                template broadcasts, visual flows, and BYOK AI reply automation inside
+                one isolated multi-tenant workspace.
               </p>
             </div>
 
@@ -452,10 +361,19 @@ export default async function HomePage() {
               <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 From Meta setup to automated growth in four steps
               </h2>
+              <p
+                data-speakable="true"
+                className="wb-prose-measure mx-auto mt-3 text-base text-muted-foreground"
+              >
+                Activate your workspace, connect an official WhatsApp Business
+                number, assign inbound threads to teammates and pipelines, and
+                turn on interactive flows, AI replies, and automated monthly
+                reporting.
+              </p>
             </div>
 
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {HOW_IT_WORKS.map((item) => (
+              {HOME_HOW_IT_WORKS.map((item) => (
                 <div
                   key={item.step}
                   className="wb-glass-card wb-reveal relative flex flex-col rounded-xl border p-6"
@@ -630,6 +548,68 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* Platform Comparison (AEO / GEO Structured Table) */}
+        <section
+          id="comparison"
+          data-wb-section
+          className="scroll-mt-20 border-t border-border/50 py-16 sm:py-24"
+        >
+          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <div className="wb-reveal mx-auto max-w-2xl text-center">
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                CRM Comparison
+              </p>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                WatBot vs Standard WhatsApp Business App
+              </h2>
+              <p
+                data-speakable="true"
+                className="wb-prose-measure mx-auto mt-3 text-base text-muted-foreground"
+              >
+                Built for growing businesses that have outgrown single-phone
+                messaging and need multi-agent routing, structured sales deals,
+                and verified API automations.
+              </p>
+            </div>
+
+            <div className="wb-glass-card wb-reveal mt-10 overflow-hidden rounded-2xl border">
+              <div className="wb-table-scroll">
+                <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-border bg-muted/40">
+                      <th scope="col" className="px-5 py-3.5 font-semibold text-foreground">
+                        Capability
+                      </th>
+                      <th scope="col" className="px-5 py-3.5 font-semibold text-primary">
+                        WatBot Platform
+                      </th>
+                      <th scope="col" className="px-5 py-3.5 font-semibold text-muted-foreground">
+                        Standard Business App
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/70">
+                    {WHATSAPP_CAPABILITIES_COMPARISON.map((row) => (
+                      <tr key={row.capability} className="align-top">
+                        <th
+                          scope="row"
+                          className="px-5 py-4 font-semibold text-foreground"
+                        >
+                          {row.capability}
+                        </th>
+                        <td className="px-5 py-4 text-foreground">{row.watbot}</td>
+                        <td className="px-5 py-4 text-muted-foreground">
+                          {row.standardApp}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Pricing */}
         <section
           id="pricing"
@@ -727,7 +707,7 @@ export default async function HomePage() {
 
             <div className="wb-glass-card wb-reveal mt-10 rounded-xl border px-6 py-2">
               <Accordion>
-                {FAQS.map((faq, idx) => (
+                {HOME_FAQS.map((faq, idx) => (
                   <AccordionItem key={faq.question} value={`faq-${idx}`}>
                     <AccordionTrigger className="py-4 text-left text-sm font-semibold text-foreground sm:text-base">
                       {faq.question}

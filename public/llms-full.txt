@@ -1,0 +1,90 @@
+# WatBot – Complete Product & Technical Reference (llms-full.txt)
+
+Platform: WatBot – By Sell Tech IND. Productions
+Tagline: Chat • Automate • Grow
+Category: WhatsApp CRM & Business Automation Platform
+Official Production URL: https://watbot.selltechindproductions.in/
+Developer Organization: Sell Tech IND. Productions (https://selltechindproductions.in/)
+Headquarters / Regions Served: India (headquarters), Brazil (partner ecosystem via BALLX), and global Meta Cloud API businesses
+Official Support Contact: info@selltechindproductions.in | +91 8107734889 | https://wa.me/918107734889
+
+---
+
+## 1. Platform Overview
+
+WatBot is a multi-tenant SaaS platform designed to help sales and support teams operate customer communication on the official WhatsApp Business Cloud API. Rather than juggling personal phones or disconnected spreadsheets, businesses manage live chats, CRM records, deal pipelines, marketing broadcasts, AI assistants, and monthly analytics inside one workspace.
+
+---
+
+## 2. Detailed Feature Modules
+
+### Shared WhatsApp Team Inbox
+- Real-time bidirectional messaging over the official Meta WhatsApp Business Cloud API.
+- Multi-user access with workspace invitations and four granular role tiers: Owner, Admin, Agent, and Viewer.
+- Agent assignment (manual or round-robin), unread tracking, internal team collaboration, and online/away visibility.
+
+### Customer CRM & Segmentation
+- Unified customer profiles with phone normalization, labels/tags, custom attributes, interaction timelines, and linked pipeline deals.
+- CSV import/export and workspace-scoped contact search.
+
+### Kanban Sales Pipelines
+- Customizable pipeline stages tracking qualified leads, active deals, deal monetary values, stage transitions, owners, and won/lost outcomes directly alongside WhatsApp chat context.
+
+### Approved Broadcast Campaigns
+- Targeted campaign delivery using Meta-approved WhatsApp message templates.
+- Audience filtering by contact tags and delivery metrics tracking (sent, delivered, read, failed).
+
+### Rule-Based Automations & Visual Flow Builder
+- Trigger-action automation rules (new message, first inbound message, keyword match, tag applied, scheduled triggers).
+- Node-based visual Flow builder supporting interactive WhatsApp reply buttons, interactive list menus, branching conditions, delays, and outbound HTTP/webhook calls.
+
+### BYOK AI Assistant & Knowledge Base
+- Supports workspace-provided API keys for Gemini, OpenAI, Anthropic, and OpenAI-compatible endpoints.
+- Workspace Knowledge Base indexing FAQs, product guides, and policies for grounded AI reply suggestions and configurable auto-replies with per-conversation caps and clean handoff summaries to human agents.
+
+### REST API (`/api/v1`) & Outbound Webhooks
+- Scoped API keys for integrating external CRMs, e-commerce stores, and ERPs.
+- HMAC-SHA256 signed outbound webhooks with SSRF protection.
+- Inbound Meta webhook validation via `X-Hub-Signature-256`.
+
+### Analytics & Automated Monthly Email Reports
+- Live workspace KPIs covering response times, hourly message volume, pipeline velocity, and campaign performance.
+- Automated monthly summary reports sent via Resend on the 1st of each month.
+
+---
+
+## 3. Security & Multi-Tenant Architecture
+
+- **Database Isolation**: Supabase PostgreSQL Row-Level Security (RLS) enforces strict per-workspace isolation across contacts, conversations, messages, deals, campaigns, flows, templates, and AI settings.
+- **Credential Protection**: WhatsApp Cloud API tokens, webhook secrets, and BYOK AI keys are encrypted at rest with AES-256-GCM and never exposed in plaintext client responses.
+- **Authentication**: Supabase Auth with server-validated sessions and secure token-hashed team invitation links.
+
+---
+
+## 4. WatBot vs. Standard WhatsApp Business App
+
+| Capability | WatBot Platform | Standard WhatsApp Business App |
+|---|---|---|
+| Team Inbox & Ownership | Shared multi-agent inbox with Owner, Admin, Agent, and Viewer roles plus assignment routing | Single-device focus with limited multi-agent routing |
+| Sales & Lead Tracking | Kanban sales pipelines linked directly to customer chats, tags, and deal values | Basic chat labels without pipeline stages or revenue tracking |
+| Automation & Interactive Flows | Rule-based triggers, visual node flows, interactive buttons/lists, and REST webhooks | Static away and greeting messages only |
+| AI & Knowledge Base | BYOK Gemini, OpenAI, or Anthropic replies grounded in uploaded business knowledge docs | No built-in RAG knowledge base or human handoff summaries |
+| Security & Reporting | AES-256-GCM encrypted keys, workspace RLS isolation, and automated monthly Resend reports | Manual export only with no automated monthly reporting |
+
+---
+
+## 5. Subscription & Onboarding
+
+- **Annual Workspace Subscription**: ₹14,999/year (INR) processed securely via Razorpay during signup, granting full access to WatBot CRM, automations, broadcasts, AI features, and monthly reporting.
+- **WhatsApp Business Onboarding**: Connect official WhatsApp Business numbers via Settings or guided Meta onboarding support from Sell Tech IND. Productions.
+
+---
+
+## 6. Frequently Asked Questions
+
+- **What is WatBot?** WatBot is a WhatsApp CRM and business automation platform developed by Sell Tech IND. Productions featuring a shared team inbox, contact CRM, Kanban sales pipelines, template broadcasts, workflow automations, visual flows, AI reply assistance, and monthly reporting.
+- **How does WatBot work?** After activating your annual workspace subscription on signup, connect your official WhatsApp Business API credentials inside Settings. Inbound messages arrive via verified webhooks into your shared inbox for agents, automations, flows, or AI responses.
+- **Do I need a WhatsApp Business Account?** Yes. WatBot connects with an official WhatsApp Business Account, and support assists with onboarding whenever required.
+- **How does pricing work?** ₹14,999/year (INR) billed annually via Razorpay during workspace signup with full platform module access.
+- **Can multiple team members manage conversations?** Yes, via secure one-time invite links across Owner, Admin, Agent, and Viewer roles.
+- **Does WatBot support AI-powered replies?** Yes, using your own Gemini, OpenAI, Anthropic, or compatible API key grounded in your workspace Knowledge Base.

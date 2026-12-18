@@ -74,7 +74,7 @@ export function PartnerConnectWhatsAppView({ token }: { token: string }) {
   }, [token])
 
   return (
-    <main className="min-h-screen bg-[#030806] text-white flex items-center justify-center p-4">
+    <main className="min-h-dvh-safe wb-safe-x wb-safe-bottom bg-[#030806] text-white flex items-center justify-center p-4">
       <div className="w-full max-w-lg space-y-6">
         <div className="text-center space-y-1.5">
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">

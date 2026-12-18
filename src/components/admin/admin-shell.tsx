@@ -50,7 +50,7 @@ export function AdminShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background text-foreground">
+    <div className="flex h-dvh-safe overflow-hidden bg-background text-foreground">
       {/* Mobile backdrop */}
       {drawerOpen ? (
         <button

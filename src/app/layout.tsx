@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/hooks/use-theme";
 import { ThemedToaster } from "@/components/themed-toaster";
 import { FloatingWhatsAppButton } from "@/components/support/floating-whatsapp-button";
 import { BRAND, getCanonicalUrl, getSiteUrl } from "@/lib/brand";
+import { SEO_PRIMARY_TOPICS } from "@/config/seo.config";
 import {
   DEFAULT_META_APP_ID,
   META_JS_SDK_VERSION,
@@ -24,12 +25,15 @@ import {
 const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
   const siteUrl = getSiteUrl();
   const description = t("description");
+  const ogImageUrl = `${siteUrl}/opengraph-image`;
+  const canonicalRoot = getCanonicalUrl("/");
   return {
     metadataBase: new URL(siteUrl),
     title: {
@@ -37,24 +41,39 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${BRAND.name}`,
     },
     description,
+    keywords: [...SEO_PRIMARY_TOPICS],
     applicationName: BRAND.name,
     authors: [{ name: BRAND.companyName, url: BRAND.website }],
     creator: BRAND.companyName,
     publisher: BRAND.companyName,
     alternates: {
       canonical: "/",
+      languages: {
+        en: canonicalRoot,
+        "x-default": canonicalRoot,
+      },
     },
     openGraph: {
       type: "website",
-      url: getCanonicalUrl("/"),
+      locale: "en_US",
+      url: canonicalRoot,
       siteName: BRAND.fullName,
       title: `${BRAND.name} – WhatsApp CRM & Business Automation | ${BRAND.companyName}`,
       description,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${BRAND.fullName} — ${BRAND.tagline}`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: `${BRAND.name} – WhatsApp CRM & Business Automation`,
       description,
+      images: [ogImageUrl],
     },
     formatDetection: {
       email: false,
@@ -65,6 +84,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
   themeColor: "#020617",
   colorScheme: "dark light",
 };
@@ -141,6 +163,12 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link
+          rel="alternate"
+          type="text/plain"
+          title="LLMs.txt"
+          href="/llms.txt"
+        />
         <Script
           id="theme-boot"
           strategy="beforeInteractive"

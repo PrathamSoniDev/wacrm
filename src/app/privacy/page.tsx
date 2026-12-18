@@ -1,20 +1,34 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
+import { buildRouteMetadata } from "@/config/seo.config";
+import { buildSubpageSchemaGraph } from "@/lib/seo/schema";
 import { MarketingNavbar } from "@/components/marketing/navbar";
 import { MarketingFooter } from "@/components/marketing/footer";
 import { MarketingMotionShell } from "@/components/marketing/marketing-motion-shell";
+import { MarketingBreadcrumbs } from "@/components/marketing/breadcrumbs";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: `Privacy Policy for ${BRAND.fullName}.`,
-  alternates: { canonical: "/privacy" },
-};
+export const metadata: Metadata = buildRouteMetadata("privacy");
 
 export default function PrivacyPage() {
+  const jsonLd = buildSubpageSchemaGraph({
+    routeKey: "privacy",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "Privacy Policy", path: "/privacy" },
+    ],
+  });
+
   return (
     <MarketingMotionShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <MarketingNavbar />
       <main data-wb-section className="mx-auto w-full max-w-3xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
+        <MarketingBreadcrumbs
+          items={[{ label: "Home", href: "/" }, { label: "Privacy Policy" }]}
+        />
         <h1 data-wb-hero-title className="text-3xl font-bold tracking-tight">Privacy Policy</h1>
         <p data-wb-hero-sub className="mt-2 text-sm text-muted-foreground">
           {BRAND.fullName} · Effective 2026
