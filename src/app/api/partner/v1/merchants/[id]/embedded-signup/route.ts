@@ -1,27 +1,10 @@
-import { randomBytes } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import {
   authenticatePartnerRequest,
-  hashPartnerToken,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
-import { getSiteUrl } from '@/lib/brand'
-
-const ONBOARDING_TTL_SECONDS = 1800 // 30 minutes
-
-function sanitizeReturnUrl(raw: unknown): string | null {
-  if (typeof raw !== 'string' || !raw.trim()) return null
-  try {
-    const parsed = new URL(raw.trim())
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      return parsed.toString()
-    }
-    return null
-  } catch {
-    return null
-  }
-}
+import { issuePartnerOnboardingLink } from '@/lib/partner/provision-merchant'
 
 /**
  * POST /api/partner/v1/merchants/[id]/embedded-signup
@@ -56,34 +39,19 @@ export async function POST(
     )
   }
 
-  const rawToken = randomBytes(32).toString('base64url')
-  const tokenHash = hashPartnerToken(rawToken)
-  const returnUrl = sanitizeReturnUrl(body.return_url)
-  const coexistenceDefault = body.coexistence_default !== false
-  const expiresAt = new Date(
-    Date.now() + ONBOARDING_TTL_SECONDS * 1000,
-  ).toISOString()
-
-  const { error } = await db.from('partner_onboarding_tokens').insert({
-    account_id: account.id,
-    partner_source: auth.partnerSource,
-    token_hash: tokenHash,
-    return_url: returnUrl,
-    coexistence_default: coexistenceDefault,
-    expires_at: expiresAt,
+  const link = await issuePartnerOnboardingLink(db, {
+    accountId: account.id,
+    partnerSource: auth.partnerSource,
+    returnUrl: body.return_url,
+    coexistenceDefault: body.coexistence_default,
   })
-
-  if (error) {
-    return NextResponse.json(
-      { error: 'Failed to issue WhatsApp onboarding link.' },
-      { status: 500 },
-    )
+  if (!link.ok) {
+    return NextResponse.json({ error: link.error }, { status: 500 })
   }
 
-  const url = `${getSiteUrl()}/connect/whatsapp?token=${encodeURIComponent(rawToken)}`
   return NextResponse.json({
-    url,
-    expires_at: expiresAt,
-    coexistence_default: coexistenceDefault,
+    url: link.url,
+    expires_at: link.expires_at,
+    coexistence_default: link.coexistence_default,
   })
 }

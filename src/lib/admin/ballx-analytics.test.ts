@@ -131,4 +131,37 @@ describe('BALLX partner analytics calculations', () => {
     expect(estimateGeminiCostUsd(0)).toBe(0)
     expect(estimateGeminiCostUsd(500_000)).toBe(0.1)
   })
+
+  it('tracks internal_ballx at R$0 MRR with exact pass-through AI cost', () => {
+    const summary = buildBallxAnalyticsSummary({
+      rangeDays: 30,
+      accounts: [
+        {
+          id: 'acct-internal',
+          name: 'Assistente BALLX',
+          external_merchant_id: 'ballx-store',
+          partner_plan: 'internal_ballx',
+          partner_status: 'active',
+          ai_monthly_reply_limit: null,
+          ai_monthly_replies_used: 0,
+          ai_extra_credits: 0,
+          created_at: '2026-12-18T00:00:00Z',
+        },
+      ],
+      whatsappConfigs: [],
+      creditGrants: [],
+      webhookDeliveries: [],
+      leadCountsByAccount: new Map(),
+      convCountsByAccount: new Map(),
+      msgCountsByAccount: new Map(),
+      aiTokensWindow: 250_000,
+      internalBallxAiTokensWindow: 250_000,
+    })
+
+    expect(summary.internalBallxAccounts).toBe(1)
+    expect(summary.estimatedPlanMrrBrl).toBe(0)
+    expect(summary.estimatedGrossBrl).toBe(0)
+    expect(summary.internalBallxAiTokensWindow).toBe(250_000)
+    expect(summary.internalBallxActualAiCostUsd).toBe(0.05)
+  })
 })

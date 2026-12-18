@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   HOME_FAQS,
   HOME_HOW_IT_WORKS,
-  LOCAL_SEO_PLACEHOLDERS,
   ROUTES_SEO,
   buildRouteMetadata,
   isVerifiedValue,
@@ -19,7 +18,7 @@ describe("SEO & Schema.org Graph", () => {
     const serialized = JSON.stringify(graph);
 
     expect(serialized).not.toContain("TODO_VERIFY_");
-    expect(isVerifiedValue(LOCAL_SEO_PLACEHOLDERS.streetAddress)).toBe(false);
+    expect(isVerifiedValue("TODO_VERIFY_STREET_ADDRESS")).toBe(false);
     expect(isVerifiedValue("verified-value")).toBe(true);
   });
 

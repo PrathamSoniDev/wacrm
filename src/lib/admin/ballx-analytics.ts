@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 export const BALLX_PLAN_MRR_BRL: Record<string, number> = {
+  internal_ballx: 0,
   founders: 149,
   founder: 149,
   starter: 149,
@@ -29,7 +30,9 @@ export function estimateGeminiCostUsd(totalTokens: number): number {
 export function estimatePlanPriceBrl(plan: string | null | undefined): number {
   if (!plan) return BALLX_PLAN_MRR_BRL.founders
   const normalized = plan.trim().toLowerCase()
-  return BALLX_PLAN_MRR_BRL[normalized] ?? BALLX_PLAN_MRR_BRL.founders
+  return normalized in BALLX_PLAN_MRR_BRL
+    ? BALLX_PLAN_MRR_BRL[normalized]
+    : BALLX_PLAN_MRR_BRL.founders
 }
 
 export function estimateCreditPackPriceBrl(credits: number): number {
@@ -120,6 +123,9 @@ export interface BallxAnalyticsSummary {
   merchantsExhausted: number
   aiTokensWindow: number
   estimatedAiCostUsd: number
+  internalBallxAccounts: number
+  internalBallxAiTokensWindow: number
+  internalBallxActualAiCostUsd: number
   totalLeads: number
   totalConversations: number
   messagesWindow: number
@@ -149,6 +155,7 @@ export function buildBallxAnalyticsSummary(input: {
   convCountsByAccount: Map<string, number>
   msgCountsByAccount: Map<string, number>
   aiTokensWindow: number
+  internalBallxAiTokensWindow?: number
 }): BallxAnalyticsSummary {
   const waByAccount = new Map<string, BallxWhatsappInput>()
   for (const w of input.whatsappConfigs) {
@@ -167,6 +174,7 @@ export function buildBallxAnalyticsSummary(input: {
   let merchantsAt90Pct = 0
   let merchantsExhausted = 0
   let estimatedPlanMrrBrl = 0
+  let internalBallxAccounts = 0
   let totalLeads = 0
   let totalConversations = 0
   let messagesWindow = 0
@@ -187,6 +195,10 @@ export function buildBallxAnalyticsSummary(input: {
     if (status === 'active') activeMerchants += 1
     else if (status === 'suspended') suspendedMerchants += 1
     else if (status === 'canceled') canceledMerchants += 1
+
+    if (plan.trim().toLowerCase() === 'internal_ballx') {
+      internalBallxAccounts += 1
+    }
 
     if (status === 'active') {
       const planMrr = estimatePlanPriceBrl(plan)
@@ -292,6 +304,11 @@ export function buildBallxAnalyticsSummary(input: {
     merchantsExhausted,
     aiTokensWindow: input.aiTokensWindow,
     estimatedAiCostUsd: estimateGeminiCostUsd(input.aiTokensWindow),
+    internalBallxAccounts,
+    internalBallxAiTokensWindow: input.internalBallxAiTokensWindow ?? 0,
+    internalBallxActualAiCostUsd: estimateGeminiCostUsd(
+      input.internalBallxAiTokensWindow ?? 0,
+    ),
     totalLeads,
     totalConversations,
     messagesWindow,
@@ -416,7 +433,7 @@ export async function loadBallxAnalytics(
         .limit(50000),
       admin
         .from('ai_usage_log')
-        .select('total_tokens')
+        .select('account_id, total_tokens')
         .in('account_id', accountIds)
         .gte('created_at', sinceIso)
         .limit(20000),
@@ -451,10 +468,24 @@ export async function loadBallxAnalytics(
     }
   }
 
-  const aiTokensWindow = (aiRes.data ?? []).reduce(
-    (sum, r) => sum + ((r.total_tokens as number) ?? 0),
-    0,
+  const internalBallxAccountIds = new Set(
+    accounts
+      .filter((a) => (a.partner_plan ?? '').trim().toLowerCase() === 'internal_ballx')
+      .map((a) => a.id),
   )
+
+  let aiTokensWindow = 0
+  let internalBallxAiTokensWindow = 0
+  for (const r of (aiRes.data ?? []) as Array<{
+    account_id?: string
+    total_tokens?: number | null
+  }>) {
+    const tokens = r.total_tokens ?? 0
+    aiTokensWindow += tokens
+    if (r.account_id && internalBallxAccountIds.has(r.account_id)) {
+      internalBallxAiTokensWindow += tokens
+    }
+  }
 
   return buildBallxAnalyticsSummary({
     rangeDays,
@@ -466,5 +497,6 @@ export async function loadBallxAnalytics(
     convCountsByAccount,
     msgCountsByAccount,
     aiTokensWindow,
+    internalBallxAiTokensWindow,
   })
 }

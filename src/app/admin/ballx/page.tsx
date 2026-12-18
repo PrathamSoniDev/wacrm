@@ -149,6 +149,11 @@ export default function AdminBallxAnalyticsPage() {
                   <p className="text-xs text-muted-foreground">
                     {data.aiUtilizationPct}% · {data.merchantsAt90Pct} ≥90% · {data.merchantsExhausted} full (~${data.estimatedAiCostUsd.toFixed(2)})
                   </p>
+                  {data.internalBallxAccounts > 0 && (
+                    <p className="mt-0.5 text-[11px] font-medium text-emerald-500">
+                      Assistente BALLX: {data.internalBallxAiTokensWindow.toLocaleString()} tok · ${data.internalBallxActualAiCostUsd.toFixed(4)} actual cost
+                    </p>
+                  )}
                 </div>
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-500/10 text-purple-500">
                   <Bot className="size-4" />

@@ -1,23 +1,10 @@
-import { randomBytes } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import {
   authenticatePartnerRequest,
-  hashPartnerToken,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
-import { getSiteUrl } from '@/lib/brand'
-
-const DEFAULT_TTL_SECONDS = 300 // 5 minutes
-
-function sanitizeRedirectPath(raw: unknown): string {
-  if (typeof raw !== 'string') return '/dashboard'
-  const trimmed = raw.trim()
-  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) {
-    return '/dashboard'
-  }
-  return trimmed
-}
+import { issuePartnerSsoSession } from '@/lib/partner/provision-merchant'
 
 /**
  * POST /api/partner/v1/merchants/[id]/sso
@@ -50,32 +37,18 @@ export async function POST(
     )
   }
 
-  const rawToken = randomBytes(32).toString('base64url')
-  const tokenHash = hashPartnerToken(rawToken)
-  const redirectPath = sanitizeRedirectPath(body.redirect_path)
-  const expiresAt = new Date(
-    Date.now() + DEFAULT_TTL_SECONDS * 1000,
-  ).toISOString()
-
-  const { error } = await db.from('partner_sso_tokens').insert({
-    account_id: account.id,
-    user_id: account.owner_user_id,
-    token_hash: tokenHash,
-    redirect_path: redirectPath,
-    expires_at: expiresAt,
+  const sso = await issuePartnerSsoSession(db, {
+    accountId: account.id,
+    userId: account.owner_user_id,
+    redirectPath: body.redirect_path,
   })
-
-  if (error) {
-    return NextResponse.json(
-      { error: 'Failed to issue SSO token.' },
-      { status: 500 },
-    )
+  if (!sso.ok) {
+    return NextResponse.json({ error: sso.error }, { status: 500 })
   }
 
-  const url = `${getSiteUrl()}/auth/partner-sso?token=${encodeURIComponent(rawToken)}`
   return NextResponse.json({
-    url,
-    expires_at: expiresAt,
-    redirect_path: redirectPath,
+    url: sso.url,
+    expires_at: sso.expires_at,
+    redirect_path: sso.redirect_path,
   })
 }
