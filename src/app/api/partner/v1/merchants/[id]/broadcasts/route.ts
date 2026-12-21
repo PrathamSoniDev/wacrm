@@ -127,3 +127,57 @@ export async function POST(request: Request, { params }: Params) {
     )
   }
 }
+
+/**
+ * DELETE /api/partner/v1/merchants/[id]/broadcasts?broadcast_id=...
+ */
+export async function DELETE(request: Request, { params }: Params) {
+  const auth = authenticatePartnerRequest(request)
+  if (!auth.ok) return auth.response
+
+  const { id } = await params
+  const url = new URL(request.url)
+  let broadcastId = url.searchParams.get('broadcast_id')?.trim() ?? ''
+  if (!broadcastId) {
+    const body = (await request.json().catch(() => null)) as { broadcast_id?: unknown } | null
+    broadcastId = typeof body?.broadcast_id === 'string' ? body.broadcast_id.trim() : ''
+  }
+  if (!broadcastId) {
+    return NextResponse.json({ error: 'broadcast_id is required.' }, { status: 400 })
+  }
+
+  const db = supabaseAdmin()
+  const account = await resolvePartnerAccount(db, auth.partnerSource, id)
+  if (!account) {
+    return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
+  }
+
+  const { data: existing } = await db
+    .from('broadcasts')
+    .select('id, status')
+    .eq('id', broadcastId)
+    .eq('account_id', account.id)
+    .maybeSingle()
+
+  if (!existing) {
+    return NextResponse.json({ error: 'Broadcast not found.' }, { status: 404 })
+  }
+  if (existing.status === 'sending') {
+    return NextResponse.json(
+      { error: 'Cannot delete a broadcast while it is actively sending.' },
+      { status: 409 },
+    )
+  }
+
+  const { error } = await db
+    .from('broadcasts')
+    .delete()
+    .eq('id', broadcastId)
+    .eq('account_id', account.id)
+
+  if (error) {
+    return NextResponse.json({ error: 'Failed to delete broadcast.' }, { status: 500 })
+  }
+
+  return NextResponse.json({ deleted: true, broadcast_id: broadcastId })
+}

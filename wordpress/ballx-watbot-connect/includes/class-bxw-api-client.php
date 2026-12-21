@@ -27,7 +27,7 @@ class BXW_API_Client {
 	}
 
 	public static function flush_merchant_caches( $merchant_id ) {
-		foreach ( [ 'kb', 'usage', 'leads', 'analytics', 'wa', 'ai' ] as $p ) {
+		foreach ( [ 'kb', 'usage', 'leads', 'analytics', 'analytics_1', 'analytics_7', 'analytics_30', 'analytics_90', 'wa', 'ai' ] as $p ) {
 			delete_transient( self::cache_key( $p, $merchant_id ) );
 		}
 	}
@@ -232,10 +232,11 @@ class BXW_API_Client {
 		return $res;
 	}
 
-	/* Analytics & Usage */
-	public static function get_analytics( $merchant_id, $force = false ) {
-		$ck = $force ? '' : self::cache_key( 'analytics', $merchant_id );
-		return self::request( 'GET', '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/analytics', null, '', 12, $ck, 45 );
+	/* Analytics & Usage (v4 supports range=1|7|30|90) */
+	public static function get_analytics( $merchant_id, $force = false, $range = 7 ) {
+		$r  = in_array( (int) $range, [ 1, 7, 30, 90 ], true ) ? (int) $range : 7;
+		$ck = $force ? '' : self::cache_key( 'analytics_' . $r, $merchant_id );
+		return self::request( 'GET', '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/analytics?range=' . $r, null, '', 15, $ck, 30 );
 	}
 
 	public static function get_usage( $merchant_id, $force = false ) {
@@ -243,15 +244,16 @@ class BXW_API_Client {
 		return self::request( 'GET', '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/usage', null, '', 12, $ck, 60 );
 	}
 
-	/* Native Inbox Conversations */
-	public static function get_conversations( $merchant_id, $limit = 30 ) {
-		return self::request(
-			'GET',
-			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/conversations?limit=' . (int) $limit,
-			null,
-			'',
-			15
-		);
+	/* Native Inbox Conversations (v4: status/search filter, PATCH status/assign/ai, template send, AI draft) */
+	public static function get_conversations( $merchant_id, $limit = 30, $status = 'all', $search = '' ) {
+		$path = '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/conversations?limit=' . (int) $limit;
+		if ( '' !== $status && 'all' !== $status ) {
+			$path .= '&status=' . rawurlencode( (string) $status );
+		}
+		if ( '' !== trim( (string) $search ) ) {
+			$path .= '&search=' . rawurlencode( trim( (string) $search ) );
+		}
+		return self::request( 'GET', $path, null, '', 15 );
 	}
 
 	public static function get_conversation_messages( $merchant_id, $conversation_id, $limit = 50 ) {
@@ -264,26 +266,81 @@ class BXW_API_Client {
 		);
 	}
 
+	public static function update_conversation( $merchant_id, $conversation_id, $fields ) {
+		return self::request(
+			'PATCH',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/conversations/' . rawurlencode( (string) $conversation_id ),
+			$fields,
+			'',
+			15
+		);
+	}
+
 	public static function send_conversation_message( $merchant_id, $conversation_id, $text ) {
 		return self::request(
 			'POST',
 			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/conversations/' . rawurlencode( (string) $conversation_id ) . '/messages',
-			[ 'text' => (string) $text ],
+			[
+				'message_type' => 'text',
+				'text'         => (string) $text,
+			],
 			'',
 			20
 		);
 	}
 
-	/* CRM Leads & Export */
-	public static function get_leads( $merchant_id, $search = '', $force = false ) {
+	public static function send_conversation_template( $merchant_id, $conversation_id, $template_name, $template_language = 'pt_BR', $template_params = [] ) {
+		return self::request(
+			'POST',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/conversations/' . rawurlencode( (string) $conversation_id ) . '/messages',
+			[
+				'message_type'      => 'template',
+				'template_name'     => (string) $template_name,
+				'template_language' => (string) $template_language,
+				'template_params'   => array_values( (array) $template_params ),
+			],
+			'',
+			20
+		);
+	}
+
+	public static function draft_conversation_reply( $merchant_id, $conversation_id ) {
+		return self::request(
+			'POST',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/conversations/' . rawurlencode( (string) $conversation_id ) . '/draft',
+			[],
+			'',
+			30
+		);
+	}
+
+	/* CRM Contacts / Leads Full CRUD, Tags, Custom Fields & Export */
+	public static function get_leads( $merchant_id, $search = '', $force = false, $tag_id = '' ) {
 		$path = '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/leads?limit=50';
 		if ( '' !== trim( (string) $search ) ) {
 			$path .= '&search=' . rawurlencode( trim( (string) $search ) );
 			$ck    = '';
+		} elseif ( '' !== trim( (string) $tag_id ) ) {
+			$path .= '&tag_id=' . rawurlencode( trim( (string) $tag_id ) );
+			$ck    = '';
 		} else {
 			$ck = $force ? '' : self::cache_key( 'leads', $merchant_id );
 		}
-		return self::request( 'GET', $path, null, '', 12, $ck, 45 );
+		return self::request( 'GET', $path, null, '', 15, $ck, 30 );
+	}
+
+	public static function create_lead( $merchant_id, $payload ) {
+		$res = self::request(
+			'POST',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/leads',
+			$payload,
+			'',
+			25
+		);
+		if ( ! is_wp_error( $res ) ) {
+			delete_transient( self::cache_key( 'leads', $merchant_id ) );
+		}
+		return $res;
 	}
 
 	public static function update_lead( $merchant_id, $lead_id, $fields ) {
@@ -300,13 +357,185 @@ class BXW_API_Client {
 		return $res;
 	}
 
+	public static function delete_lead( $merchant_id, $lead_id ) {
+		$res = self::request(
+			'DELETE',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/leads/' . rawurlencode( (string) $lead_id ),
+			null,
+			'',
+			15
+		);
+		if ( ! is_wp_error( $res ) ) {
+			delete_transient( self::cache_key( 'leads', $merchant_id ) );
+		}
+		return $res;
+	}
+
+	public static function get_tags( $merchant_id ) {
+		return self::request( 'GET', '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/tags', null, '', 12 );
+	}
+
+	public static function create_tag( $merchant_id, $name, $color = '#22c55e' ) {
+		return self::request(
+			'POST',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/tags',
+			[
+				'name'  => (string) $name,
+				'color' => (string) $color,
+			],
+			'',
+			15
+		);
+	}
+
+	public static function delete_tag( $merchant_id, $tag_id ) {
+		return self::request(
+			'DELETE',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/tags?tag_id=' . rawurlencode( (string) $tag_id ),
+			null,
+			'',
+			15
+		);
+	}
+
+	public static function get_custom_fields( $merchant_id ) {
+		return self::request( 'GET', '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/custom-fields', null, '', 12 );
+	}
+
+	public static function create_custom_field( $merchant_id, $field_name, $field_type = 'text', $field_options = null ) {
+		$body = [
+			'field_name' => (string) $field_name,
+			'field_type' => (string) $field_type,
+		];
+		if ( null !== $field_options ) {
+			$body['field_options'] = $field_options;
+		}
+		return self::request(
+			'POST',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/custom-fields',
+			$body,
+			'',
+			15
+		);
+	}
+
+	public static function delete_custom_field( $merchant_id, $field_id ) {
+		return self::request(
+			'DELETE',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/custom-fields?field_id=' . rawurlencode( (string) $field_id ),
+			null,
+			'',
+			15
+		);
+	}
+
 	public static function export_merchant_data( $merchant_id ) {
 		return self::request( 'GET', '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/export', null, '', 25 );
 	}
 
-	/* Templates & Broadcasts */
+	/* Pipelines & Deals Full CRUD */
+	public static function get_pipelines( $merchant_id, $pipeline_id = '' ) {
+		$path = '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/pipelines';
+		if ( '' !== trim( (string) $pipeline_id ) ) {
+			$path .= '?pipeline_id=' . rawurlencode( trim( (string) $pipeline_id ) );
+		}
+		return self::request( 'GET', $path, null, '', 15 );
+	}
+
+	public static function create_pipeline( $merchant_id, $name ) {
+		return self::request(
+			'POST',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/pipelines',
+			[ 'name' => (string) $name ],
+			'',
+			15
+		);
+	}
+
+	public static function update_pipeline( $merchant_id, $payload ) {
+		return self::request(
+			'PATCH',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/pipelines',
+			$payload,
+			'',
+			15
+		);
+	}
+
+	public static function delete_pipeline( $merchant_id, $pipeline_id ) {
+		return self::request(
+			'DELETE',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/pipelines?pipeline_id=' . rawurlencode( (string) $pipeline_id ),
+			null,
+			'',
+			15
+		);
+	}
+
+	public static function create_deal( $merchant_id, $payload ) {
+		return self::request(
+			'POST',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/deals',
+			$payload,
+			'',
+			15
+		);
+	}
+
+	public static function update_deal( $merchant_id, $deal_id, $payload ) {
+		return self::request(
+			'PATCH',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/deals/' . rawurlencode( (string) $deal_id ),
+			$payload,
+			'',
+			15
+		);
+	}
+
+	public static function delete_deal( $merchant_id, $deal_id ) {
+		return self::request(
+			'DELETE',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/deals/' . rawurlencode( (string) $deal_id ),
+			null,
+			'',
+			15
+		);
+	}
+
+	/* Templates & Broadcasts Full CRUD */
 	public static function get_templates( $merchant_id ) {
 		return self::request( 'GET', '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/templates', null, '', 15 );
+	}
+
+	public static function sync_templates( $merchant_id ) {
+		return self::request(
+			'POST',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/templates',
+			[ 'action' => 'sync' ],
+			'',
+			30
+		);
+	}
+
+	public static function create_template( $merchant_id, $payload ) {
+		$payload['action'] = 'create';
+		return self::request(
+			'POST',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/templates',
+			$payload,
+			'',
+			20
+		);
+	}
+
+	public static function delete_template( $merchant_id, $template_id ) {
+		return self::request(
+			'DELETE',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/templates?template_id=' . rawurlencode( (string) $template_id ),
+			null,
+			'',
+			15
+		);
 	}
 
 	public static function get_broadcasts( $merchant_id ) {
@@ -317,7 +546,17 @@ class BXW_API_Client {
 		return self::request( 'POST', '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/broadcasts', $payload, '', 30 );
 	}
 
-	/* Automations */
+	public static function delete_broadcast( $merchant_id, $broadcast_id ) {
+		return self::request(
+			'DELETE',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/broadcasts?broadcast_id=' . rawurlencode( (string) $broadcast_id ),
+			null,
+			'',
+			15
+		);
+	}
+
+	/* Automations Full CRUD */
 	public static function get_automations( $merchant_id ) {
 		return self::request( 'GET', '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/automations', null, '', 15 );
 	}
@@ -326,14 +565,46 @@ class BXW_API_Client {
 		return self::request( 'POST', '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/automations', $payload, '', 20 );
 	}
 
-	public static function toggle_automation( $merchant_id, $automation_id, $is_active ) {
+	public static function update_automation( $merchant_id, $payload ) {
 		return self::request(
 			'PATCH',
 			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/automations',
+			$payload,
+			'',
+			15
+		);
+	}
+
+	public static function toggle_automation( $merchant_id, $automation_id, $is_active ) {
+		return self::update_automation(
+			$merchant_id,
 			[
 				'automation_id' => (string) $automation_id,
 				'is_active'     => (bool) $is_active,
-			],
+			]
+		);
+	}
+
+	public static function delete_automation( $merchant_id, $automation_id ) {
+		return self::request(
+			'DELETE',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/automations?automation_id=' . rawurlencode( (string) $automation_id ),
+			null,
+			'',
+			15
+		);
+	}
+
+	/* Workspace Settings */
+	public static function get_workspace_settings( $merchant_id ) {
+		return self::request( 'GET', '/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/settings', null, '', 15 );
+	}
+
+	public static function update_workspace_settings( $merchant_id, $payload ) {
+		return self::request(
+			'PATCH',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/settings',
+			$payload,
 			'',
 			15
 		);

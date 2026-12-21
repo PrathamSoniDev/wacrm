@@ -139,7 +139,17 @@
             input.value = '';
 
             appendMessage('user', text, false);
-            var thinking = appendMessage('assistant', 'Digitando...', false);
+            var thinking = document.createElement('div');
+            thinking.className = 'bxw-msg bxw-msg-bot bxw-msg-thinking';
+            var spin = document.createElement('span');
+            spin.className = 'bxw-spinner-sm';
+            spin.setAttribute('aria-hidden', 'true');
+            var label = document.createElement('span');
+            label.textContent = 'Pensando...';
+            thinking.appendChild(spin);
+            thinking.appendChild(label);
+            msgList.appendChild(thinking);
+            msgList.scrollTop = msgList.scrollHeight;
 
             var payload = {
                 session_id: sessionId,

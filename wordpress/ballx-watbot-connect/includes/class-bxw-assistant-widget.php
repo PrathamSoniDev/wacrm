@@ -256,25 +256,34 @@ class BXW_Assistant_Widget {
 		$placeholder   = (string) BXW_Settings::get( 'assistant_placeholder', 'Escreva sua dúvida...' );
 		$show_branding = ( '1' === BXW_Settings::get( 'assistant_show_branding', '1' ) );
 		$wa_number     = BXW_Utils::normalize_phone( BXW_Settings::get( 'assistant_whatsapp_number', '' ) );
+		$watbot_logo   = BXW_URL . 'assets/img/watbot-logo.png';
+		$selltech_logo = BXW_URL . 'assets/img/selltech-logo.png';
 		?>
 		<div id="bxw-assistant-root" class="bxw-assistant-root" data-open="false">
 			<div id="bxw-assistant-panel" class="bxw-assistant-panel" role="dialog" aria-label="<?php echo esc_attr( $title ); ?>" aria-hidden="true">
 				<div class="bxw-assistant-header">
 					<div class="bxw-assistant-header-main">
-						<span class="bxw-assistant-avatar notranslate" translate="no" aria-hidden="true">B</span>
+						<span class="bxw-assistant-avatar notranslate" translate="no" aria-hidden="true">
+							<img src="<?php echo esc_url( $watbot_logo ); ?>" alt="WatBot" class="bxw-assistant-avatar-img" width="24" height="24" />
+						</span>
 						<div class="bxw-assistant-titles">
 							<strong class="bxw-assistant-title"><?php echo esc_html( $title ); ?></strong>
 							<span class="bxw-assistant-subtitle"><?php echo esc_html( $subtitle ); ?></span>
 						</div>
 					</div>
-					<button type="button" id="bxw-assistant-close" class="bxw-assistant-icon-btn" aria-label="<?php echo esc_attr__( 'Fechar assistente', 'ballx-watbot-connect' ); ?>">×</button>
+					<button type="button" id="bxw-assistant-close" class="bxw-assistant-icon-btn" aria-label="<?php echo esc_attr__( 'Fechar assistente', 'ballx-watbot-connect' ); ?>">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+					</button>
 				</div>
 
 				<?php if ( $show_branding ) : ?>
 					<div class="bxw-assistant-brandbar">
 						<a href="https://watbot.selltechindproductions.in/" target="_blank" rel="noopener noreferrer" class="bxw-assistant-brandlink notranslate" translate="no">
-							<span class="bxw-brand-dot" aria-hidden="true"></span>
-							Powered by <strong>Sell Tech</strong> • WatBot
+							<img src="<?php echo esc_url( $selltech_logo ); ?>" alt="Sell Tech" class="bxw-brand-logo" width="18" height="18" />
+							<span class="bxw-brand-text">Powered by <strong>Sell Tech</strong></span>
+							<span class="bxw-brand-sep" aria-hidden="true">•</span>
+							<img src="<?php echo esc_url( $watbot_logo ); ?>" alt="WatBot" class="bxw-brand-logo" width="18" height="18" />
+							<strong class="bxw-brand-watbot">WatBot</strong>
 						</a>
 					</div>
 				<?php endif; ?>
@@ -299,7 +308,7 @@ class BXW_Assistant_Widget {
 						aria-label="<?php echo esc_attr( $placeholder ); ?>"
 					/>
 					<button type="submit" id="bxw-assistant-send" class="bxw-assistant-send" aria-label="<?php echo esc_attr__( 'Enviar mensagem', 'ballx-watbot-connect' ); ?>">
-						➤
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
 					</button>
 				</form>
 			</div>

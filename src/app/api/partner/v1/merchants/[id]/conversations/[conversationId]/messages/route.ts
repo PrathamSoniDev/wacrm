@@ -12,8 +12,9 @@ const WINDOW_24H_MS = 24 * 60 * 60 * 1000
 /**
  * POST /api/partner/v1/merchants/[id]/conversations/[conversationId]/messages
  *
- * Send an outbound WhatsApp message from Dokan Stage 2 embedded chat while
- * enforcing workspace active status and Meta's 24-hour customer service window.
+ * Sends an outbound WhatsApp text or approved template message from inside BALLX.
+ * - Free-form `text` enforces Meta's 24-hour customer service window (`422 window_24h_closed`).
+ * - Approved `template` messages bypass the 24-hour window so agents can re-engage expired threads!
  */
 export async function POST(
   request: Request,
@@ -23,16 +24,39 @@ export async function POST(
   if (!auth.ok) return auth.response
 
   const { id, conversationId } = await params
-  let body: { text?: string }
+  let body: {
+    message_type?: string
+    text?: string
+    template_name?: string
+    template_language?: string
+    template_params?: string[]
+  }
   try {
     body = await request.json()
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 })
   }
 
+  const messageType = body.message_type === 'template' ? 'template' : 'text'
   const text = typeof body.text === 'string' ? body.text.trim() : ''
-  if (!text) {
+  const templateName =
+    typeof body.template_name === 'string' ? body.template_name.trim() : ''
+  const templateLanguage =
+    typeof body.template_language === 'string' && body.template_language.trim()
+      ? body.template_language.trim()
+      : 'pt_BR'
+  const templateParams = Array.isArray(body.template_params)
+    ? body.template_params.map((v) => String(v))
+    : undefined
+
+  if (messageType === 'text' && !text) {
     return NextResponse.json({ error: 'text is required.' }, { status: 400 })
+  }
+  if (messageType === 'template' && !templateName) {
+    return NextResponse.json(
+      { error: 'template_name is required for template messages.' },
+      { status: 400 },
+    )
   }
 
   const db = supabaseAdmin()
@@ -62,32 +86,46 @@ export async function POST(
     )
   }
 
-  const lastInboundMs = conv.last_inbound_at
-    ? Date.parse(conv.last_inbound_at)
-    : 0
-  if (!lastInboundMs || Date.now() - lastInboundMs >= WINDOW_24H_MS) {
-    return NextResponse.json(
-      {
-        error:
-          'The 24-hour customer service window is closed. A WhatsApp template message is required to re-initiate.',
-        code: 'window_24h_closed',
-      },
-      { status: 422 },
-    )
+  // Enforce Meta's 24-hour customer service window ONLY for non-template replies.
+  if (messageType === 'text') {
+    const lastInboundMs = conv.last_inbound_at
+      ? Date.parse(conv.last_inbound_at)
+      : 0
+    if (!lastInboundMs || Date.now() - lastInboundMs >= WINDOW_24H_MS) {
+      return NextResponse.json(
+        {
+          error:
+            'The 24-hour customer service window is closed. A WhatsApp template message is required to re-initiate.',
+          code: 'window_24h_closed',
+        },
+        { status: 422 },
+      )
+    }
   }
 
   try {
     const auditUserId = await resolveAuditUserId(db, account.id)
-    const result = await sendMessageToConversation(db, account.id, {
-      conversationId,
-      messageType: 'text',
-      contentText: text,
-      senderId: auditUserId,
-    })
+    const result =
+      messageType === 'template'
+        ? await sendMessageToConversation(db, account.id, {
+            conversationId,
+            messageType: 'template',
+            templateName,
+            templateLanguage,
+            templateParams,
+            senderId: auditUserId,
+          })
+        : await sendMessageToConversation(db, account.id, {
+            conversationId,
+            messageType: 'text',
+            contentText: text,
+            senderId: auditUserId,
+          })
 
     return NextResponse.json(
       {
         sent: true,
+        message_type: messageType,
         message_id: result.messageId,
         whatsapp_message_id: result.whatsappMessageId,
       },

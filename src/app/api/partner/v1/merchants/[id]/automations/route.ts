@@ -10,7 +10,7 @@ type Params = { params: Promise<{ id: string }> }
 
 /**
  * GET /api/partner/v1/merchants/[id]/automations
- * Lists automations for inside-BALLX Automations tab.
+ * Lists automations along with their primary reply message (`reply_text`).
  */
 export async function GET(request: Request, { params }: Params) {
   const auth = authenticatePartnerRequest(request)
@@ -31,18 +31,41 @@ export async function GET(request: Request, { params }: Params) {
     .limit(50)
 
   if (error) {
-    return NextResponse.json(
-      { error: 'Failed to list automations.' },
-      { status: 500 },
-    )
+    return NextResponse.json({ error: 'Failed to list automations.' }, { status: 500 })
   }
 
-  return NextResponse.json({ automations: data ?? [] })
+  const rows = (data ?? []) as Array<Record<string, unknown>>
+  const ids = rows.map((r) => String(r.id))
+  const replyMap = new Map<string, string>()
+
+  if (ids.length > 0) {
+    const { data: steps } = await db
+      .from('automation_steps')
+      .select('automation_id, step_type, step_config')
+      .in('automation_id', ids)
+      .order('step_order', { ascending: true })
+
+    for (const s of (steps ?? []) as Array<{
+      automation_id: string
+      step_type: string
+      step_config: { message?: string } | null
+    }>) {
+      if (!replyMap.has(s.automation_id) && s.step_type === 'send_message' && s.step_config?.message) {
+        replyMap.set(s.automation_id, String(s.step_config.message))
+      }
+    }
+  }
+
+  const automations = rows.map((r) => ({
+    ...r,
+    reply_text: replyMap.get(String(r.id)) ?? '',
+  }))
+
+  return NextResponse.json({ automations })
 }
 
 /**
  * POST /api/partner/v1/merchants/[id]/automations
- * Creates a simple reply automation (welcome / keyword) directly from BALLX.
  */
 export async function POST(request: Request, { params }: Params) {
   const auth = authenticatePartnerRequest(request)
@@ -65,15 +88,11 @@ export async function POST(request: Request, { params }: Params) {
       ? body.trigger_type
       : 'keyword'
   const keyword = typeof body?.keyword === 'string' ? body.keyword.trim() : ''
-  const replyText =
-    typeof body?.reply_text === 'string' ? body.reply_text.trim() : ''
+  const replyText = typeof body?.reply_text === 'string' ? body.reply_text.trim() : ''
   const isActive = body?.is_active !== false
 
   if (!name || !replyText) {
-    return NextResponse.json(
-      { error: 'name and reply_text are required.' },
-      { status: 400 },
-    )
+    return NextResponse.json({ error: 'name and reply_text are required.' }, { status: 400 })
   }
   if (triggerType === 'keyword' && !keyword) {
     return NextResponse.json(
@@ -88,14 +107,19 @@ export async function POST(request: Request, { params }: Params) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
   if (account.partner_status !== 'active') {
-    return NextResponse.json(
-      { error: 'Active subscription required.' },
-      { status: 403 },
-    )
+    return NextResponse.json({ error: 'Active subscription required.' }, { status: 403 })
   }
 
   const triggerConfig =
-    triggerType === 'keyword' ? { keywords: [keyword], match: 'contains' } : {}
+    triggerType === 'keyword'
+      ? {
+          keywords: keyword
+            .split(',')
+            .map((k) => k.trim())
+            .filter(Boolean),
+          match: 'contains',
+        }
+      : {}
 
   const { data: created, error } = await db
     .from('automations')
@@ -112,10 +136,7 @@ export async function POST(request: Request, { params }: Params) {
     .single()
 
   if (error || !created) {
-    return NextResponse.json(
-      { error: 'Failed to create automation.' },
-      { status: 500 },
-    )
+    return NextResponse.json({ error: 'Failed to create automation.' }, { status: 500 })
   }
 
   const steps: BuilderStepInput[] = [
@@ -131,12 +152,12 @@ export async function POST(request: Request, { params }: Params) {
     console.warn('[partner/automations POST] insertSteps warning:', err)
   }
 
-  return NextResponse.json({ automation: created }, { status: 201 })
+  return NextResponse.json({ automation: { ...created, reply_text: replyText } }, { status: 201 })
 }
 
 /**
  * PATCH /api/partner/v1/merchants/[id]/automations
- * Toggles `is_active` for an automation belonging to the merchant workspace.
+ * Full edit + active/pause toggle for an automation.
  */
 export async function PATCH(request: Request, { params }: Params) {
   const auth = authenticatePartnerRequest(request)
@@ -145,16 +166,17 @@ export async function PATCH(request: Request, { params }: Params) {
   const { id } = await params
   const body = (await request.json().catch(() => null)) as {
     automation_id?: unknown
+    name?: unknown
+    trigger_type?: unknown
+    keyword?: unknown
+    reply_text?: unknown
     is_active?: unknown
   } | null
 
   const automationId =
     typeof body?.automation_id === 'string' ? body.automation_id.trim() : ''
-  if (!automationId || typeof body?.is_active !== 'boolean') {
-    return NextResponse.json(
-      { error: 'automation_id and boolean is_active are required.' },
-      { status: 400 },
-    )
+  if (!automationId) {
+    return NextResponse.json({ error: 'automation_id is required.' }, { status: 400 })
   }
 
   const db = supabaseAdmin()
@@ -163,29 +185,113 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
 
-  const { data: updated, error } = await db
+  const { data: existing } = await db
     .from('automations')
-    .update({
-      is_active: body.is_active,
-      updated_at: new Date().toISOString(),
-    })
+    .select('id, trigger_type')
     .eq('id', automationId)
     .eq('account_id', account.id)
-    .select('id, name, is_active')
     .maybeSingle()
 
-  if (error) {
-    return NextResponse.json(
-      { error: 'Failed to update automation.' },
-      { status: 500 },
-    )
-  }
-  if (!updated) {
-    return NextResponse.json(
-      { error: 'Automation not found.' },
-      { status: 404 },
-    )
+  if (!existing) {
+    return NextResponse.json({ error: 'Automation not found.' }, { status: 404 })
   }
 
-  return NextResponse.json({ automation: updated })
+  const patch: Record<string, unknown> = {
+    updated_at: new Date().toISOString(),
+  }
+
+  if (typeof body?.name === 'string' && body.name.trim()) {
+    patch.name = body.name.trim().slice(0, 120)
+  }
+  if (typeof body?.is_active === 'boolean') {
+    patch.is_active = body.is_active
+  }
+  const effectiveTrigger =
+    body?.trigger_type === 'first_message' ||
+    body?.trigger_type === 'keyword' ||
+    body?.trigger_type === 'any_message'
+      ? body.trigger_type
+      : null
+  if (effectiveTrigger) {
+    patch.trigger_type = effectiveTrigger
+  }
+  if (typeof body?.keyword === 'string') {
+    const kws = body.keyword
+      .split(',')
+      .map((k) => k.trim())
+      .filter(Boolean)
+    patch.trigger_config =
+      (effectiveTrigger ?? existing.trigger_type) === 'keyword'
+        ? { keywords: kws, match: 'contains' }
+        : {}
+  }
+
+  const { data: updated, error } = await db
+    .from('automations')
+    .update(patch)
+    .eq('id', automationId)
+    .eq('account_id', account.id)
+    .select('id, name, trigger_type, trigger_config, is_active, updated_at')
+    .single()
+
+  if (error || !updated) {
+    return NextResponse.json({ error: 'Failed to update automation.' }, { status: 500 })
+  }
+
+  let updatedReply: string | undefined
+  if (typeof body?.reply_text === 'string' && body.reply_text.trim()) {
+    updatedReply = body.reply_text.trim()
+    await db.from('automation_steps').delete().eq('automation_id', automationId)
+    await insertSteps(automationId, [
+      {
+        step_type: 'send_message',
+        step_config: { message: updatedReply },
+      },
+    ])
+  }
+
+  return NextResponse.json({
+    automation: {
+      ...updated,
+      ...(updatedReply !== undefined ? { reply_text: updatedReply } : {}),
+    },
+  })
+}
+
+/**
+ * DELETE /api/partner/v1/merchants/[id]/automations?automation_id=...
+ */
+export async function DELETE(request: Request, { params }: Params) {
+  const auth = authenticatePartnerRequest(request)
+  if (!auth.ok) return auth.response
+
+  const { id } = await params
+  const url = new URL(request.url)
+  let automationId = url.searchParams.get('automation_id')?.trim() ?? ''
+  if (!automationId) {
+    const body = (await request.json().catch(() => null)) as { automation_id?: unknown } | null
+    automationId = typeof body?.automation_id === 'string' ? body.automation_id.trim() : ''
+  }
+  if (!automationId) {
+    return NextResponse.json({ error: 'automation_id is required.' }, { status: 400 })
+  }
+
+  const db = supabaseAdmin()
+  const account = await resolvePartnerAccount(db, auth.partnerSource, id)
+  if (!account) {
+    return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
+  }
+
+  await db.from('automation_steps').delete().eq('automation_id', automationId)
+  const { error } = await db
+    .from('automations')
+    .delete()
+    .eq('id', automationId)
+    .eq('account_id', account.id)
+
+  if (error) {
+    return NextResponse.json({ error: 'Failed to delete automation.' }, { status: 500 })
+  }
+
+  return NextResponse.json({ deleted: true, automation_id: automationId })
 }

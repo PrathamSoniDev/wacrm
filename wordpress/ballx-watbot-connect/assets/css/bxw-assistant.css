@@ -1,195 +1,270 @@
 /* =====================================================================
- * BALLX WatBot Connect — Assistente BALLX Floating Chat Widget
- * Isolated bxw- prefix so Elementor/themes never break layout.
+ * BALLX WatBot Connect v4.0.0 — Assistente BALLX Floating Chat Widget
+ * Theme-proof #bxw-assistant-root specificity:
+ *   - Sell Tech + WatBot official logos in brand bar & header
+ *   - Exact 34px circle Close (x) & 38px circle Send buttons (never pills!)
+ *   - Crisp black #000000 "Continuar no WhatsApp" link on light green strip
+ *   - Circular progress indicator (.bxw-spinner-sm) while loading AI reply
+ *   - Preserves calc() spaces for valid minified CSS
  * ===================================================================== */
 
-.bxw-assistant-root {
+#bxw-assistant-root.bxw-assistant-root {
     position: fixed;
     right: 20px;
     bottom: 20px;
     right: calc(20px + env(safe-area-inset-right, 0px));
     bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     z-index: 99990;
-    font-family: var(--bxw-font);
+    font-family: var(--bxw-font, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 12px;
     box-sizing: border-box;
+    line-height: 1.4;
 }
 
-.bxw-assistant-root *,
-.bxw-assistant-root *::before,
-.bxw-assistant-root *::after {
+#bxw-assistant-root *,
+#bxw-assistant-root *::before,
+#bxw-assistant-root *::after {
     box-sizing: border-box;
 }
 
-#bxw-assistant-root .bxw-assistant-launcher {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 50px;
-    height: 50px;
-    padding: 0 18px 0 8px;
-    margin: 0;
-    border: 2px solid var(--bxw-gold);
-    border-radius: 999px;
-    background: var(--bxw-navy);
-    background-color: var(--bxw-navy);
-    color: #FFFFFF;
-    font-family: var(--bxw-font);
-    font-weight: 700;
-    font-size: 14px;
-    line-height: 1;
-    text-transform: none;
-    letter-spacing: normal;
-    cursor: pointer;
-    box-shadow: var(--bxw-shadow);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+#bxw-assistant-root button.bxw-assistant-launcher {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-height: 50px !important;
+    height: 50px !important;
+    width: auto !important;
+    padding: 0 18px 0 8px !important;
+    margin: 0 !important;
+    border: 2px solid #F4BB3B !important;
+    border-radius: 999px !important;
+    background: #0B1220 !important;
+    background-color: #0B1220 !important;
+    color: #FFFFFF !important;
+    font-family: var(--bxw-font, 'Inter', sans-serif) !important;
+    font-weight: 700 !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    cursor: pointer !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
-    #bxw-assistant-root .bxw-assistant-launcher:hover {
+    #bxw-assistant-root button.bxw-assistant-launcher:hover {
         transform: translateY(-2px);
-        background-color: var(--bxw-navy-soft);
-        color: #FFFFFF;
+        background-color: #162238 !important;
+        color: #FFFFFF !important;
     }
 }
 
-.bxw-launcher-badge {
+#bxw-assistant-root .bxw-launcher-badge {
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--bxw-gold), #FFD566);
-    color: var(--bxw-navy);
+    background: linear-gradient(135deg, #F4BB3B, #FFD566);
+    color: #0B1220;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 12px;
     font-weight: 800;
+    flex-shrink: 0;
 }
 
-.bxw-assistant-panel {
-    width: min(370px, calc(100vw - 24px));
-    height: min(540px, calc(100dvh - 110px));
-    border-radius: var(--bxw-radius-lg);
+#bxw-assistant-root .bxw-launcher-text {
+    color: #FFFFFF !important;
+}
+
+#bxw-assistant-root .bxw-assistant-panel {
+    width: min(378px, calc(100vw - 24px));
+    height: min(560px, calc(100dvh - 110px));
+    border-radius: 18px;
     overflow: hidden;
-    background: var(--bxw-surface);
-    border: 1.5px solid var(--bxw-line);
-    box-shadow: var(--bxw-shadow);
+    background: #F8FAFC;
+    border: 1.5px solid #24324D;
+    box-shadow: 0 20px 50px rgba(3, 7, 18, 0.48);
     display: none;
     flex-direction: column;
 }
 
-.bxw-assistant-root[data-open="true"] .bxw-assistant-panel {
+#bxw-assistant-root[data-open="true"] .bxw-assistant-panel {
     display: flex;
 }
 
-.bxw-assistant-header {
-    background: var(--bxw-navy);
+#bxw-assistant-root .bxw-assistant-header {
+    background: #0B1220;
     color: #FFFFFF;
-    padding: 14px 16px;
+    padding: 13px 15px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    flex-shrink: 0;
 }
 
-.bxw-assistant-header-main {
+#bxw-assistant-root .bxw-assistant-header-main {
     display: flex;
     align-items: center;
     gap: 10px;
     min-width: 0;
+    flex: 1 1 auto;
 }
 
-.bxw-assistant-avatar {
-    width: 34px;
-    height: 34px;
+#bxw-assistant-root .bxw-assistant-avatar {
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    background: var(--bxw-gold);
-    color: var(--bxw-navy);
-    font-weight: 800;
-    font-size: 15px;
+    background: #162238;
+    border: 1.5px solid #F4BB3B;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    overflow: hidden;
 }
 
-.bxw-assistant-titles {
+#bxw-assistant-root .bxw-assistant-avatar-img {
+    width: 24px !important;
+    height: 24px !important;
+    max-width: 24px !important;
+    object-fit: contain !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#bxw-assistant-root .bxw-assistant-titles {
     display: flex;
     flex-direction: column;
     min-width: 0;
 }
 
-.bxw-assistant-title {
+#bxw-assistant-root .bxw-assistant-title {
     font-size: 14px;
     font-weight: 700;
-    line-height: 1.2;
-    color: #FFFFFF;
+    line-height: 1.25;
+    color: #FFFFFF !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.bxw-assistant-subtitle {
+#bxw-assistant-root .bxw-assistant-subtitle {
     font-size: 11px;
-    color: #B9C4D8;
-    line-height: 1.2;
+    color: #CBD5E1 !important;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-#bxw-assistant-root .bxw-assistant-icon-btn {
-    border: none;
-    background: rgba(255, 255, 255, 0.14);
-    color: #FFFFFF;
-    width: 32px;
-    height: 32px;
-    min-height: 32px;
-    padding: 0;
-    margin: 0;
-    border-radius: 50%;
-    font-size: 20px;
-    line-height: 1;
-    cursor: pointer;
+/* Theme-proof exact 34x34 circular Close button */
+#bxw-assistant-root button.bxw-assistant-icon-btn {
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    background-color: rgba(255, 255, 255, 0.14) !important;
+    color: #FFFFFF !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    flex: 0 0 34px !important;
+    box-shadow: none !important;
+    text-transform: none !important;
+    line-height: 1 !important;
+    transition: background-color 0.15s ease !important;
+}
+
+#bxw-assistant-root button.bxw-assistant-icon-btn:hover,
+#bxw-assistant-root button.bxw-assistant-icon-btn:focus-visible {
+    background: rgba(244, 187, 59, 0.28) !important;
+    background-color: rgba(244, 187, 59, 0.28) !important;
+    border-color: #F4BB3B !important;
+    color: #FFFFFF !important;
+    outline: none !important;
+}
+
+#bxw-assistant-root button.bxw-assistant-icon-btn svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    stroke: #FFFFFF;
+}
+
+/* Official Sell Tech + WatBot dual-logo bar */
+#bxw-assistant-root .bxw-assistant-brandbar {
+    background: #111B2E;
+    border-bottom: 1px solid #24324D;
+    padding: 6px 12px;
+    text-align: center;
     flex-shrink: 0;
 }
 
-.bxw-assistant-brandbar {
-    background: var(--bxw-navy-soft);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 5px 14px;
-    text-align: center;
+#bxw-assistant-root a.bxw-assistant-brandlink,
+#bxw-assistant-root a.bxw-assistant-brandlink:hover,
+#bxw-assistant-root a.bxw-assistant-brandlink:visited {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    color: #E2E8F0 !important;
+    text-decoration: none !important;
 }
 
-.bxw-assistant-brandlink {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    color: #D2DCEB;
-    text-decoration: none;
+#bxw-assistant-root .bxw-brand-logo {
+    width: 17px !important;
+    height: 17px !important;
+    max-width: 17px !important;
+    object-fit: contain !important;
+    border-radius: 4px !important;
+    display: inline-block !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
-.bxw-assistant-brandlink strong {
-    color: var(--bxw-emerald);
+#bxw-assistant-root .bxw-brand-text strong {
+    color: #F4BB3B !important;
+    font-weight: 700 !important;
 }
 
-.bxw-brand-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--bxw-emerald);
+#bxw-assistant-root .bxw-brand-watbot {
+    color: #4ADE80 !important;
+    font-weight: 700 !important;
 }
 
-.bxw-assistant-messages {
-    flex: 1;
+#bxw-assistant-root .bxw-brand-sep {
+    color: #64748B !important;
+}
+
+#bxw-assistant-root .bxw-assistant-messages {
+    flex: 1 1 auto;
     overflow-y: auto;
     padding: 14px;
-    background: var(--bxw-bg);
+    background: #F1F5F9;
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-.bxw-msg {
-    max-width: 85%;
+#bxw-assistant-root .bxw-msg {
+    max-width: 86%;
     padding: 10px 13px;
     border-radius: 14px;
     font-size: 13.5px;
@@ -198,111 +273,173 @@
     word-break: break-word;
 }
 
-.bxw-msg-bot {
+#bxw-assistant-root .bxw-msg-bot {
     align-self: flex-start;
     background: #FFFFFF;
-    color: var(--bxw-text);
-    border: 1px solid var(--bxw-line);
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1;
     border-bottom-left-radius: 4px;
 }
 
-.bxw-msg-user {
+#bxw-assistant-root .bxw-msg-user {
     align-self: flex-end;
-    background: var(--bxw-navy);
-    color: #FFFFFF;
+    background: #0B1220;
+    color: #FFFFFF !important;
     border-bottom-right-radius: 4px;
 }
 
-.bxw-msg-error {
+#bxw-assistant-root .bxw-msg-error {
     background: #FEF2F2;
-    border-color: #FECACA;
-    color: #991B1B;
+    border-color: #FCA5A5;
+    color: #991B1B !important;
 }
 
-.bxw-assistant-wa-strip {
-    background: #ECFDF5;
-    border-top: 1px solid #A7F3D0;
-    padding: 7px 14px;
-    text-align: center;
+#bxw-assistant-root .bxw-msg-thinking {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #334155 !important;
 }
 
-.bxw-assistant-wa-link {
-    font-size: 12px;
-    font-weight: 700;
-    color: #065F46;
-    text-decoration: none;
+/* Circular loading spinner */
+@keyframes bxw-spin {
+    to { transform: rotate(360deg); }
 }
 
-.bxw-assistant-form {
+#bxw-assistant-root .bxw-spinner-sm {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2.5px solid #CBD5E1;
+    border-top-color: #16A34A;
+    border-radius: 50%;
+    animation: bxw-spin 0.75s linear infinite;
+    flex-shrink: 0;
+}
+
+/* High-contrast BLACK text "Continuar no WhatsApp" strip */
+#bxw-assistant-root .bxw-assistant-wa-strip {
+    background: #DCFCE7 !important;
+    border-top: 1px solid #86EFAC !important;
+    padding: 8px 14px !important;
+    text-align: center !important;
+    flex-shrink: 0;
+}
+
+#bxw-assistant-root a.bxw-assistant-wa-link,
+#bxw-assistant-root a.bxw-assistant-wa-link:hover,
+#bxw-assistant-root a.bxw-assistant-wa-link:visited,
+#bxw-assistant-root a.bxw-assistant-wa-link:focus,
+#bxw-assistant-root .bxw-msg-handoff a,
+#bxw-assistant-root .bxw-msg-handoff a:hover,
+#bxw-assistant-root .bxw-msg-handoff a:visited {
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+    text-decoration: none !important;
+    opacity: 1 !important;
+}
+
+#bxw-assistant-root a.bxw-assistant-wa-link:hover {
+    text-decoration: underline !important;
+}
+
+#bxw-assistant-root .bxw-assistant-form {
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 10px 12px;
     background: #FFFFFF;
-    border-top: 1px solid var(--bxw-line);
-}
-
-.bxw-msg-handoff a {
-    color: var(--bxw-whatsapp);
-    font-weight: 700;
-    text-decoration: none;
-}
-
-#bxw-assistant-root .bxw-assistant-input {
-    flex: 1;
-    min-width: 0;
-    height: 40px;
-    border: 1px solid var(--bxw-line);
-    border-radius: 999px;
-    padding: 0 14px;
-    margin: 0;
-    font-size: 13.5px;
-    line-height: 1.2;
-    color: var(--bxw-text);
-    background: #F8FAFC;
-    box-shadow: none;
-    outline: none;
-}
-
-#bxw-assistant-root .bxw-assistant-input:focus {
-    border-color: var(--bxw-emerald);
-}
-
-#bxw-assistant-root .bxw-assistant-send {
-    width: 40px;
-    height: 40px;
-    min-height: 40px;
-    padding: 0;
-    margin: 0;
-    border-radius: 50%;
-    border: none;
-    background: var(--bxw-gold);
-    background-color: var(--bxw-gold);
-    color: var(--bxw-navy);
-    font-weight: 800;
-    font-size: 15px;
-    line-height: 1;
-    cursor: pointer;
+    border-top: 1px solid #CBD5E1;
     flex-shrink: 0;
 }
 
-.bxw-assistant-send:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
+#bxw-assistant-root input.bxw-assistant-input {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 999px !important;
+    padding: 0 14px !important;
+    margin: 0 !important;
+    font-size: 13.5px !important;
+    line-height: 1.2 !important;
+    color: #0B1220 !important;
+    background: #F8FAFC !important;
+    background-color: #F8FAFC !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+#bxw-assistant-root input.bxw-assistant-input::placeholder {
+    color: #64748B !important;
+    opacity: 1 !important;
+}
+
+#bxw-assistant-root input.bxw-assistant-input:focus {
+    border-color: #16A34A !important;
+}
+
+/* Theme-proof exact 38x38 circular Send button */
+#bxw-assistant-root button.bxw-assistant-send {
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    border: none !important;
+    background: #F4BB3B !important;
+    background-color: #F4BB3B !important;
+    color: #0B1220 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    flex: 0 0 38px !important;
+    box-shadow: none !important;
+    line-height: 1 !important;
+    transition: background-color 0.15s ease, transform 0.15s ease !important;
+}
+
+#bxw-assistant-root button.bxw-assistant-send:hover:not(:disabled),
+#bxw-assistant-root button.bxw-assistant-send:focus-visible:not(:disabled) {
+    background: #FFD05B !important;
+    background-color: #FFD05B !important;
+    color: #0B1220 !important;
+    outline: none !important;
+}
+
+#bxw-assistant-root button.bxw-assistant-send svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    stroke: #0B1220;
+}
+
+#bxw-assistant-root button.bxw-assistant-send:disabled {
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
 }
 
 @media (max-width: 480px) {
-    .bxw-assistant-root {
+    #bxw-assistant-root.bxw-assistant-root {
+        right: 12px;
+        bottom: 12px;
         right: calc(12px + env(safe-area-inset-right, 0px));
         bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     }
-    .bxw-launcher-text {
+    #bxw-assistant-root .bxw-launcher-text {
         display: none;
     }
-    #bxw-assistant-root .bxw-assistant-launcher {
-        padding: 6px;
-        min-height: 50px;
-        width: 50px;
-        justify-content: center;
+    #bxw-assistant-root button.bxw-assistant-launcher {
+        padding: 6px !important;
+        min-height: 50px !important;
+        width: 50px !important;
+        justify-content: center !important;
     }
 }

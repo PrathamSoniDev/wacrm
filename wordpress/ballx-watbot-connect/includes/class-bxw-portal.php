@@ -1,16 +1,18 @@
 <?php
 /**
- * Unified 100% Native Inside-BALLX Multi-Role Portal ("Mouth") — v3.0.0.
+ * Unified 100% Native Inside-BALLX Multi-Role Portal ("Mouth") — v4.0.0.
  *
- * Key upgrades in v3.0.0:
- *   - Wrapped in #bxw-portal-root with native BALLX Dark & Gold UI (zero invisible text).
- *   - Mercado Pago / WooCommerce subscription gate enforced on UI AND EVERY AJAX endpoint.
- *   - ZERO redirects to the WatBot website: Inbox, CRM, Leads, Templates, Campaigns,
- *     Automations, Gemini AI config, FAQ, PDF/Word uploads, Analytics, and WhatsApp
- *     connection ALL execute natively inside BALLX via authenticated API/Webhook bridges!
- *   - Direct Cloud API WhatsApp connection option (zero Facebook popup/dropdown) +
- *     popup-isolated Meta Embedded Signup option with single-tenant ownership protection.
- *   - Full Mouth & Ear hook/filter contract preserved for BALLX Menu da Conta.
+ * Full WatBot Parity Inside BALLX:
+ *   - 8 native tabs matching WatBot: dashboard, inbox, contacts, pipelines,
+ *     broadcasts, automations, ai, settings (plus legacy aliases overview, crm,
+ *     campanhas, automacoes, ia, whatsapp).
+ *   - Mercado Pago / WooCommerce subscription gate enforced on UI AND EVERY AJAX action.
+ *   - Strict WhatsApp connected toggle: hides all setup forms when connected and shows
+ *     only connected account metadata + Disconnect button.
+ *   - 24-hour expired-window Templates re-engagement modal + AI Draft in Inbox.
+ *   - Full CRUD across Contacts, Tags, Custom Fields, Pipelines, Deals, Templates,
+ *     Broadcasts, Automations, AI Agents/FAQ/Docs, and Settings.
+ *   - Zero external redirects to WatBot; Mouth & Ear hooks preserved for BALLX Menu da Conta.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,39 +37,66 @@ class BXW_Portal {
 
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'maybe_enqueue_assets' ], 25 );
 
-		// WooCommerce Minha Conta endpoint (always registered).
 		add_action( 'init', [ __CLASS__, 'register_account_endpoint' ], 20 );
 		add_filter( 'woocommerce_get_query_vars', [ __CLASS__, 'add_wc_query_var' ] );
 		add_filter( 'woocommerce_account_menu_items', [ __CLASS__, 'maybe_add_account_menu_item' ], 40 );
 		add_action( 'woocommerce_account_' . self::get_endpoint() . '_endpoint', [ __CLASS__, 'render_account_endpoint' ] );
 		add_action( 'init', [ __CLASS__, 'maybe_flush_rewrite' ], 99 );
 
-		// Authenticated, subscription-gated native merchant AJAX APIs (zero redirects to WatBot).
+		// Authenticated, subscription-gated native merchant AJAX APIs (full v4 CRUD parity).
 		$actions = [
-			'bxw_connect_watbot'        => 'handle_ajax_connect',
-			'bxw_portal_analytics'      => 'ajax_analytics',
-			'bxw_portal_wa_status'      => 'ajax_wa_status',
-			'bxw_portal_wa_direct'      => 'ajax_wa_direct',
-			'bxw_portal_wa_embedded'    => 'ajax_wa_embedded',
-			'bxw_portal_wa_disconnect'  => 'ajax_wa_disconnect',
-			'bxw_portal_conversations'  => 'ajax_conversations',
-			'bxw_portal_messages'       => 'ajax_messages',
-			'bxw_portal_send_message'   => 'ajax_send_message',
-			'bxw_portal_leads'          => 'ajax_leads',
-			'bxw_portal_lead_update'    => 'ajax_lead_update',
-			'bxw_portal_export'         => 'ajax_export',
-			'bxw_portal_templates'      => 'ajax_templates',
-			'bxw_portal_broadcasts'     => 'ajax_broadcasts',
-			'bxw_portal_broadcast_send' => 'ajax_broadcast_send',
-			'bxw_portal_automations'    => 'ajax_automations',
-			'bxw_portal_auto_create'    => 'ajax_automation_create',
-			'bxw_portal_auto_toggle'    => 'ajax_automation_toggle',
-			'bxw_portal_ai_get'         => 'ajax_ai_get',
-			'bxw_portal_ai_save'        => 'ajax_ai_save',
-			'bxw_portal_kb_list'        => 'ajax_kb_list',
-			'bxw_portal_kb_save'        => 'ajax_kb_save',
-			'bxw_portal_kb_delete'      => 'ajax_kb_delete',
-			'bxw_portal_kb_upload'      => 'ajax_kb_upload',
+			'bxw_connect_watbot'            => 'handle_ajax_connect',
+			'bxw_portal_analytics'          => 'ajax_analytics',
+			'bxw_portal_wa_status'          => 'ajax_wa_status',
+			'bxw_portal_wa_direct'          => 'ajax_wa_direct',
+			'bxw_portal_wa_embedded'        => 'ajax_wa_embedded',
+			'bxw_portal_wa_disconnect'      => 'ajax_wa_disconnect',
+			'bxw_portal_conversations'      => 'ajax_conversations',
+			'bxw_portal_messages'           => 'ajax_messages',
+			'bxw_portal_conv_update'        => 'ajax_conv_update',
+			'bxw_portal_send_message'       => 'ajax_send_message',
+			'bxw_portal_send_template'      => 'ajax_send_template',
+			'bxw_portal_ai_draft'           => 'ajax_ai_draft',
+			'bxw_portal_leads'              => 'ajax_leads',
+			'bxw_portal_lead_create'        => 'ajax_lead_create',
+			'bxw_portal_lead_import'        => 'ajax_lead_import',
+			'bxw_portal_lead_update'        => 'ajax_lead_update',
+			'bxw_portal_lead_delete'        => 'ajax_lead_delete',
+			'bxw_portal_tags'               => 'ajax_tags',
+			'bxw_portal_tag_create'         => 'ajax_tag_create',
+			'bxw_portal_tag_delete'         => 'ajax_tag_delete',
+			'bxw_portal_custom_fields'      => 'ajax_custom_fields',
+			'bxw_portal_field_create'       => 'ajax_field_create',
+			'bxw_portal_field_delete'       => 'ajax_field_delete',
+			'bxw_portal_export'             => 'ajax_export',
+			'bxw_portal_pipelines'          => 'ajax_pipelines',
+			'bxw_portal_pipeline_create'    => 'ajax_pipeline_create',
+			'bxw_portal_pipeline_update'    => 'ajax_pipeline_update',
+			'bxw_portal_pipeline_delete'    => 'ajax_pipeline_delete',
+			'bxw_portal_deal_create'        => 'ajax_deal_create',
+			'bxw_portal_deal_update'        => 'ajax_deal_update',
+			'bxw_portal_deal_delete'        => 'ajax_deal_delete',
+			'bxw_portal_templates'          => 'ajax_templates',
+			'bxw_portal_template_sync'      => 'ajax_template_sync',
+			'bxw_portal_template_create'    => 'ajax_template_create',
+			'bxw_portal_template_delete'    => 'ajax_template_delete',
+			'bxw_portal_broadcasts'         => 'ajax_broadcasts',
+			'bxw_portal_broadcast_send'     => 'ajax_broadcast_send',
+			'bxw_portal_broadcast_delete'   => 'ajax_broadcast_delete',
+			'bxw_portal_automations'        => 'ajax_automations',
+			'bxw_portal_auto_create'        => 'ajax_automation_create',
+			'bxw_portal_auto_update'        => 'ajax_automation_update',
+			'bxw_portal_auto_toggle'        => 'ajax_automation_toggle',
+			'bxw_portal_auto_delete'        => 'ajax_automation_delete',
+			'bxw_portal_ai_get'             => 'ajax_ai_get',
+			'bxw_portal_ai_save'            => 'ajax_ai_save',
+			'bxw_portal_kb_list'            => 'ajax_kb_list',
+			'bxw_portal_kb_save'            => 'ajax_kb_save',
+			'bxw_portal_kb_update'          => 'ajax_kb_update',
+			'bxw_portal_kb_delete'          => 'ajax_kb_delete',
+			'bxw_portal_kb_upload'          => 'ajax_kb_upload',
+			'bxw_portal_settings_get'       => 'ajax_settings_get',
+			'bxw_portal_settings_save'      => 'ajax_settings_save',
 		];
 		foreach ( $actions as $hook => $method ) {
 			add_action( 'wp_ajax_' . $hook, [ __CLASS__, $method ] );
@@ -160,81 +189,43 @@ class BXW_Portal {
 		if ( ! is_user_logged_in() || ! is_array( $items ) ) {
 			return $items;
 		}
-		$user_id      = get_current_user_id();
-		$auto_enabled = ( '1' === BXW_Settings::get( 'auto_register_account_menu', '1' ) );
-		$should_add   = (bool) apply_filters( 'ballx_watbot_register_account_menu', $auto_enabled, $user_id );
-
-		if ( ! $should_add || ! self::user_can_access( $user_id, 'my_account' ) ) {
+		$auto_register = ( '1' === BXW_Settings::get( 'auto_register_account_menu', '1' ) );
+		if ( ! apply_filters( 'ballx_watbot_register_account_menu', $auto_register ) ) {
 			return $items;
 		}
-
-		$default_item = [
-			'slug'  => self::get_endpoint(),
-			'label' => __( 'WhatsApp Pro & IA', 'ballx-watbot-connect' ),
-		];
-		$item         = apply_filters( 'ballx_watbot_account_menu_item', $default_item, $user_id );
-		if ( false === $item || empty( $item ) ) {
+		$user_id = get_current_user_id();
+		if ( ! self::user_can_access( $user_id, 'my_account' ) ) {
 			return $items;
 		}
-
-		$slug     = is_array( $item ) && ! empty( $item['slug'] ) ? sanitize_key( $item['slug'] ) : self::get_endpoint();
-		$label    = is_array( $item ) && isset( $item['label'] ) ? (string) $item['label'] : (string) $item;
-		$updated  = [];
-		$inserted = false;
-		foreach ( $items as $key => $val ) {
-			if ( 'customer-logout' === $key && ! $inserted ) {
-				$updated[ $slug ] = $label;
-				$inserted         = true;
+		$ep = self::get_endpoint();
+		if ( isset( $items[ $ep ] ) ) {
+			return $items;
+		}
+		$label = __( 'WhatsApp Pro & IA', 'ballx-watbot-connect' );
+		$out   = [];
+		$added = false;
+		foreach ( $items as $key => $title ) {
+			if ( 'customer-logout' === $key && ! $added ) {
+				$out[ $ep ] = $label;
+				$added      = true;
 			}
-			$updated[ $key ] = $val;
+			$out[ $key ] = $title;
 		}
-		if ( ! $inserted ) {
-			$updated[ $slug ] = $label;
+		if ( ! $added ) {
+			$out[ $ep ] = $label;
 		}
-		return $updated;
+		return $out;
 	}
 
-	public static function maybe_enqueue_assets() {
-		global $wp_query;
-		$ep            = self::get_endpoint();
-		$is_endpoint   = $wp_query && isset( $wp_query->query_vars[ $ep ] );
-		$has_shortcode = false;
-		if ( is_singular() ) {
-			$post          = get_post();
-			$content       = $post ? (string) $post->post_content : '';
-			$has_shortcode = has_shortcode( $content, 'ballx_watbot_connect' ) || has_shortcode( $content, 'ballx_watbot_panel' );
-		}
-		if ( $is_endpoint || $has_shortcode ) {
-			self::enqueue_portal_assets();
-		}
-	}
-
-	public static function enqueue_portal_assets() {
-		wp_enqueue_style( 'bxw-tokens' );
-		wp_enqueue_style( 'bxw-dokan' );
-		wp_enqueue_script( 'bxw-dokan', '', [], BXW_VERSION, true );
-		wp_localize_script(
-			'bxw-dokan',
-			'BXW_DOKAN_CFG',
-			[
-				'ajaxUrl' => esc_url_raw( admin_url( 'admin-ajax.php' ) ),
-				'nonce'   => wp_create_nonce( self::NONCE_ACTION ),
-			]
-		);
-	}
-
-	/* =====================================================================
-	 * INÍCIO BLOCO 2 — DADOS E GUARDAS DE ASSINATURA (START BLOCK 2)
-	 * ===================================================================== */
 	public static function get_merchant_record( $user_id ) {
 		$user_id = (int) $user_id;
 		if ( 0 >= $user_id ) {
 			return null;
 		}
-		$cache_key = 'bxw_merchant_user_' . $user_id;
-		$cached    = wp_cache_get( $cache_key, 'bxw' );
+		$ck     = 'bxw_merchant_user_' . $user_id;
+		$cached = wp_cache_get( $ck, 'bxw' );
 		if ( false !== $cached ) {
-			return $cached;
+			return is_array( $cached ) ? $cached : null;
 		}
 		global $wpdb;
 		$table = BXW_Utils::allowed_table( BXW_Activator::merchants_table() );
@@ -242,19 +233,62 @@ class BXW_Portal {
 			return null;
 		}
 		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE wp_user_id = %d LIMIT 1', $table, $user_id ), ARRAY_A );
-		wp_cache_set( $cache_key, $row, 'bxw', 60 );
-		return $row;
+		$val = is_array( $row ) ? $row : null;
+		wp_cache_set( $ck, null === $val ? 'none' : $val, 'bxw', 30 );
+		return $val;
 	}
 
-	public static function get_merchant_status( $user_id ) {
-		$record = self::get_merchant_record( $user_id );
-		return [
-			'provisioned'         => ! empty( $record ),
-			'subscription_active' => BXW_Subscription::has_active_subscription( $user_id ),
-			'whatsapp_connected'  => ! empty( $record['whatsapp_connected'] ),
-			'display_phone'       => ! empty( $record['display_phone'] ) ? (string) $record['display_phone'] : '',
-			'plan'                => ! empty( $record['plan'] ) ? (string) $record['plan'] : '',
+	public static function normalize_tab_slug( $raw_tab ) {
+		$map = [
+			'overview'   => 'dashboard',
+			'crm'        => 'contacts',
+			'campanhas'  => 'broadcasts',
+			'automacoes' => 'automations',
+			'ia'         => 'ai',
+			'whatsapp'   => 'settings',
 		];
+		$slug = sanitize_key( (string) $raw_tab );
+		return isset( $map[ $slug ] ) ? $map[ $slug ] : $slug;
+	}
+
+	public static function maybe_enqueue_assets() {
+		$ep = self::get_endpoint();
+		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( $ep ) ) {
+			self::enqueue_portal_assets();
+			return;
+		}
+		global $post;
+		if ( is_object( $post ) && isset( $post->post_content ) ) {
+			if ( has_shortcode( $post->post_content, 'ballx_watbot_connect' ) || has_shortcode( $post->post_content, 'ballx_watbot_panel' ) ) {
+				self::enqueue_portal_assets();
+			}
+		}
+	}
+
+	public static function enqueue_portal_assets() {
+		wp_enqueue_style( 'bxw-tokens' );
+		wp_enqueue_style( 'bxw-dokan' );
+		wp_enqueue_script( 'bxw-dokan', '', [], BXW_VERSION, true );
+
+		$user_id  = get_current_user_id();
+		$merchant = $user_id ? self::get_merchant_record( $user_id ) : null;
+		$sub_exp  = $merchant && ! empty( $merchant['subscription_expires_at'] ) ? (string) $merchant['subscription_expires_at'] : '';
+		$sub_plan = $merchant && ! empty( $merchant['plan'] ) ? (string) $merchant['plan'] : 'founders';
+
+		wp_localize_script(
+			'bxw-dokan',
+			'BXW_PORTAL_CFG',
+			[
+				'ajaxUrl'      => esc_url_raw( admin_url( 'admin-ajax.php' ) ),
+				'nonce'        => wp_create_nonce( self::NONCE_ACTION ),
+				'baseUrl'      => esc_url_raw( self::get_url( 'auto', $user_id ) ),
+				'subscribed'   => BXW_Subscription::has_active_subscription( $user_id ),
+				'subExpiresAt' => $sub_exp,
+				'subPlan'      => $sub_plan,
+				'userName'     => is_user_logged_in() ? wp_get_current_user()->display_name : '',
+				'userEmail'    => is_user_logged_in() ? wp_get_current_user()->user_email : '',
+			]
+		);
 	}
 
 	private static function require_subscribed_merchant() {
@@ -263,20 +297,17 @@ class BXW_Portal {
 			wp_send_json_error( [ 'message' => __( 'Faça login na sua conta BALLX.', 'ballx-watbot-connect' ) ], 401 );
 		}
 		if ( false === check_ajax_referer( self::NONCE_ACTION, 'nonce', false ) ) {
-			wp_send_json_error( [ 'message' => __( 'Sessão expirada. Atualize a página.', 'ballx-watbot-connect' ) ], 403 );
+			wp_send_json_error( [ 'message' => __( 'Sessão expirada. Recarregue a página.', 'ballx-watbot-connect' ) ], 403 );
 		}
 		$user_id = get_current_user_id();
 		if ( ! BXW_Subscription::has_active_subscription( $user_id ) ) {
 			wp_send_json_error(
 				[
-					'message' => __( 'Assinatura ativa do Plano Fundador (Mercado Pago) necessária para usar este recurso.', 'ballx-watbot-connect' ),
+					'message' => __( 'Assinatura ativa do Mercado Pago necessária para usar o WhatsApp Pro.', 'ballx-watbot-connect' ),
 					'code'    => 'subscription_required',
 				],
 				402
 			);
-		}
-		if ( ! BXW_API_Client::is_configured() ) {
-			wp_send_json_error( [ 'message' => __( 'A integração WatBot ainda não está configurada pelo administrador.', 'ballx-watbot-connect' ) ], 503 );
 		}
 		return [ $user_id, 'wp-' . $user_id ];
 	}
@@ -287,51 +318,39 @@ class BXW_Portal {
 			$status = is_array( $data ) && ! empty( $data['status'] ) ? (int) $data['status'] : 502;
 			wp_send_json_error( [ 'message' => $res->get_error_message() ], ( 400 <= $status && 600 > $status ) ? $status : 502 );
 		}
-		wp_send_json_success( is_array( $res ) ? $res : [] );
+		wp_send_json_success( $res );
 	}
-	/* ===== FIM BLOCO 2 — DADOS E GUARDAS DE ASSINATURA (END BLOCK 2) ===== */
 
-
-	/* =====================================================================
-	 * INÍCIO BLOCO 3 — HANDLERS AJAX NATIVOS (START BLOCK 3 — NATIVE API)
-	 * Zero redirects to WatBot website!
-	 * ===================================================================== */
 	public static function handle_ajax_connect() {
-		list( $user_id, $ext_id ) = self::require_subscribed_merchant();
-		$user                     = get_userdata( $user_id );
-		$res                      = self::connect_user( $user, 'dashboard', self::get_url( 'auto', $user_id ) );
-		self::respond( $res );
-	}
-
-	public static function connect_user( WP_User $user, $flow = 'dashboard', $return_url = '', $redirect_path = '/dashboard', $context = 'auto' ) {
-		if ( ! BXW_Subscription::has_active_subscription( $user->ID ) ) {
-			return new WP_Error( 'bxw_subscription_required', __( 'Assine o Plano Fundador via Mercado Pago para ativar o WatBot.', 'ballx-watbot-connect' ), [ 'status' => 402 ] );
-		}
-		$external_id = 'wp-' . (int) $user->ID;
-		$ai_limit    = (int) BXW_Settings::get( 'plan_included_ai_replies', 1000 );
-		$res         = BXW_API_Client::provision_merchant(
+		list( $user_id, $external_id ) = self::require_subscribed_merchant();
+		$user                          = wp_get_current_user();
+		$ai_limit                      = (int) BXW_Settings::get( 'plan_included_ai_replies', 1000 );
+		$res                           = BXW_API_Client::provision_merchant(
 			[
 				'external_merchant_id'   => $external_id,
 				'email'                  => (string) $user->user_email,
 				'business_name'          => sanitize_text_field( $user->display_name ? $user->display_name : $user->user_login ),
 				'full_name'              => sanitize_text_field( $user->display_name ? $user->display_name : $user->user_login ),
 				'ballx_username'         => sanitize_user( $user->user_login, true ),
-				'phone'                  => BXW_Utils::get_user_verified_phone( $user->ID ),
+				'phone'                  => BXW_Utils::get_user_verified_phone( $user_id ),
 				'plan'                   => 'founders',
 				'ai_monthly_reply_limit' => 0 < $ai_limit ? $ai_limit : 1000,
 				'locale'                 => 'pt',
 			],
 			'ensure-' . $external_id . '-' . gmdate( 'YmdH' )
 		);
-		return $res;
+		self::respond( $res );
 	}
 
+	/* Dashboard */
 	public static function ajax_analytics() {
 		list( , $ext_id ) = self::require_subscribed_merchant();
 		$force            = isset( $_POST['force'] ) && '1' === sanitize_key( wp_unslash( $_POST['force'] ) );
-		self::respond( BXW_API_Client::get_analytics( $ext_id, $force ) );
+		$range            = isset( $_POST['range'] ) ? (int) $_POST['range'] : 7;
+		self::respond( BXW_API_Client::get_analytics( $ext_id, $force, $range ) );
 	}
 
+	/* WhatsApp Connection */
 	public static function ajax_wa_status() {
 		list( , $ext_id ) = self::require_subscribed_merchant();
 		$force            = isset( $_POST['force'] ) && '1' === sanitize_key( wp_unslash( $_POST['force'] ) );
@@ -343,27 +362,12 @@ class BXW_Portal {
 		$phone_number_id          = isset( $_POST['phone_number_id'] ) ? sanitize_text_field( wp_unslash( $_POST['phone_number_id'] ) ) : '';
 		$waba_id                  = isset( $_POST['waba_id'] ) ? sanitize_text_field( wp_unslash( $_POST['waba_id'] ) ) : '';
 		$access_token             = isset( $_POST['access_token'] ) ? trim( (string) wp_unslash( $_POST['access_token'] ) ) : '';
-
 		if ( '' === $phone_number_id || '' === $waba_id || '' === $access_token ) {
 			wp_send_json_error( [ 'message' => __( 'Preencha Phone Number ID, WABA ID e Access Token.', 'ballx-watbot-connect' ) ], 400 );
 		}
-
 		$res = BXW_API_Client::connect_whatsapp_direct( $ext_id, $phone_number_id, $waba_id, $access_token );
 		if ( ! is_wp_error( $res ) && ! empty( $res['connected'] ) ) {
-			global $wpdb;
-			$table = BXW_Utils::allowed_table( BXW_Activator::merchants_table() );
-			if ( '' !== $table ) {
-				$wpdb->update(
-					$table,
-					[
-						'whatsapp_connected' => 1,
-						'display_phone'      => sanitize_text_field( (string) ( $res['display_phone_number'] ?? '' ) ),
-						'updated_at'         => current_time( 'mysql' ),
-					],
-					[ 'external_merchant_id' => $ext_id ]
-				);
-				wp_cache_delete( 'bxw_merchant_user_' . $user_id, 'bxw' );
-			}
+			self::set_local_wa_flag( $user_id, $ext_id, 1, (string) ( $res['display_phone_number'] ?? '' ) );
 		}
 		self::respond( $res );
 	}
@@ -371,7 +375,7 @@ class BXW_Portal {
 	public static function ajax_wa_embedded() {
 		list( $user_id, $ext_id ) = self::require_subscribed_merchant();
 		$context                  = isset( $_POST['context'] ) ? sanitize_key( wp_unslash( $_POST['context'] ) ) : 'my_account';
-		$return_url               = (string) apply_filters( 'ballx_watbot_connect_return_url', add_query_arg( 'bxw_tab', 'whatsapp', self::get_url( $context, $user_id ) ), $user_id, $context );
+		$return_url               = (string) apply_filters( 'ballx_watbot_connect_return_url', add_query_arg( 'bxw_tab', 'settings', self::get_url( $context, $user_id ) ), $user_id, $context );
 		self::respond( BXW_API_Client::create_embedded_signup_link( $ext_id, $return_url, true ) );
 	}
 
@@ -379,26 +383,34 @@ class BXW_Portal {
 		list( $user_id, $ext_id ) = self::require_subscribed_merchant();
 		$res                      = BXW_API_Client::disconnect_whatsapp( $ext_id );
 		if ( ! is_wp_error( $res ) ) {
-			global $wpdb;
-			$table = BXW_Utils::allowed_table( BXW_Activator::merchants_table() );
-			if ( '' !== $table ) {
-				$wpdb->update(
-					$table,
-					[
-						'whatsapp_connected' => 0,
-						'updated_at'         => current_time( 'mysql' ),
-					],
-					[ 'external_merchant_id' => $ext_id ]
-				);
-				wp_cache_delete( 'bxw_merchant_user_' . $user_id, 'bxw' );
-			}
+			self::set_local_wa_flag( $user_id, $ext_id, 0, '' );
 		}
 		self::respond( $res );
 	}
 
+	private static function set_local_wa_flag( $user_id, $ext_id, $connected, $display_phone ) {
+		global $wpdb;
+		$table = BXW_Utils::allowed_table( BXW_Activator::merchants_table() );
+		if ( '' === $table ) {
+			return;
+		}
+		$update = [
+			'whatsapp_connected' => (int) $connected,
+			'updated_at'         => current_time( 'mysql' ),
+		];
+		if ( $connected ) {
+			$update['display_phone'] = sanitize_text_field( $display_phone );
+		}
+		$wpdb->update( $table, $update, [ 'external_merchant_id' => $ext_id ] );
+		wp_cache_delete( 'bxw_merchant_user_' . (int) $user_id, 'bxw' );
+	}
+
+	/* Inbox */
 	public static function ajax_conversations() {
 		list( , $ext_id ) = self::require_subscribed_merchant();
-		self::respond( BXW_API_Client::get_conversations( $ext_id, 30 ) );
+		$status           = isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : 'all';
+		$search           = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '';
+		self::respond( BXW_API_Client::get_conversations( $ext_id, 40, $status, $search ) );
 	}
 
 	public static function ajax_messages() {
@@ -407,7 +419,30 @@ class BXW_Portal {
 		if ( '' === $conv_id ) {
 			wp_send_json_error( [ 'message' => __( 'Conversa inválida.', 'ballx-watbot-connect' ) ], 400 );
 		}
-		self::respond( BXW_API_Client::get_conversation_messages( $ext_id, $conv_id, 50 ) );
+		self::respond( BXW_API_Client::get_conversation_messages( $ext_id, $conv_id, 60 ) );
+	}
+
+	public static function ajax_conv_update() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$conv_id          = isset( $_POST['conversation_id'] ) ? sanitize_text_field( wp_unslash( $_POST['conversation_id'] ) ) : '';
+		if ( '' === $conv_id ) {
+			wp_send_json_error( [ 'message' => __( 'Conversa inválida.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		$fields = [];
+		if ( isset( $_POST['status'] ) ) {
+			$fields['status'] = sanitize_key( wp_unslash( $_POST['status'] ) );
+		}
+		if ( array_key_exists( 'assigned_agent_id', $_POST ) ) {
+			$agent = sanitize_text_field( wp_unslash( $_POST['assigned_agent_id'] ) );
+			$fields['assigned_agent_id'] = '' !== $agent ? $agent : null;
+		}
+		if ( isset( $_POST['ai_autoreply_disabled'] ) ) {
+			$fields['ai_autoreply_disabled'] = '1' === sanitize_key( wp_unslash( $_POST['ai_autoreply_disabled'] ) );
+		}
+		if ( isset( $_POST['mark_read'] ) && '1' === sanitize_key( wp_unslash( $_POST['mark_read'] ) ) ) {
+			$fields['mark_read'] = true;
+		}
+		self::respond( BXW_API_Client::update_conversation( $ext_id, $conv_id, $fields ) );
 	}
 
 	public static function ajax_send_message() {
@@ -420,20 +455,178 @@ class BXW_Portal {
 		self::respond( BXW_API_Client::send_conversation_message( $ext_id, $conv_id, $text ) );
 	}
 
+	public static function ajax_send_template() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$conv_id          = isset( $_POST['conversation_id'] ) ? sanitize_text_field( wp_unslash( $_POST['conversation_id'] ) ) : '';
+		$template_name    = isset( $_POST['template_name'] ) ? sanitize_text_field( wp_unslash( $_POST['template_name'] ) ) : '';
+		$language         = isset( $_POST['template_language'] ) ? sanitize_text_field( wp_unslash( $_POST['template_language'] ) ) : 'pt_BR';
+		$raw_params       = isset( $_POST['template_params'] ) ? wp_unslash( $_POST['template_params'] ) : '[]';
+		$params           = is_string( $raw_params ) ? json_decode( $raw_params, true ) : ( is_array( $raw_params ) ? $raw_params : [] );
+		if ( '' === $conv_id || '' === $template_name ) {
+			wp_send_json_error( [ 'message' => __( 'Selecione um template aprovado.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		$clean_params = array_map( 'sanitize_text_field', is_array( $params ) ? $params : [] );
+		self::respond( BXW_API_Client::send_conversation_template( $ext_id, $conv_id, $template_name, $language, $clean_params ) );
+	}
+
+	public static function ajax_ai_draft() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$conv_id          = isset( $_POST['conversation_id'] ) ? sanitize_text_field( wp_unslash( $_POST['conversation_id'] ) ) : '';
+		if ( '' === $conv_id ) {
+			wp_send_json_error( [ 'message' => __( 'Conversa inválida.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::draft_conversation_reply( $ext_id, $conv_id ) );
+	}
+
+	/* Contacts Full CRUD, Tags & Custom Fields */
 	public static function ajax_leads() {
 		list( , $ext_id ) = self::require_subscribed_merchant();
 		$search           = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '';
-		self::respond( BXW_API_Client::get_leads( $ext_id, $search, true ) );
+		$tag_id           = isset( $_POST['tag_id'] ) ? sanitize_text_field( wp_unslash( $_POST['tag_id'] ) ) : '';
+		self::respond( BXW_API_Client::get_leads( $ext_id, $search, true, $tag_id ) );
+	}
+
+	public static function ajax_lead_create() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$payload          = self::parse_contact_post();
+		if ( empty( $payload['phone'] ) ) {
+			wp_send_json_error( [ 'message' => __( 'Informe o telefone com DDI (ex.: +5511999990000).', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::create_lead( $ext_id, $payload ) );
+	}
+
+	public static function ajax_lead_import() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$raw_csv          = isset( $_POST['csv'] ) ? sanitize_textarea_field( wp_unslash( $_POST['csv'] ) ) : '';
+		if ( '' === $raw_csv ) {
+			wp_send_json_error( [ 'message' => __( 'Cole ou selecione os dados CSV para importar.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		$lines    = preg_split( '/\r\n|\r|\n/', trim( $raw_csv ) );
+		$contacts = [];
+		foreach ( (array) $lines as $idx => $line ) {
+			$cols = str_getcsv( $line );
+			if ( empty( $cols[0] ) ) {
+				continue;
+			}
+			// Skip header row if first col isn't phone-like
+			if ( 0 === $idx && ! preg_match( '/\d{6,}/', (string) $cols[0] ) ) {
+				continue;
+			}
+			$contacts[] = [
+				'phone'   => sanitize_text_field( (string) ( $cols[0] ?? '' ) ),
+				'name'    => sanitize_text_field( (string) ( $cols[1] ?? '' ) ),
+				'email'   => sanitize_email( (string) ( $cols[2] ?? '' ) ),
+				'company' => sanitize_text_field( (string) ( $cols[3] ?? '' ) ),
+				'tags'    => ! empty( $cols[4] ) ? array_filter( array_map( 'trim', explode( '|', sanitize_text_field( (string) $cols[4] ) ) ) ) : [],
+			];
+			if ( 200 <= count( $contacts ) ) {
+				break;
+			}
+		}
+		if ( empty( $contacts ) ) {
+			wp_send_json_error( [ 'message' => __( 'Nenhum contato válido encontrado no CSV.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::create_lead( $ext_id, [ 'contacts' => $contacts ] ) );
 	}
 
 	public static function ajax_lead_update() {
 		list( , $ext_id ) = self::require_subscribed_merchant();
 		$lead_id          = isset( $_POST['lead_id'] ) ? sanitize_text_field( wp_unslash( $_POST['lead_id'] ) ) : '';
-		$note             = isset( $_POST['note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['note'] ) ) : '';
 		if ( '' === $lead_id ) {
-			wp_send_json_error( [ 'message' => __( 'Lead inválido.', 'ballx-watbot-connect' ) ], 400 );
+			wp_send_json_error( [ 'message' => __( 'Contato inválido.', 'ballx-watbot-connect' ) ], 400 );
 		}
-		self::respond( BXW_API_Client::update_lead( $ext_id, $lead_id, [ 'note' => $note ] ) );
+		$payload = self::parse_contact_post();
+		self::respond( BXW_API_Client::update_lead( $ext_id, $lead_id, $payload ) );
+	}
+
+	private static function parse_contact_post() {
+		$payload = [];
+		foreach ( [ 'name', 'phone', 'company', 'note' ] as $k ) {
+			if ( isset( $_POST[ $k ] ) ) {
+				$payload[ $k ] = 'note' === $k
+					? sanitize_textarea_field( wp_unslash( $_POST[ $k ] ) )
+					: sanitize_text_field( wp_unslash( $_POST[ $k ] ) );
+			}
+		}
+		if ( isset( $_POST['email'] ) ) {
+			$payload['email'] = sanitize_email( wp_unslash( $_POST['email'] ) );
+		}
+		if ( isset( $_POST['tags'] ) ) {
+			$raw_tags = wp_unslash( $_POST['tags'] );
+			$tags     = is_string( $raw_tags ) ? json_decode( $raw_tags, true ) : ( is_array( $raw_tags ) ? $raw_tags : [] );
+			if ( is_array( $tags ) ) {
+				$payload['tags'] = array_values( array_filter( array_map( 'sanitize_text_field', $tags ) ) );
+			}
+		}
+		if ( isset( $_POST['custom_values'] ) ) {
+			$raw_cv = wp_unslash( $_POST['custom_values'] );
+			$cv     = is_string( $raw_cv ) ? json_decode( $raw_cv, true ) : ( is_array( $raw_cv ) ? $raw_cv : [] );
+			if ( is_array( $cv ) ) {
+				$clean = [];
+				foreach ( $cv as $fid => $fval ) {
+					$clean[ sanitize_text_field( (string) $fid ) ] = sanitize_text_field( (string) $fval );
+				}
+				$payload['custom_values'] = $clean;
+			}
+		}
+		return $payload;
+	}
+
+	public static function ajax_lead_delete() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$lead_id          = isset( $_POST['lead_id'] ) ? sanitize_text_field( wp_unslash( $_POST['lead_id'] ) ) : '';
+		if ( '' === $lead_id ) {
+			wp_send_json_error( [ 'message' => __( 'Contato inválido.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::delete_lead( $ext_id, $lead_id ) );
+	}
+
+	public static function ajax_tags() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		self::respond( BXW_API_Client::get_tags( $ext_id ) );
+	}
+
+	public static function ajax_tag_create() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$name             = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
+		$color            = isset( $_POST['color'] ) ? sanitize_hex_color( wp_unslash( $_POST['color'] ) ) : '#22c55e';
+		if ( '' === $name ) {
+			wp_send_json_error( [ 'message' => __( 'Nome da tag obrigatório.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::create_tag( $ext_id, $name, $color ? $color : '#22c55e' ) );
+	}
+
+	public static function ajax_tag_delete() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$tag_id           = isset( $_POST['tag_id'] ) ? sanitize_text_field( wp_unslash( $_POST['tag_id'] ) ) : '';
+		if ( '' === $tag_id ) {
+			wp_send_json_error( [ 'message' => __( 'Tag inválida.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::delete_tag( $ext_id, $tag_id ) );
+	}
+
+	public static function ajax_custom_fields() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		self::respond( BXW_API_Client::get_custom_fields( $ext_id ) );
+	}
+
+	public static function ajax_field_create() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$name             = isset( $_POST['field_name'] ) ? sanitize_text_field( wp_unslash( $_POST['field_name'] ) ) : '';
+		$type             = isset( $_POST['field_type'] ) ? sanitize_key( wp_unslash( $_POST['field_type'] ) ) : 'text';
+		if ( '' === $name ) {
+			wp_send_json_error( [ 'message' => __( 'Nome do campo obrigatório.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::create_custom_field( $ext_id, $name, $type ) );
+	}
+
+	public static function ajax_field_delete() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$field_id         = isset( $_POST['field_id'] ) ? sanitize_text_field( wp_unslash( $_POST['field_id'] ) ) : '';
+		if ( '' === $field_id ) {
+			wp_send_json_error( [ 'message' => __( 'Campo inválido.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::delete_custom_field( $ext_id, $field_id ) );
 	}
 
 	public static function ajax_export() {
@@ -441,9 +634,133 @@ class BXW_Portal {
 		self::respond( BXW_API_Client::export_merchant_data( $ext_id ) );
 	}
 
+	/* Pipelines & Deals Full CRUD */
+	public static function ajax_pipelines() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$pipeline_id      = isset( $_POST['pipeline_id'] ) ? sanitize_text_field( wp_unslash( $_POST['pipeline_id'] ) ) : '';
+		self::respond( BXW_API_Client::get_pipelines( $ext_id, $pipeline_id ) );
+	}
+
+	public static function ajax_pipeline_create() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$name             = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
+		if ( '' === $name ) {
+			wp_send_json_error( [ 'message' => __( 'Informe o nome do pipeline.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::create_pipeline( $ext_id, $name ) );
+	}
+
+	public static function ajax_pipeline_update() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$payload          = [
+			'action'      => isset( $_POST['sub_action'] ) ? sanitize_key( wp_unslash( $_POST['sub_action'] ) ) : 'rename_pipeline',
+			'pipeline_id' => isset( $_POST['pipeline_id'] ) ? sanitize_text_field( wp_unslash( $_POST['pipeline_id'] ) ) : '',
+			'stage_id'    => isset( $_POST['stage_id'] ) ? sanitize_text_field( wp_unslash( $_POST['stage_id'] ) ) : '',
+			'name'        => isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '',
+			'color'       => isset( $_POST['color'] ) ? sanitize_hex_color( wp_unslash( $_POST['color'] ) ) : '#3b82f6',
+		];
+		self::respond( BXW_API_Client::update_pipeline( $ext_id, $payload ) );
+	}
+
+	public static function ajax_pipeline_delete() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$pipeline_id      = isset( $_POST['pipeline_id'] ) ? sanitize_text_field( wp_unslash( $_POST['pipeline_id'] ) ) : '';
+		if ( '' === $pipeline_id ) {
+			wp_send_json_error( [ 'message' => __( 'Pipeline inválido.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::delete_pipeline( $ext_id, $pipeline_id ) );
+	}
+
+	public static function ajax_deal_create() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$payload          = self::parse_deal_post();
+		if ( empty( $payload['title'] ) || empty( $payload['pipeline_id'] ) || empty( $payload['stage_id'] ) ) {
+			wp_send_json_error( [ 'message' => __( 'Título, pipeline e etapa são obrigatórios.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::create_deal( $ext_id, $payload ) );
+	}
+
+	public static function ajax_deal_update() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$deal_id          = isset( $_POST['deal_id'] ) ? sanitize_text_field( wp_unslash( $_POST['deal_id'] ) ) : '';
+		if ( '' === $deal_id ) {
+			wp_send_json_error( [ 'message' => __( 'Negócio inválido.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::update_deal( $ext_id, $deal_id, self::parse_deal_post() ) );
+	}
+
+	public static function ajax_deal_delete() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$deal_id          = isset( $_POST['deal_id'] ) ? sanitize_text_field( wp_unslash( $_POST['deal_id'] ) ) : '';
+		if ( '' === $deal_id ) {
+			wp_send_json_error( [ 'message' => __( 'Negócio inválido.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::delete_deal( $ext_id, $deal_id ) );
+	}
+
+	private static function parse_deal_post() {
+		$payload = [];
+		foreach ( [ 'title', 'pipeline_id', 'stage_id', 'currency', 'expected_close_date', 'status' ] as $k ) {
+			if ( isset( $_POST[ $k ] ) ) {
+				$payload[ $k ] = sanitize_text_field( wp_unslash( $_POST[ $k ] ) );
+			}
+		}
+		if ( array_key_exists( 'contact_id', $_POST ) ) {
+			$cid                   = sanitize_text_field( wp_unslash( $_POST['contact_id'] ) );
+			$payload['contact_id'] = '' !== $cid ? $cid : null;
+		}
+		if ( array_key_exists( 'assigned_to', $_POST ) ) {
+			$aid                    = sanitize_text_field( wp_unslash( $_POST['assigned_to'] ) );
+			$payload['assigned_to'] = '' !== $aid ? $aid : null;
+		}
+		if ( isset( $_POST['value'] ) ) {
+			$payload['value'] = (float) $_POST['value'];
+		}
+		if ( isset( $_POST['notes'] ) ) {
+			$payload['notes'] = sanitize_textarea_field( wp_unslash( $_POST['notes'] ) );
+		}
+		return $payload;
+	}
+
+	/* Templates & Broadcasts Full CRUD */
 	public static function ajax_templates() {
 		list( , $ext_id ) = self::require_subscribed_merchant();
 		self::respond( BXW_API_Client::get_templates( $ext_id ) );
+	}
+
+	public static function ajax_template_sync() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		self::respond( BXW_API_Client::sync_templates( $ext_id ) );
+	}
+
+	public static function ajax_template_create() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$name             = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
+		$body_text        = isset( $_POST['body_text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['body_text'] ) ) : '';
+		if ( '' === $name || '' === $body_text ) {
+			wp_send_json_error( [ 'message' => __( 'Nome e corpo do template são obrigatórios.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond(
+			BXW_API_Client::create_template(
+				$ext_id,
+				[
+					'name'        => $name,
+					'category'    => isset( $_POST['category'] ) ? sanitize_text_field( wp_unslash( $_POST['category'] ) ) : 'UTILITY',
+					'language'    => isset( $_POST['language'] ) ? sanitize_text_field( wp_unslash( $_POST['language'] ) ) : 'pt_BR',
+					'body_text'   => $body_text,
+					'footer_text' => isset( $_POST['footer_text'] ) ? sanitize_text_field( wp_unslash( $_POST['footer_text'] ) ) : '',
+				]
+			)
+		);
+	}
+
+	public static function ajax_template_delete() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$tid              = isset( $_POST['template_id'] ) ? sanitize_text_field( wp_unslash( $_POST['template_id'] ) ) : '';
+		if ( '' === $tid ) {
+			wp_send_json_error( [ 'message' => __( 'Template inválido.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::delete_template( $ext_id, $tid ) );
 	}
 
 	public static function ajax_broadcasts() {
@@ -455,6 +772,7 @@ class BXW_Portal {
 		list( , $ext_id ) = self::require_subscribed_merchant();
 		$name             = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
 		$template_name    = isset( $_POST['template_name'] ) ? sanitize_text_field( wp_unslash( $_POST['template_name'] ) ) : '';
+		$template_lang    = isset( $_POST['template_language'] ) ? sanitize_text_field( wp_unslash( $_POST['template_language'] ) ) : 'pt_BR';
 		$raw_phones       = isset( $_POST['phones'] ) ? sanitize_textarea_field( wp_unslash( $_POST['phones'] ) ) : '';
 		$lines            = preg_split( '/[\r\n,;]+/', $raw_phones );
 		$recipients       = [];
@@ -473,13 +791,23 @@ class BXW_Portal {
 				[
 					'name'              => '' !== $name ? $name : $template_name,
 					'template_name'     => $template_name,
-					'template_language' => 'pt_BR',
+					'template_language' => $template_lang,
 					'recipients'        => $recipients,
 				]
 			)
 		);
 	}
 
+	public static function ajax_broadcast_delete() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$bid              = isset( $_POST['broadcast_id'] ) ? sanitize_text_field( wp_unslash( $_POST['broadcast_id'] ) ) : '';
+		if ( '' === $bid ) {
+			wp_send_json_error( [ 'message' => __( 'Campanha inválida.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::delete_broadcast( $ext_id, $bid ) );
+	}
+
+	/* Automations Full CRUD */
 	public static function ajax_automations() {
 		list( , $ext_id ) = self::require_subscribed_merchant();
 		self::respond( BXW_API_Client::get_automations( $ext_id ) );
@@ -491,6 +819,10 @@ class BXW_Portal {
 		$trigger_type     = isset( $_POST['trigger_type'] ) ? sanitize_key( wp_unslash( $_POST['trigger_type'] ) ) : 'keyword';
 		$keyword          = isset( $_POST['keyword'] ) ? sanitize_text_field( wp_unslash( $_POST['keyword'] ) ) : '';
 		$reply_text       = isset( $_POST['reply_text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['reply_text'] ) ) : '';
+		$is_active        = ! isset( $_POST['is_active'] ) || '1' === sanitize_key( wp_unslash( $_POST['is_active'] ) );
+		if ( '' === $name || '' === $reply_text ) {
+			wp_send_json_error( [ 'message' => __( 'Nome e mensagem de resposta são obrigatórios.', 'ballx-watbot-connect' ) ], 400 );
+		}
 		self::respond(
 			BXW_API_Client::create_automation(
 				$ext_id,
@@ -499,19 +831,57 @@ class BXW_Portal {
 					'trigger_type' => $trigger_type,
 					'keyword'      => $keyword,
 					'reply_text'   => $reply_text,
-					'is_active'    => true,
+					'is_active'    => $is_active,
 				]
 			)
 		);
 	}
 
-	public static function ajax_automation_toggle() {
+	public static function ajax_automation_update() {
 		list( , $ext_id ) = self::require_subscribed_merchant();
-		$auto_id          = isset( $_POST['automation_id'] ) ? sanitize_text_field( wp_unslash( $_POST['automation_id'] ) ) : '';
-		$is_active        = isset( $_POST['is_active'] ) && '1' === sanitize_key( wp_unslash( $_POST['is_active'] ) );
-		self::respond( BXW_API_Client::toggle_automation( $ext_id, $auto_id, $is_active ) );
+		$aid              = isset( $_POST['automation_id'] ) ? sanitize_text_field( wp_unslash( $_POST['automation_id'] ) ) : '';
+		if ( '' === $aid ) {
+			wp_send_json_error( [ 'message' => __( 'Automação inválida.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		$payload = [ 'automation_id' => $aid ];
+		if ( isset( $_POST['name'] ) ) {
+			$payload['name'] = sanitize_text_field( wp_unslash( $_POST['name'] ) );
+		}
+		if ( isset( $_POST['trigger_type'] ) ) {
+			$payload['trigger_type'] = sanitize_key( wp_unslash( $_POST['trigger_type'] ) );
+		}
+		if ( isset( $_POST['keyword'] ) ) {
+			$payload['keyword'] = sanitize_text_field( wp_unslash( $_POST['keyword'] ) );
+		}
+		if ( isset( $_POST['reply_text'] ) ) {
+			$payload['reply_text'] = sanitize_textarea_field( wp_unslash( $_POST['reply_text'] ) );
+		}
+		if ( isset( $_POST['is_active'] ) ) {
+			$payload['is_active'] = '1' === sanitize_key( wp_unslash( $_POST['is_active'] ) );
+		}
+		self::respond( BXW_API_Client::update_automation( $ext_id, $payload ) );
 	}
 
+	public static function ajax_automation_toggle() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$aid              = isset( $_POST['automation_id'] ) ? sanitize_text_field( wp_unslash( $_POST['automation_id'] ) ) : '';
+		$active           = isset( $_POST['is_active'] ) && '1' === sanitize_key( wp_unslash( $_POST['is_active'] ) );
+		if ( '' === $aid ) {
+			wp_send_json_error( [ 'message' => __( 'Automação inválida.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::toggle_automation( $ext_id, $aid, $active ) );
+	}
+
+	public static function ajax_automation_delete() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$aid              = isset( $_POST['automation_id'] ) ? sanitize_text_field( wp_unslash( $_POST['automation_id'] ) ) : '';
+		if ( '' === $aid ) {
+			wp_send_json_error( [ 'message' => __( 'Automação inválida.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond( BXW_API_Client::delete_automation( $ext_id, $aid ) );
+	}
+
+	/* AI & Knowledge Base Full CRUD */
 	public static function ajax_ai_get() {
 		list( , $ext_id ) = self::require_subscribed_merchant();
 		self::respond( BXW_API_Client::get_ai_config( $ext_id, true ) );
@@ -521,12 +891,14 @@ class BXW_Portal {
 		list( , $ext_id ) = self::require_subscribed_merchant();
 		$prompt           = isset( $_POST['system_prompt'] ) ? sanitize_textarea_field( wp_unslash( $_POST['system_prompt'] ) ) : '';
 		$auto_reply       = isset( $_POST['auto_reply_enabled'] ) && '1' === sanitize_key( wp_unslash( $_POST['auto_reply_enabled'] ) );
+		$max_replies      = isset( $_POST['auto_reply_max_per_conversation'] ) ? max( 1, min( 100, (int) $_POST['auto_reply_max_per_conversation'] ) ) : 10;
 		self::respond(
 			BXW_API_Client::update_ai_config(
 				$ext_id,
 				[
-					'system_prompt'      => $prompt,
-					'auto_reply_enabled' => $auto_reply,
+					'system_prompt'                   => $prompt,
+					'auto_reply_enabled'              => $auto_reply,
+					'auto_reply_max_per_conversation' => $max_replies,
 				]
 			)
 		);
@@ -547,6 +919,26 @@ class BXW_Portal {
 		self::respond( BXW_API_Client::create_knowledge( $ext_id, $title, $content ) );
 	}
 
+	public static function ajax_kb_update() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$doc_id           = isset( $_POST['doc_id'] ) ? sanitize_text_field( wp_unslash( $_POST['doc_id'] ) ) : '';
+		$title            = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
+		$content          = isset( $_POST['content'] ) ? sanitize_textarea_field( wp_unslash( $_POST['content'] ) ) : '';
+		if ( '' === $doc_id || '' === $title || '' === $content ) {
+			wp_send_json_error( [ 'message' => __( 'ID, título e conteúdo são obrigatórios.', 'ballx-watbot-connect' ) ], 400 );
+		}
+		self::respond(
+			BXW_API_Client::update_knowledge(
+				$ext_id,
+				$doc_id,
+				[
+					'title'   => $title,
+					'content' => $content,
+				]
+			)
+		);
+	}
+
 	public static function ajax_kb_delete() {
 		list( , $ext_id ) = self::require_subscribed_merchant();
 		$doc_id           = isset( $_POST['doc_id'] ) ? sanitize_text_field( wp_unslash( $_POST['doc_id'] ) ) : '';
@@ -561,50 +953,57 @@ class BXW_Portal {
 		self::handle_document_upload_for_merchant( $ext_id );
 	}
 
-	/**
-	 * Shared, hardened Word/PDF/TXT upload handler used by both Merchant Portal and WP Admin.
-	 */
 	public static function handle_document_upload_for_merchant( $merchant_id ) {
 		if ( empty( $_FILES['file'] ) || ! is_array( $_FILES['file'] ) ) {
 			wp_send_json_error( [ 'message' => __( 'Selecione um arquivo PDF, Word (.docx), TXT ou MD.', 'ballx-watbot-connect' ) ], 400 );
 		}
-
 		$file = $_FILES['file'];
 		if ( ! empty( $file['error'] ) && UPLOAD_ERR_OK !== (int) $file['error'] ) {
 			wp_send_json_error( [ 'message' => __( 'Falha no upload do arquivo.', 'ballx-watbot-connect' ) ], 400 );
 		}
-
 		$filename = sanitize_file_name( (string) ( $file['name'] ?? '' ) );
 		$ext      = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
 		if ( ! in_array( $ext, [ 'pdf', 'docx', 'txt', 'md' ], true ) ) {
 			wp_send_json_error( [ 'message' => __( 'Formato não permitido. Envie apenas .pdf, .docx, .txt ou .md.', 'ballx-watbot-connect' ) ], 400 );
 		}
-
 		$size = (int) ( $file['size'] ?? 0 );
 		if ( 0 >= $size || ( 10 * 1024 * 1024 ) < $size ) {
 			wp_send_json_error( [ 'message' => __( 'O arquivo deve ter entre 1 byte e 10 MB.', 'ballx-watbot-connect' ) ], 400 );
 		}
-
 		$tmp = isset( $file['tmp_name'] ) ? (string) $file['tmp_name'] : '';
 		if ( '' === $tmp || ! is_uploaded_file( $tmp ) ) {
 			wp_send_json_error( [ 'message' => __( 'Arquivo temporário inválido.', 'ballx-watbot-connect' ) ], 400 );
 		}
-
 		$binary = file_get_contents( $tmp );
 		if ( false === $binary ) {
 			wp_send_json_error( [ 'message' => __( 'Não foi possível ler o arquivo enviado.', 'ballx-watbot-connect' ) ], 500 );
 		}
-
 		$title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
-		$res   = BXW_API_Client::upload_knowledge_document( $merchant_id, $filename, $binary, $title );
-		self::respond( $res );
+		self::respond( BXW_API_Client::upload_knowledge_document( $merchant_id, $filename, $binary, $title ) );
 	}
-	/* ===== FIM BLOCO 3 — HANDLERS AJAX NATIVOS (END BLOCK 3) ===== */
 
+	/* Settings */
+	public static function ajax_settings_get() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		self::respond( BXW_API_Client::get_workspace_settings( $ext_id ) );
+	}
 
-	/* =====================================================================
-	 * INÍCIO BLOCO 4 — RENDERIZAÇÃO DARK & GOLD (START BLOCK 4 — UI)
-	 * ===================================================================== */
+	public static function ajax_settings_save() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$payload          = [];
+		if ( isset( $_POST['name'] ) ) {
+			$payload['name'] = sanitize_text_field( wp_unslash( $_POST['name'] ) );
+		}
+		if ( isset( $_POST['locale'] ) ) {
+			$payload['locale'] = sanitize_key( wp_unslash( $_POST['locale'] ) );
+		}
+		if ( isset( $_POST['mirror_inbound_media'] ) ) {
+			$payload['mirror_inbound_media'] = '1' === sanitize_key( wp_unslash( $_POST['mirror_inbound_media'] ) );
+		}
+		self::respond( BXW_API_Client::update_workspace_settings( $ext_id, $payload ) );
+	}
+
+	/* Rendering */
 	public static function render_connect_shortcode( $atts = [] ) {
 		if ( ! is_user_logged_in() ) {
 			return '<div id="bxw-portal-root" class="bxw-panel"><div class="bxw-card"><p>' . esc_html__( 'Faça login na sua conta BALLX para acessar o WhatsApp Pro.', 'ballx-watbot-connect' ) . '</p></div></div>';
@@ -654,21 +1053,20 @@ class BXW_Portal {
 			<div>
 				<span class="bxw-pill notranslate" translate="no">WatBot × BALLX</span>
 				<h2><?php echo esc_html__( 'WhatsApp Pro — CRM, Automação e IA', 'ballx-watbot-connect' ); ?></h2>
-				<p><?php echo esc_html__( 'Gerencie atendimento, CRM, campanhas, automações e IA 100% dentro do painel BALLX.', 'ballx-watbot-connect' ); ?></p>
+				<p><?php echo esc_html__( 'A experiência completa do WatBot (Dashboard, Inbox, Contatos, Pipelines, Campanhas, Automações, IA e Configurações) 100% dentro do painel BALLX.', 'ballx-watbot-connect' ); ?></p>
 			</div>
 			<div class="bxw-hero-status">
 				<?php if ( ! $subscribed ) : ?>
 					<span class="bxw-badge bxw-badge-warn"><?php echo esc_html__( 'Assinatura pendente • Mercado Pago', 'ballx-watbot-connect' ); ?></span>
 				<?php elseif ( $merchant && ! empty( $merchant['whatsapp_connected'] ) ) : ?>
-					<span class="bxw-badge bxw-badge-ok"><?php echo esc_html__( 'Ativo • WhatsApp conectado', 'ballx-watbot-connect' ); ?></span>
+					<span class="bxw-badge bxw-badge-ok" id="bxw-hero-wa-badge"><?php echo esc_html__( 'Ativo • WhatsApp conectado', 'ballx-watbot-connect' ); ?></span>
 				<?php else : ?>
-					<span class="bxw-badge bxw-badge-ok"><?php echo esc_html__( 'Plano ativo • Conectar WhatsApp', 'ballx-watbot-connect' ); ?></span>
+					<span class="bxw-badge bxw-badge-warn" id="bxw-hero-wa-badge"><?php echo esc_html__( 'Plano ativo • Conectar WhatsApp', 'ballx-watbot-connect' ); ?></span>
 				<?php endif; ?>
 			</div>
 		</div>
 		<?php
 
-		// STRICT SUBSCRIPTION GATE: unpaid users see Mercado Pago checkout only.
 		if ( ! $subscribed ) {
 			self::render_paywall( $user_id );
 			echo '</div>';
@@ -676,20 +1074,21 @@ class BXW_Portal {
 		}
 
 		$default_tabs = [
-			'overview'   => __( 'Visão Geral', 'ballx-watbot-connect' ),
-			'whatsapp'   => __( 'WhatsApp', 'ballx-watbot-connect' ),
-			'inbox'      => __( 'Inbox', 'ballx-watbot-connect' ),
-			'crm'        => __( 'CRM & Leads', 'ballx-watbot-connect' ),
-			'campanhas'  => __( 'Campanhas', 'ballx-watbot-connect' ),
-			'automacoes' => __( 'Automações', 'ballx-watbot-connect' ),
-			'ia'         => __( 'IA, FAQ & Docs', 'ballx-watbot-connect' ),
+			'dashboard'   => __( 'Dashboard', 'ballx-watbot-connect' ),
+			'inbox'       => __( 'Inbox', 'ballx-watbot-connect' ),
+			'contacts'    => __( 'Contacts', 'ballx-watbot-connect' ),
+			'pipelines'   => __( 'Pipelines', 'ballx-watbot-connect' ),
+			'broadcasts'  => __( 'Broadcasts', 'ballx-watbot-connect' ),
+			'automations' => __( 'Automations', 'ballx-watbot-connect' ),
+			'ai'          => __( 'AI Agents & KB', 'ballx-watbot-connect' ),
+			'settings'    => __( 'Settings', 'ballx-watbot-connect' ),
 		];
 		$tabs         = (array) apply_filters( 'ballx_watbot_portal_tabs', $default_tabs, $user_id, $context );
 		if ( empty( $tabs ) ) {
 			$tabs = $default_tabs;
 		}
 
-		$raw_tab    = isset( $_GET['bxw_tab'] ) ? sanitize_key( wp_unslash( $_GET['bxw_tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$raw_tab    = isset( $_GET['bxw_tab'] ) ? self::normalize_tab_slug( wp_unslash( $_GET['bxw_tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$active_tab = BXW_Utils::allowed_tab( $raw_tab, $tabs, (string) array_key_first( $tabs ) );
 		?>
 		<nav class="bxw-tabs" aria-label="<?php echo esc_attr__( 'Abas WhatsApp Pro', 'ballx-watbot-connect' ); ?>">
@@ -701,7 +1100,24 @@ class BXW_Portal {
 		</nav>
 
 		<div class="bxw-card" data-bxw-active-tab="<?php echo esc_attr( $active_tab ); ?>">
-			<?php self::render_native_tab( $active_tab, $user_id, $context, $merchant ); ?>
+			<div id="bxw-app-mount">
+				<div class="bxw-loading-box">
+					<span class="bxw-spinner" aria-hidden="true"></span>
+					<span><?php echo esc_html__( 'Carregando módulo...', 'ballx-watbot-connect' ); ?></span>
+				</div>
+			</div>
+			<p class="bxw-feedback" id="bxw-global-feedback" aria-live="polite"></p>
+		</div>
+
+		<div class="bxw-overlay" id="bxw-modal-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+			<div class="bxw-modal" id="bxw-modal-box">
+				<div class="bxw-modal-head">
+					<h4 id="bxw-modal-title"></h4>
+					<button type="button" class="bxw-close-x" id="bxw-modal-close" aria-label="<?php echo esc_attr__( 'Fechar', 'ballx-watbot-connect' ); ?>">×</button>
+				</div>
+				<div class="bxw-modal-body" id="bxw-modal-body"></div>
+				<div class="bxw-modal-foot" id="bxw-modal-foot"></div>
+			</div>
 		</div>
 		<?php
 		echo '</div>';
@@ -730,9 +1146,9 @@ class BXW_Portal {
 				</span>
 			</p>
 			<div class="bxw-feature-grid">
-				<div class="bxw-feature-tile"><strong>Inbox Compartilhado</strong><p class="bxw-muted">Atenda clientes direto pelo painel BALLX.</p></div>
-				<div class="bxw-feature-tile"><strong>CRM, Leads &amp; Exportação</strong><p class="bxw-muted">Contatos, notas, tags e CSV liberado.</p></div>
-				<div class="bxw-feature-tile"><strong>Campanhas &amp; Automações</strong><p class="bxw-muted">Templates Meta e fluxos 24/7.</p></div>
+				<div class="bxw-feature-tile"><strong>Dashboard &amp; Inbox</strong><p class="bxw-muted">Analytics, janela 24h, templates e rascunho IA.</p></div>
+				<div class="bxw-feature-tile"><strong>Contacts &amp; Pipelines</strong><p class="bxw-muted">CRM CRUD completo, tags, campos e Kanban.</p></div>
+				<div class="bxw-feature-tile"><strong>Broadcasts &amp; Automations</strong><p class="bxw-muted">Campanhas, templates Meta e fluxos 24/7.</p></div>
 				<div class="bxw-feature-tile"><strong><?php echo esc_html( number_format_i18n( $included_ai ) ); ?> IA/mês (Gemini)</strong><p class="bxw-muted">FAQ e upload de PDF/Word para sua IA.</p></div>
 			</div>
 			<div class="bxw-actions-row">
@@ -744,151 +1160,4 @@ class BXW_Portal {
 		</div>
 		<?php
 	}
-
-	private static function render_native_tab( $tab, $user_id, $context, $merchant ) {
-		if ( 'overview' === $tab ) :
-			$expires = $merchant && ! empty( $merchant['subscription_expires_at'] ) ? $merchant['subscription_expires_at'] : '—';
-			?>
-			<h3><?php echo esc_html__( 'Visão Geral do seu WhatsApp Pro', 'ballx-watbot-connect' ); ?></h3>
-			<div class="bxw-kpi-grid" id="bxw-analytics-kpis">
-				<div class="bxw-kpi-tile"><span>Contatos / Leads</span><strong data-kpi="contacts_count">—</strong></div>
-				<div class="bxw-kpi-tile"><span>Conversas abertas</span><strong data-kpi="open_conversations">—</strong></div>
-				<div class="bxw-kpi-tile"><span>Mensagens (30d)</span><strong data-kpi="messages_30d">—</strong></div>
-				<div class="bxw-kpi-tile"><span>Automações ativas</span><strong data-kpi="active_automations">—</strong></div>
-				<div class="bxw-kpi-tile"><span>Respostas de IA usadas</span><strong data-kpi="ai_replies_used">—</strong></div>
-			</div>
-			<div class="bxw-subcard">
-				<h4><?php echo esc_html__( 'Status da Assinatura Mercado Pago', 'ballx-watbot-connect' ); ?></h4>
-				<p><?php echo esc_html__( 'Plano:', 'ballx-watbot-connect' ); ?> <strong>Plano Fundador</strong> &nbsp;|&nbsp; <?php echo esc_html__( 'Validade:', 'ballx-watbot-connect' ); ?> <strong><?php echo esc_html( (string) $expires ); ?></strong></p>
-			</div>
-
-		<?php elseif ( 'whatsapp' === $tab ) : ?>
-			<h3><?php echo esc_html__( 'Conectar WhatsApp Business Oficial', 'ballx-watbot-connect' ); ?></h3>
-			<div id="bxw-wa-status-box" class="bxw-subcard">
-				<p class="bxw-muted"><?php echo esc_html__( 'Verificando status da conexão...', 'ballx-watbot-connect' ); ?></p>
-			</div>
-
-			<div class="bxw-subcard">
-				<h4><?php echo esc_html__( 'Opção 1 (Recomendada — Privacidade Total): Conexão Direta Cloud API', 'ballx-watbot-connect' ); ?></h4>
-				<p class="bxw-muted"><?php echo esc_html__( 'Sem popup do Facebook e sem lista compartilhada de números. Cada número é bloqueado exclusivamente para a sua conta.', 'ballx-watbot-connect' ); ?></p>
-				<div class="bxw-form-grid">
-					<div class="bxw-field"><label for="bxw-wa-phone-id">Phone Number ID (Meta)</label><input id="bxw-wa-phone-id" type="text" class="bxw-input" placeholder="Ex.: 123456789012345" /></div>
-					<div class="bxw-field"><label for="bxw-wa-waba-id">WABA ID (Meta)</label><input id="bxw-wa-waba-id" type="text" class="bxw-input" placeholder="Ex.: 987654321098765" /></div>
-					<div class="bxw-field"><label for="bxw-wa-token">Access Token Permanente</label><input id="bxw-wa-token" type="password" class="bxw-input" placeholder="EAA..." /></div>
-				</div>
-				<div class="bxw-actions-row">
-					<button type="button" id="bxw-wa-direct-btn" class="bxw-btn bxw-btn-whatsapp"><?php echo esc_html__( 'Verificar e Conectar Número', 'ballx-watbot-connect' ); ?></button>
-					<button type="button" id="bxw-wa-disconnect-btn" class="bxw-btn bxw-btn-danger" style="display:none;"><?php echo esc_html__( 'Desconectar Número', 'ballx-watbot-connect' ); ?></button>
-				</div>
-			</div>
-
-			<div class="bxw-subcard">
-				<h4><?php echo esc_html__( 'Opção 2: Meta Embedded Signup (Popup Oficial)', 'ballx-watbot-connect' ); ?></h4>
-				<p class="bxw-muted"><?php echo esc_html__( 'Abre uma janela popup da Meta — o usuário vê apenas os números da própria conta Facebook conectada, e nosso servidor bloqueia números já vinculados a outro lojista.', 'ballx-watbot-connect' ); ?></p>
-				<button type="button" id="bxw-wa-embedded-btn" class="bxw-btn bxw-btn-secondary" data-context="<?php echo esc_attr( $context ); ?>"><?php echo esc_html__( 'Abrir Popup Meta Embedded Signup', 'ballx-watbot-connect' ); ?></button>
-			</div>
-			<p class="bxw-feedback" id="bxw-wa-feedback" aria-live="polite"></p>
-
-		<?php elseif ( 'inbox' === $tab ) : ?>
-			<h3><?php echo esc_html__( 'Inbox Compartilhado do WhatsApp (Dentro do BALLX)', 'ballx-watbot-connect' ); ?></h3>
-			<div class="bxw-inbox-grid">
-				<div class="bxw-conv-list" id="bxw-conv-list"><p class="bxw-muted"><?php echo esc_html__( 'Carregando conversas...', 'ballx-watbot-connect' ); ?></p></div>
-				<div class="bxw-chat-pane">
-					<div class="bxw-chat-messages" id="bxw-chat-messages"><p class="bxw-muted"><?php echo esc_html__( 'Selecione uma conversa à esquerda para responder.', 'ballx-watbot-connect' ); ?></p></div>
-					<form class="bxw-chat-compose" id="bxw-chat-form">
-						<input type="text" id="bxw-chat-input" class="bxw-input" placeholder="<?php echo esc_attr__( 'Digite sua resposta no WhatsApp...', 'ballx-watbot-connect' ); ?>" aria-label="<?php echo esc_attr__( 'Mensagem WhatsApp', 'ballx-watbot-connect' ); ?>" />
-						<button type="submit" id="bxw-chat-send" class="bxw-btn bxw-btn-whatsapp"><?php echo esc_html__( 'Enviar', 'ballx-watbot-connect' ); ?></button>
-					</form>
-				</div>
-			</div>
-			<p class="bxw-feedback" id="bxw-inbox-feedback" aria-live="polite"></p>
-
-		<?php elseif ( 'crm' === $tab ) : ?>
-			<h3><?php echo esc_html__( 'CRM, Contatos & Leads', 'ballx-watbot-connect' ); ?></h3>
-			<div class="bxw-actions-row">
-				<input type="text" id="bxw-lead-search" class="bxw-input" style="max-width:300px;" placeholder="<?php echo esc_attr__( 'Buscar por nome, telefone ou e-mail...', 'ballx-watbot-connect' ); ?>" aria-label="<?php echo esc_attr__( 'Buscar leads', 'ballx-watbot-connect' ); ?>" />
-				<button type="button" id="bxw-lead-search-btn" class="bxw-btn bxw-btn-secondary"><?php echo esc_html__( 'Buscar', 'ballx-watbot-connect' ); ?></button>
-				<button type="button" id="bxw-export-btn" class="bxw-btn bxw-btn-secondary"><?php echo esc_html__( 'Exportar Dados (JSON)', 'ballx-watbot-connect' ); ?></button>
-			</div>
-			<div id="bxw-leads-container" class="bxw-table-wrap"><p class="bxw-muted"><?php echo esc_html__( 'Carregando leads...', 'ballx-watbot-connect' ); ?></p></div>
-			<p class="bxw-feedback" id="bxw-crm-feedback" aria-live="polite"></p>
-
-		<?php elseif ( 'campanhas' === $tab ) : ?>
-			<h3><?php echo esc_html__( 'Campanhas de Disparo & Templates Meta', 'ballx-watbot-connect' ); ?></h3>
-			<div class="bxw-subcard">
-				<h4><?php echo esc_html__( 'Nova Campanha (Disparo por Template)', 'ballx-watbot-connect' ); ?></h4>
-				<div class="bxw-form-grid">
-					<div class="bxw-field"><label for="bxw-bc-name">Nome da Campanha</label><input id="bxw-bc-name" type="text" class="bxw-input" placeholder="Ex.: Promoção da Semana" /></div>
-					<div class="bxw-field"><label for="bxw-bc-template">Template Meta Aprovado</label><select id="bxw-bc-template" class="bxw-select"><option value="">Carregando templates...</option></select></div>
-				</div>
-				<div class="bxw-field"><label for="bxw-bc-phones">Telefones (1 por linha, com DDI+DDD)</label><textarea id="bxw-bc-phones" rows="3" class="bxw-textarea" placeholder="5511999998888&#10;5511988887777"></textarea></div>
-				<div class="bxw-actions-row"><button type="button" id="bxw-bc-send-btn" class="bxw-btn bxw-btn-whatsapp"><?php echo esc_html__( 'Disparar Campanha', 'ballx-watbot-connect' ); ?></button></div>
-			</div>
-			<div id="bxw-bc-list" class="bxw-table-wrap"><p class="bxw-muted"><?php echo esc_html__( 'Carregando campanhas...', 'ballx-watbot-connect' ); ?></p></div>
-			<p class="bxw-feedback" id="bxw-bc-feedback" aria-live="polite"></p>
-
-		<?php elseif ( 'automacoes' === $tab ) : ?>
-			<h3><?php echo esc_html__( 'Automações de WhatsApp (24/7)', 'ballx-watbot-connect' ); ?></h3>
-			<div class="bxw-subcard">
-				<h4><?php echo esc_html__( 'Criar Automação Rápida', 'ballx-watbot-connect' ); ?></h4>
-				<div class="bxw-form-grid">
-					<div class="bxw-field"><label for="bxw-auto-name">Nome</label><input id="bxw-auto-name" type="text" class="bxw-input" placeholder="Ex.: Boas-vindas" /></div>
-					<div class="bxw-field">
-						<label for="bxw-auto-trigger">Gatilho</label>
-						<select id="bxw-auto-trigger" class="bxw-select">
-							<option value="first_message">Primeira mensagem</option>
-							<option value="keyword">Palavra-chave</option>
-							<option value="any_message">Qualquer mensagem</option>
-						</select>
-					</div>
-					<div class="bxw-field"><label for="bxw-auto-keyword">Palavra-chave (opcional)</label><input id="bxw-auto-keyword" type="text" class="bxw-input" placeholder="Ex.: catálogo, preço" /></div>
-				</div>
-				<div class="bxw-field"><label for="bxw-auto-reply">Mensagem de Resposta</label><textarea id="bxw-auto-reply" rows="3" class="bxw-textarea" placeholder="Olá! Obrigado por entrar em contato..."></textarea></div>
-				<div class="bxw-actions-row"><button type="button" id="bxw-auto-create-btn" class="bxw-btn"><?php echo esc_html__( 'Criar Automação', 'ballx-watbot-connect' ); ?></button></div>
-			</div>
-			<div id="bxw-auto-list" class="bxw-table-wrap"><p class="bxw-muted"><?php echo esc_html__( 'Carregando automações...', 'ballx-watbot-connect' ); ?></p></div>
-			<p class="bxw-feedback" id="bxw-auto-feedback" aria-live="polite"></p>
-
-		<?php elseif ( 'ia' === $tab ) : ?>
-			<h3><?php echo esc_html__( 'IA (Gemini), Base de Conhecimento & Upload PDF/Word', 'ballx-watbot-connect' ); ?></h3>
-			<div class="bxw-subcard">
-				<h4><?php echo esc_html__( 'Configuração do Agente IA', 'ballx-watbot-connect' ); ?></h4>
-				<div class="bxw-field"><label for="bxw-ai-prompt">Instruções do Assistente (Prompt)</label><textarea id="bxw-ai-prompt" rows="3" class="bxw-textarea" placeholder="Descreva o tom de voz e regras da sua loja..."></textarea></div>
-				<div class="bxw-actions-row">
-					<label><input type="checkbox" id="bxw-ai-autoreply" /> <?php echo esc_html__( 'Auto-resposta de IA ativada', 'ballx-watbot-connect' ); ?></label>
-					<button type="button" id="bxw-ai-save-btn" class="bxw-btn"><?php echo esc_html__( 'Salvar Config. IA', 'ballx-watbot-connect' ); ?></button>
-				</div>
-			</div>
-
-			<div class="bxw-subcard">
-				<h4><?php echo esc_html__( 'Upload de Documentos para IA (PDF / Word .docx / TXT)', 'ballx-watbot-connect' ); ?></h4>
-				<div class="bxw-form-grid">
-					<div class="bxw-field"><label for="bxw-kb-doc-title">Título (opcional)</label><input id="bxw-kb-doc-title" type="text" class="bxw-input" placeholder="Ex.: Catálogo 2026" /></div>
-					<div class="bxw-field"><label for="bxw-kb-doc-file">Arquivo (.pdf, .docx, .txt, .md — máx 10 MB)</label><input id="bxw-kb-doc-file" type="file" class="bxw-input" accept=".pdf,.docx,.txt,.md" /></div>
-				</div>
-				<button type="button" id="bxw-kb-upload-btn" class="bxw-btn"><?php echo esc_html__( 'Enviar Documento para Gemini', 'ballx-watbot-connect' ); ?></button>
-			</div>
-
-			<div class="bxw-subcard">
-				<h4><?php echo esc_html__( 'Adicionar FAQ Manual', 'ballx-watbot-connect' ); ?></h4>
-				<div class="bxw-field"><label for="bxw-portal-kb-title">Pergunta</label><input id="bxw-portal-kb-title" type="text" class="bxw-input" placeholder="Ex.: Qual o prazo de entrega?" /></div>
-				<div class="bxw-field" style="margin-top:8px;"><label for="bxw-portal-kb-content">Resposta</label><textarea id="bxw-portal-kb-content" rows="2" class="bxw-textarea" placeholder="Entregamos em até 3 dias úteis..."></textarea></div>
-				<div class="bxw-actions-row"><button type="button" id="bxw-portal-kb-save" class="bxw-btn bxw-btn-secondary"><?php echo esc_html__( 'Salvar FAQ', 'ballx-watbot-connect' ); ?></button></div>
-				<div id="bxw-portal-kb-list" style="margin-top:12px;"><p class="bxw-muted"><?php echo esc_html__( 'Carregando documentos...', 'ballx-watbot-connect' ); ?></p></div>
-			</div>
-
-			<div class="bxw-subcard">
-				<h4><?php echo esc_html__( 'Comprar Pacotes Extras de IA (Mercado Pago)', 'ballx-watbot-connect' ); ?></h4>
-				<div class="bxw-actions-row">
-					<?php foreach ( BXW_Subscription::get_pack_catalog() as $credits => $pack ) : ?>
-						<button type="button" class="bxw-btn bxw-btn-secondary bxw-mp-checkout" data-item-type="ai_pack" data-credits="<?php echo esc_attr( (string) $credits ); ?>">
-							<?php echo esc_html( $pack['label'] . ' — ' . BXW_Utils::format_brl( $pack['price_brl'] ) ); ?>
-						</button>
-					<?php endforeach; ?>
-				</div>
-			</div>
-			<p class="bxw-feedback" id="bxw-ia-feedback" aria-live="polite"></p>
-		<?php endif;
-	}
-	/* ===== FIM BLOCO 4 — RENDERIZAÇÃO DARK & GOLD (END BLOCK 4) ===== */
 }

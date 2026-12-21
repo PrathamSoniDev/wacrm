@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       BALLX WatBot Connect
  * Plugin URI:        https://watbot.selltechindproductions.in/
- * Description:       Official bridge between ballx.store (WordPress/WooCommerce/Dokan) and WatBot by Sell Tech IND. Productions. 100% native inside-BALLX WhatsApp Pro dashboard (Inbox, CRM, Campaigns, Automations, Gemini AI + PDF/Word Knowledge Upload), Mercado Pago subscription gate, Direct Cloud API & Embedded Signup, and Mouth & Ear hooks for BALLX Menu da Conta.
- * Version:           3.0.0
+ * Description:       Official bridge between ballx.store (WordPress/WooCommerce/Dokan) and WatBot by Sell Tech IND. Productions. 100% native inside-BALLX WatBot-parity WhatsApp Pro dashboard (Dashboard, Inbox with 24h templates & AI Draft, Contacts/Tags/Custom Fields CRUD, Kanban Pipelines & Deals CRUD, Broadcasts & Templates CRUD, Automations CRUD, Gemini AI + PDF/Word Knowledge Upload, Settings), Mercado Pago subscription gate, Direct Cloud API & Embedded Signup, and Mouth & Ear hooks for BALLX Menu da Conta.
+ * Version:           4.0.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Sell Tech IND. Productions × BALLX
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /* =====================================================================
  * INÍCIO BLOCO 1 — CONSTANTES (START BLOCK 1 — CONSTANTS)
  * ===================================================================== */
-define( 'BXW_VERSION', '3.0.0' );
+define( 'BXW_VERSION', '4.0.0' );
 define( 'BXW_FILE', __FILE__ );
 define( 'BXW_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BXW_URL', plugin_dir_url( __FILE__ ) );
