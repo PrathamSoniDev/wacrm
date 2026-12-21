@@ -1,0 +1,129 @@
+import { after, NextResponse } from 'next/server'
+import { supabaseAdmin } from '@/lib/ai/admin-client'
+import {
+  authenticatePartnerRequest,
+  resolvePartnerAccount,
+} from '@/lib/partner/auth'
+import {
+  BroadcastError,
+  createBroadcast,
+  deliverBroadcast,
+} from '@/lib/whatsapp/broadcast-core'
+
+export const maxDuration = 60
+
+type Params = { params: Promise<{ id: string }> }
+
+/**
+ * GET /api/partner/v1/merchants/[id]/broadcasts
+ * Lists recent broadcast campaigns for inside-BALLX Campaigns tab.
+ */
+export async function GET(request: Request, { params }: Params) {
+  const auth = authenticatePartnerRequest(request)
+  if (!auth.ok) return auth.response
+
+  const { id } = await params
+  const db = supabaseAdmin()
+  const account = await resolvePartnerAccount(db, auth.partnerSource, id)
+  if (!account) {
+    return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
+  }
+
+  const { data, error } = await db
+    .from('broadcasts')
+    .select(
+      'id, name, template_name, template_language, status, total_recipients, sent_count, delivered_count, read_count, failed_count, created_at',
+    )
+    .eq('account_id', account.id)
+    .order('created_at', { ascending: false })
+    .limit(50)
+
+  if (error) {
+    return NextResponse.json(
+      { error: 'Failed to list broadcasts.' },
+      { status: 500 },
+    )
+  }
+
+  return NextResponse.json({ broadcasts: data ?? [] })
+}
+
+/**
+ * POST /api/partner/v1/merchants/[id]/broadcasts
+ * Creates and dispatches a template broadcast campaign directly from BALLX.
+ */
+export async function POST(request: Request, { params }: Params) {
+  const auth = authenticatePartnerRequest(request)
+  if (!auth.ok) return auth.response
+
+  const { id } = await params
+  const body = (await request.json().catch(() => null)) as {
+    name?: unknown
+    template_name?: unknown
+    template_language?: unknown
+    recipients?: unknown
+  } | null
+
+  if (!body || typeof body !== 'object') {
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 })
+  }
+
+  const db = supabaseAdmin()
+  const account = await resolvePartnerAccount(db, auth.partnerSource, id)
+  if (!account) {
+    return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
+  }
+  if (account.partner_status !== 'active') {
+    return NextResponse.json(
+      { error: 'Active subscription required to send broadcasts.' },
+      { status: 403 },
+    )
+  }
+
+  const templateName =
+    typeof body.template_name === 'string' ? body.template_name.trim() : ''
+  const rawRecipients = Array.isArray(body.recipients) ? body.recipients : []
+  const recipients = rawRecipients.map((r) => {
+    const rec = r as { to?: unknown; params?: unknown }
+    return {
+      to: typeof rec?.to === 'string' ? rec.to : '',
+      params: Array.isArray(rec?.params) ? rec.params.map(String) : undefined,
+    }
+  })
+
+  try {
+    const plan = await createBroadcast(db, account.id, account.owner_user_id, {
+      name: typeof body.name === 'string' ? body.name.trim() : null,
+      templateName,
+      templateLanguage:
+        typeof body.template_language === 'string'
+          ? body.template_language.trim()
+          : 'pt_BR',
+      recipients,
+    })
+
+    after(() => deliverBroadcast(db, plan))
+
+    return NextResponse.json(
+      {
+        broadcast_id: plan.broadcastId,
+        status: 'sending',
+        total_recipients: plan.planned.length,
+        rejected: plan.rejected,
+        duplicates: plan.duplicates,
+      },
+      { status: 202 },
+    )
+  } catch (err) {
+    if (err instanceof BroadcastError) {
+      return NextResponse.json(
+        { error: err.message, code: err.code },
+        { status: err.status },
+      )
+    }
+    return NextResponse.json(
+      { error: 'Failed to launch broadcast.' },
+      { status: 500 },
+    )
+  }
+}

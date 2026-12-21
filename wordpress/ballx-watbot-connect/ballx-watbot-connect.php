@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       BALLX WatBot Connect
  * Plugin URI:        https://watbot.selltechindproductions.in/
- * Description:       Official bridge between ballx.store (WordPress/WooCommerce/Dokan) and WatBot by Sell Tech IND. Productions. Adds Assistente BALLX floating AI chat, multi-role WhatsApp Pro portal (Dokan + Minha Conta) with hooks for BALLX Menu da Conta, one-click Connect WatBot SSO, WP Admin FAQ training, read-only Bot Data REST API, and Repasse Sell Tech ledger.
- * Version:           2.0.0
+ * Description:       Official bridge between ballx.store (WordPress/WooCommerce/Dokan) and WatBot by Sell Tech IND. Productions. 100% native inside-BALLX WhatsApp Pro dashboard (Inbox, CRM, Campaigns, Automations, Gemini AI + PDF/Word Knowledge Upload), Mercado Pago subscription gate, Direct Cloud API & Embedded Signup, and Mouth & Ear hooks for BALLX Menu da Conta.
+ * Version:           3.0.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Sell Tech IND. Productions × BALLX
@@ -14,21 +14,14 @@
  * Domain Path:       /languages
  */
 
-/**
- * Main plugin bootstrap file.
- * Origin: Modeled on BALLX Parceiros v1.2.4 main file + BALLX Sócio v3.7.1 guards.
- * Security rule: Does no work outside hooks; registers local assets only (zero CDN).
- */
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /* =====================================================================
  * INÍCIO BLOCO 1 — CONSTANTES (START BLOCK 1 — CONSTANTS)
- * Fixed plugin paths, version, and single-source-of-truth identifiers.
  * ===================================================================== */
-define( 'BXW_VERSION', '2.0.0' );
+define( 'BXW_VERSION', '3.0.0' );
 define( 'BXW_FILE', __FILE__ );
 define( 'BXW_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BXW_URL', plugin_dir_url( __FILE__ ) );
@@ -38,7 +31,6 @@ define( 'BXW_REST_NS', 'ballx-watbot/v1' );
 
 /* =====================================================================
  * INÍCIO BLOCO 2 — INCLUDES (START BLOCK 2 — GROUPED INCLUDES)
- * Base template classes, core API/webhooks, public widget, Portal & Admin.
  * ===================================================================== */
 require_once BXW_PATH . 'includes/class-bxw-activator.php';
 require_once BXW_PATH . 'includes/class-bxw-deactivator.php';
@@ -52,7 +44,8 @@ require_once BXW_PATH . 'includes/class-bxw-bot-data-api.php';
 
 require_once BXW_PATH . 'includes/class-bxw-assistant-widget.php';
 
-// Unified multi-role portal (Dokan + Minha Conta + shortcodes + Menu da Conta hooks) — 2.0.0
+// Mercado Pago subscription gate + Unified 100% native inside-BALLX portal — 3.0.0
+require_once BXW_PATH . 'includes/class-bxw-subscription.php';
 require_once BXW_PATH . 'includes/class-bxw-portal.php';
 require_once BXW_PATH . 'includes/class-bxw-dokan-panel.php';
 
@@ -71,7 +64,6 @@ add_action( 'wp_initialize_site', [ 'BXW_Activator', 'on_new_site' ], 20 );
 
 /* =====================================================================
  * INÍCIO BLOCO 4 — CLASSE PRINCIPAL (START BLOCK 4 — SINGLETON MAIN)
- * Initializes every module safely and announces ballx_watbot_loaded.
  * ===================================================================== */
 final class BALLX_WatBot_Connect {
 
@@ -89,13 +81,12 @@ final class BALLX_WatBot_Connect {
 		add_action( 'plugins_loaded', [ $this, 'bootstrap' ], 20 );
 		add_action( 'admin_init', [ 'BXW_Activator', 'maybe_upgrade' ], 5 );
 
-		// Priority 5: register local CSS/JS handles before modules enqueue them.
 		add_action( 'wp_enqueue_scripts', [ $this, 'register_public_assets' ], 5 );
 		add_action( 'admin_enqueue_scripts', [ $this, 'register_admin_assets' ], 5 );
 	}
 
 	/**
-	 * Resolves asset path: serves minified builds unless SCRIPT_DEBUG is enabled.
+	 * Serves minified assets unless SCRIPT_DEBUG is enabled.
 	 */
 	public static function asset_url( $relative_path ) {
 		$use_min = ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG );
@@ -116,6 +107,7 @@ final class BALLX_WatBot_Connect {
 			'BXW_Webhook_Receiver',
 			'BXW_Bot_Data_Api',
 			'BXW_Assistant_Widget',
+			'BXW_Subscription',
 			'BXW_Portal',
 			'BXW_Dokan_Panel',
 			'BXW_Admin',
@@ -147,61 +139,18 @@ final class BALLX_WatBot_Connect {
 	}
 
 	public function register_public_assets() {
-		wp_register_style(
-			'bxw-tokens',
-			self::asset_url( 'assets/css/bxw-tokens.css' ),
-			[],
-			BXW_VERSION
-		);
-		wp_register_style(
-			'bxw-assistant',
-			self::asset_url( 'assets/css/bxw-assistant.css' ),
-			[ 'bxw-tokens' ],
-			BXW_VERSION
-		);
-		wp_register_style(
-			'bxw-dokan',
-			self::asset_url( 'assets/css/bxw-dokan.css' ),
-			[ 'bxw-tokens' ],
-			BXW_VERSION
-		);
+		wp_register_style( 'bxw-tokens', self::asset_url( 'assets/css/bxw-tokens.css' ), [], BXW_VERSION );
+		wp_register_style( 'bxw-assistant', self::asset_url( 'assets/css/bxw-assistant.css' ), [ 'bxw-tokens' ], BXW_VERSION );
+		wp_register_style( 'bxw-dokan', self::asset_url( 'assets/css/bxw-dokan.css' ), [ 'bxw-tokens' ], BXW_VERSION );
 
-		wp_register_script(
-			'bxw-assistant',
-			self::asset_url( 'assets/js/bxw-assistant.js' ),
-			[],
-			BXW_VERSION,
-			true
-		);
-		wp_register_script(
-			'bxw-dokan',
-			self::asset_url( 'assets/js/bxw-dokan.js' ),
-			[],
-			BXW_VERSION,
-			true
-		);
+		wp_register_script( 'bxw-assistant', self::asset_url( 'assets/js/bxw-assistant.js' ), [], BXW_VERSION, true );
+		wp_register_script( 'bxw-dokan', self::asset_url( 'assets/js/bxw-dokan.js' ), [], BXW_VERSION, true );
 	}
 
 	public function register_admin_assets() {
-		wp_register_style(
-			'bxw-tokens',
-			self::asset_url( 'assets/css/bxw-tokens.css' ),
-			[],
-			BXW_VERSION
-		);
-		wp_register_style(
-			'bxw-admin',
-			self::asset_url( 'assets/css/bxw-admin.css' ),
-			[ 'bxw-tokens' ],
-			BXW_VERSION
-		);
-		wp_register_script(
-			'bxw-admin',
-			self::asset_url( 'assets/js/bxw-admin.js' ),
-			[],
-			BXW_VERSION,
-			true
-		);
+		wp_register_style( 'bxw-tokens', self::asset_url( 'assets/css/bxw-tokens.css' ), [], BXW_VERSION );
+		wp_register_style( 'bxw-admin', self::asset_url( 'assets/css/bxw-admin.css' ), [ 'bxw-tokens' ], BXW_VERSION );
+		wp_register_script( 'bxw-admin', self::asset_url( 'assets/js/bxw-admin.js' ), [], BXW_VERSION, true );
 	}
 }
 

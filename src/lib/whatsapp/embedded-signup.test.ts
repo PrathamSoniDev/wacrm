@@ -37,6 +37,7 @@ import {
 
 function makeMockDb(opts: {
   claimedByOther?: boolean
+  disconnectedByOther?: boolean
   existingRow?: Record<string, unknown> | null
   partnerSource?: string | null
 }) {
@@ -47,14 +48,18 @@ function makeMockDb(opts: {
       if (table === 'whatsapp_config') {
         return {
           select: (cols: string) => {
-            // conflict check selects 'account_id' with .eq().neq().maybeSingle()
-            if (cols === 'account_id') {
+            // conflict check selects 'account_id, status' with .eq().neq().maybeSingle()
+            if (cols.startsWith('account_id')) {
               return {
                 eq: () => ({
                   neq: () => ({
                     maybeSingle: () =>
                       Promise.resolve({
-                        data: opts.claimedByOther ? { account_id: 'other-acct' } : null,
+                        data: opts.claimedByOther
+                          ? { account_id: 'other-acct', status: 'connected' }
+                          : opts.disconnectedByOther
+                            ? { account_id: 'other-acct', status: 'disconnected' }
+                            : null,
                         error: null,
                       }),
                   }),
@@ -282,5 +287,20 @@ describe('Meta Embedded Signup', () => {
       status: 409,
       code: 'phone_number_already_claimed',
     })
+  })
+
+  it('allows reclaiming phone_number_id when prior workspace row is disconnected', async () => {
+    const { db } = makeMockDb({ disconnectedByOther: true })
+
+    const res = await completeEmbeddedSignupForAccount({
+      db,
+      accountId: 'acct-1',
+      actorUserId: 'user-1',
+      code: 'auth-code-1',
+      wabaId: '999888777',
+      phoneNumberId: '111222333',
+    })
+    expect(res.success).toBe(true)
+    expect(res.phone_number_id).toBe('111222333')
   })
 })

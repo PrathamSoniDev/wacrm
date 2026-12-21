@@ -82,6 +82,65 @@
         });
     }
 
+    var stagingBtn = document.getElementById('bxw-btn-activate-staging-user');
+    var stagingStatus = document.getElementById('bxw-staging-user-status');
+    if (stagingBtn && stagingStatus) {
+        stagingBtn.addEventListener('click', function () {
+            stagingBtn.disabled = true;
+            stagingStatus.textContent = 'Ativando assinatura de teste...';
+            postAjax('bxw_admin_activate_staging_user')
+                .then(function (json) {
+                    stagingStatus.textContent = (json && json.data && json.data.message) ? json.data.message : 'Falha ao ativar.';
+                })
+                .catch(function () {
+                    stagingStatus.textContent = 'Erro de comunicação.';
+                })
+                .finally(function () {
+                    stagingBtn.disabled = false;
+                });
+        });
+    }
+
+    var docUploadBtn = document.getElementById('bxw-admin-doc-upload');
+    var docStatus = document.getElementById('bxw-admin-doc-status');
+    if (docUploadBtn && docStatus) {
+        docUploadBtn.addEventListener('click', function () {
+            var fileInput = document.getElementById('bxw-admin-doc-file');
+            var titleInput = document.getElementById('bxw-admin-doc-title');
+            if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+                docStatus.textContent = 'Selecione um arquivo PDF, Word (.docx) ou TXT.';
+                return;
+            }
+            var fd = new FormData();
+            fd.append('action', 'bxw_admin_kb_upload');
+            fd.append('nonce', cfg.nonce);
+            fd.append('file', fileInput.files[0]);
+            if (titleInput && titleInput.value.trim()) {
+                fd.append('title', titleInput.value.trim());
+            }
+            docUploadBtn.disabled = true;
+            docStatus.textContent = 'Enviando e indexando no Gemini...';
+            fetch(cfg.ajaxUrl, { method: 'POST', body: fd })
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    if (json && json.success) {
+                        docStatus.textContent = 'Indexado com sucesso (' + (json.data.chars_extracted || 0) + ' caracteres)!';
+                        fileInput.value = '';
+                        if (titleInput) titleInput.value = '';
+                        loadKbDocs(true);
+                    } else {
+                        docStatus.textContent = (json && json.data && json.data.message) ? json.data.message : 'Falha no upload.';
+                    }
+                })
+                .catch(function () {
+                    docStatus.textContent = 'Erro ao enviar documento.';
+                })
+                .finally(function () {
+                    docUploadBtn.disabled = false;
+                });
+        });
+    }
+
     // Live Knowledge Base FAQ Manager
     var kbList = document.getElementById('bxw-kb-list');
     var kbDocId = document.getElementById('bxw-kb-doc-id');

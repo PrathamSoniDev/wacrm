@@ -380,10 +380,10 @@ export async function completeEmbeddedSignupForAccount(
     appSecret,
   })
 
-  // 3. Enforce single-tenant ownership per WhatsApp phone_number_id
+  // 3. Enforce single-tenant ownership per active WhatsApp phone_number_id
   const { data: claimed, error: claimedError } = await db
     .from('whatsapp_config')
-    .select('account_id')
+    .select('account_id, status')
     .eq('phone_number_id', phoneNumberId)
     .neq('account_id', accountId)
     .maybeSingle()
@@ -394,7 +394,7 @@ export async function completeEmbeddedSignupForAccount(
       { status: 500, code: 'ownership_check_failed' },
     )
   }
-  if (claimed) {
+  if (claimed && claimed.status !== 'disconnected') {
     throw new EmbeddedSignupError(
       'This WhatsApp phone number is already linked to another WatBot workspace.',
       { status: 409, code: 'phone_number_already_claimed' },

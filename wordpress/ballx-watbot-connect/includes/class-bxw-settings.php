@@ -63,6 +63,13 @@ class BXW_Settings {
 			'sell_tech_share_pct'        => '35',
 			'grace_days'                 => '5',
 
+			// WooCommerce / Mercado Pago Product ID mappings (auto-created if 0)
+			'wc_product_id_plan'         => '0',
+			'wc_product_id_pack_1000'    => '0',
+			'wc_product_id_pack_2000'    => '0',
+			'wc_product_id_pack_3000'    => '0',
+			'wc_product_id_pack_10000'   => '0',
+
 			// Isolated Email Sender Settings
 			'email_from_name'            => 'BALLX WatBot',
 			'email_from_address'         => 'notificacao@ballx.store',
