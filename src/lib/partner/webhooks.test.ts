@@ -72,4 +72,36 @@ describe('partner webhook delivery', () => {
     expect(res.skipped).toBe(true)
     expect(res.delivered).toBe(false)
   })
+
+  it('attaches Basic Auth alongside X-WatBot-Signature when BALLX_STAGING_BASIC_AUTH is set', async () => {
+    process.env.BALLX_STAGING_BASIC_AUTH = 'stage_user:stage_pass'
+    let capturedHeaders: Record<string, string> = {}
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((_url: string, init?: RequestInit) => {
+        capturedHeaders = (init?.headers ?? {}) as Record<string, string>
+        return Promise.resolve(new Response('ok', { status: 200 }))
+      }),
+    )
+
+    const db = {
+      from: () => ({
+        insert: () => Promise.resolve({ error: null }),
+      }),
+    } as unknown as SupabaseClient
+
+    const result = await emitPartnerWebhook(db, {
+      partnerSource: 'ballx',
+      accountId: 'acct-1',
+      eventType: 'merchant.whatsapp_connected',
+      data: { external_merchant_id: 'wp-12' },
+    })
+
+    expect(result.delivered).toBe(true)
+    expect(capturedHeaders.Authorization).toBe(
+      `Basic ${Buffer.from('stage_user:stage_pass').toString('base64')}`,
+    )
+    expect(capturedHeaders['X-WatBot-Signature']).toBeTruthy()
+  })
 })

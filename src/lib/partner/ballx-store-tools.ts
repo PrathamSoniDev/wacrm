@@ -123,13 +123,18 @@ export async function fetchBallxStoreContext(args: {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 5_000)
     try {
+      const stagingBasicAuth = process.env.BALLX_STAGING_BASIC_AUTH?.trim() ?? ''
+      const headers: Record<string, string> = {
+        Authorization: stagingBasicAuth
+          ? `Basic ${Buffer.from(stagingBasicAuth).toString('base64')}`
+          : `Bearer ${apiKey}`,
+        'X-Ballx-Bot-Key': apiKey,
+        Accept: 'application/json',
+      }
+
       const response = await fetch(`${baseUrl}${path}`, {
         method: 'GET',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'X-Ballx-Bot-Key': apiKey,
-          Accept: 'application/json',
-        },
+        headers,
         signal: controller.signal,
       })
 

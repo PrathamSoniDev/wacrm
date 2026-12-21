@@ -3,7 +3,42 @@
  * ===================================================================== */
 
 .bxw-admin-wrap {
-    max-width: 1120px;
+    max-width: 1180px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.bxw-health-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.bxw-health-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #F1F5F9;
+    color: #334155;
+}
+
+.bxw-health-pill.is-ok {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.bxw-health-pill.is-warn {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.bxw-health-pill.is-err {
+    background: #FEE2E2;
+    color: #991B1B;
 }
 
 .bxw-admin-header {

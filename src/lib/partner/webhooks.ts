@@ -79,6 +79,14 @@ export async function emitPartnerWebhook(
     'X-WatBot-Event': args.eventType,
     'X-WatBot-Delivery-Id': deliveryId,
   }
+  const stagingBasicAuth =
+    args.partnerSource === 'ballx'
+      ? (process.env.BALLX_STAGING_BASIC_AUTH?.trim() ?? '')
+      : ''
+  if (stagingBasicAuth) {
+    headers['Authorization'] =
+      `Basic ${Buffer.from(stagingBasicAuth).toString('base64')}`
+  }
   if (secret) {
     headers['X-WatBot-Signature'] = buildSignatureHeader(
       rawBody,

@@ -32,10 +32,11 @@ wp_clear_scheduled_hook('bxw_cron_event');
 global $wpdb;
 
 $wpdb->query(
-    $wpdb->prepare(
-        "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-        $wpdb->esc_like('_transient_bxw_') . '%',
-        $wpdb->esc_like('_transient_timeout_bxw_') . '%'
-    )
+	$wpdb->prepare(
+		'DELETE FROM %i WHERE option_name LIKE %s OR option_name LIKE %s',
+		$wpdb->options,
+		$wpdb->esc_like( '_transient_bxw_' ) . '%',
+		$wpdb->esc_like( '_transient_timeout_bxw_' ) . '%'
+	)
 );
 /* ===== FIM BLOCO 3 — TRANSIENTS (END BLOCK 3) ===== */

@@ -1,6 +1,7 @@
 /* =====================================================================
- * BALLX WatBot Connect — Dokan & Shortcode One-Click Connect Script
- * Uses existing BALLX credentials via server-side AJAX to redirect into WatBot.
+ * BALLX WatBot Connect — Multi-Role Portal One-Click Connect Script (v2.0.0)
+ * Sends context (dokan | my_account | shortcode), flow, and optional
+ * redirect_path using existing BALLX credentials via server-side AJAX.
  * ===================================================================== */
 (function () {
     'use strict';
@@ -11,9 +12,14 @@
     function bindButtons() {
         var buttons = document.querySelectorAll('.bxw-connect-trigger');
         buttons.forEach(function (btn) {
+            if (btn.getAttribute('data-bxw-bound') === '1') return;
+            btn.setAttribute('data-bxw-bound', '1');
+
             btn.addEventListener('click', function () {
                 var flow = btn.getAttribute('data-flow') || 'dashboard';
-                var box = btn.closest('.bxw-connect-box, .bxw-card') || document;
+                var context = btn.getAttribute('data-context') || 'auto';
+                var redirectPath = btn.getAttribute('data-redirect') || '/dashboard';
+                var box = btn.closest('.bxw-connect-box, .bxw-card, .bxw-panel') || document;
                 var feedback = box.querySelector('.bxw-connect-feedback');
                 var originalText = btn.textContent;
 
@@ -25,6 +31,8 @@
                 params.append('action', 'bxw_connect_watbot');
                 params.append('nonce', cfg.nonce);
                 params.append('flow', flow);
+                params.append('context', context);
+                params.append('redirect_path', redirectPath);
 
                 fetch(cfg.ajaxUrl, {
                     method: 'POST',

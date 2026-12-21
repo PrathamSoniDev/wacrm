@@ -56,4 +56,34 @@ describe('BALLX store lookup tools', () => {
   it('normalizes verified phones to digits only', () => {
     expect(normalizeVerifiedPhone('+55 (11) 99999-1234')).toBe('5511999991234')
   })
+
+  it('sends Basic Auth alongside X-Ballx-Bot-Key when BALLX_STAGING_BASIC_AUTH is set', async () => {
+    const prev = process.env.BALLX_STAGING_BASIC_AUTH
+    process.env.BALLX_STAGING_BASIC_AUTH = 'stage_user:stage_pass'
+    let capturedHeaders: Record<string, string> = {}
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((_url: string, init?: RequestInit) => {
+        capturedHeaders = (init?.headers ?? {}) as Record<string, string>
+        return Promise.resolve(new Response(JSON.stringify({ partners: [] }), { status: 200 }))
+      }),
+    )
+
+    try {
+      await fetchBallxStoreContext({
+        verifiedPhone: '',
+        messageText: 'Quais parceiros têm desconto?',
+        baseUrl: 'https://teste.ballx.store/wp-json/ballx-watbot/v1',
+        apiKey: 'bot-key-xyz',
+      })
+      expect(capturedHeaders.Authorization).toBe(
+        `Basic ${Buffer.from('stage_user:stage_pass').toString('base64')}`,
+      )
+      expect(capturedHeaders['X-Ballx-Bot-Key']).toBe('bot-key-xyz')
+    } finally {
+      if (prev === undefined) delete process.env.BALLX_STAGING_BASIC_AUTH
+      else process.env.BALLX_STAGING_BASIC_AUTH = prev
+    }
+  })
 })

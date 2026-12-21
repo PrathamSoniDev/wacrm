@@ -22,26 +22,35 @@
     box-sizing: border-box;
 }
 
-.bxw-assistant-launcher {
+#bxw-assistant-root .bxw-assistant-launcher {
     display: inline-flex;
     align-items: center;
     gap: 10px;
     min-height: 50px;
+    height: 50px;
     padding: 0 18px 0 8px;
+    margin: 0;
     border: 2px solid var(--bxw-gold);
     border-radius: 999px;
     background: var(--bxw-navy);
+    background-color: var(--bxw-navy);
     color: #FFFFFF;
+    font-family: var(--bxw-font);
     font-weight: 700;
     font-size: 14px;
+    line-height: 1;
+    text-transform: none;
+    letter-spacing: normal;
     cursor: pointer;
     box-shadow: var(--bxw-shadow);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .bxw-assistant-launcher:hover {
+    #bxw-assistant-root .bxw-assistant-launcher:hover {
         transform: translateY(-2px);
+        background-color: var(--bxw-navy-soft);
+        color: #FFFFFF;
     }
 }
 
@@ -124,12 +133,15 @@
     line-height: 1.2;
 }
 
-.bxw-assistant-icon-btn {
+#bxw-assistant-root .bxw-assistant-icon-btn {
     border: none;
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.14);
     color: #FFFFFF;
     width: 32px;
     height: 32px;
+    min-height: 32px;
+    padding: 0;
+    margin: 0;
     border-radius: 50%;
     font-size: 20px;
     line-height: 1;
@@ -228,32 +240,46 @@
     border-top: 1px solid var(--bxw-line);
 }
 
-.bxw-assistant-input {
+.bxw-msg-handoff a {
+    color: var(--bxw-whatsapp);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+#bxw-assistant-root .bxw-assistant-input {
     flex: 1;
     min-width: 0;
     height: 40px;
     border: 1px solid var(--bxw-line);
     border-radius: 999px;
     padding: 0 14px;
+    margin: 0;
     font-size: 13.5px;
+    line-height: 1.2;
     color: var(--bxw-text);
     background: #F8FAFC;
+    box-shadow: none;
     outline: none;
 }
 
-.bxw-assistant-input:focus {
+#bxw-assistant-root .bxw-assistant-input:focus {
     border-color: var(--bxw-emerald);
 }
 
-.bxw-assistant-send {
+#bxw-assistant-root .bxw-assistant-send {
     width: 40px;
     height: 40px;
+    min-height: 40px;
+    padding: 0;
+    margin: 0;
     border-radius: 50%;
     border: none;
     background: var(--bxw-gold);
+    background-color: var(--bxw-gold);
     color: var(--bxw-navy);
     font-weight: 800;
     font-size: 15px;
+    line-height: 1;
     cursor: pointer;
     flex-shrink: 0;
 }
@@ -271,8 +297,10 @@
     .bxw-launcher-text {
         display: none;
     }
-    .bxw-assistant-launcher {
+    #bxw-assistant-root .bxw-assistant-launcher {
         padding: 6px;
         min-height: 50px;
+        width: 50px;
+        justify-content: center;
     }
 }
