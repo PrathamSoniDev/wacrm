@@ -1,4 +1,10 @@
-import { AiError, type ChatMessage, type ProviderResult } from '../types'
+import {
+  AiError,
+  type AiUsage,
+  type ChatMessage,
+  type GeminiToolRuntime,
+  type ProviderResult,
+} from '../types'
 import { MAX_OUTPUT_TOKENS } from '../defaults'
 import {
   mergeConsecutive,
@@ -12,15 +18,28 @@ const t = getT('LibErrors')
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models'
 
+interface GeminiPart {
+  text?: string
+  thought?: boolean
+  functionCall?: {
+    name: string
+    args?: Record<string, unknown>
+  }
+  functionResponse?: {
+    name: string
+    response: Record<string, unknown>
+  }
+}
+
 interface GeminiContent {
   role: 'user' | 'model'
-  parts: { text: string }[]
+  parts: GeminiPart[]
 }
 
 interface GeminiResponse {
   candidates?: {
     content?: {
-      parts?: { text?: string; thought?: boolean }[]
+      parts?: GeminiPart[]
     }
   }[]
   usageMetadata?: {
@@ -103,62 +122,137 @@ async function geminiHttpError(res: Response): Promise<AiError> {
 
 /**
  * Call Google Gemini's `generateContent` endpoint with the caller's own
- * API key via `x-goog-api-key`. Returns raw assistant text + token usage.
+ * API key via `x-goog-api-key`. Supports optional multi-hop function calling
+ * when `tools` is supplied, accumulating token usage across hops.
  */
-export async function generateGemini(args: ProviderArgs): Promise<ProviderResult> {
-  const { apiKey, model, systemPrompt, messages, timeoutMs } = args
+export async function generateGemini(
+  args: ProviderArgs & { tools?: GeminiToolRuntime },
+): Promise<ProviderResult> {
+  const { apiKey, model, systemPrompt, messages, timeoutMs, tools } = args
   const normalizedModel = model.trim().replace(/^models\//i, '')
   if (!normalizedModel) {
     throw new AiError('Model is required', { code: 'invalid_model', status: 400 })
   }
 
   const url = `${GEMINI_API_BASE}/${encodeURIComponent(normalizedModel)}:generateContent`
-  const payload: Record<string, unknown> = {
-    contents: normalizeForGemini(messages),
-    generationConfig: {
-      maxOutputTokens: MAX_OUTPUT_TOKENS,
-    },
-  }
-  if (systemPrompt.trim()) {
-    payload.systemInstruction = { parts: [{ text: systemPrompt }] }
-  }
+  const contents: GeminiContent[] = normalizeForGemini(messages)
+  const hasTools = Boolean(tools && tools.declarations.length > 0)
+  const maxHops = hasTools ? Math.max(1, Math.min(6, tools?.maxHops ?? 4)) : 1
 
-  let res: Response
-  try {
-    res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'x-goog-api-key': apiKey,
-        'Content-Type': 'application/json',
+  let promptTokens = 0
+  let completionTokens = 0
+  let totalTokens = 0
+  let sawUsage = false
+
+  for (let hop = 0; hop < maxHops; hop++) {
+    const payload: Record<string, unknown> = {
+      contents,
+      generationConfig: {
+        maxOutputTokens: MAX_OUTPUT_TOKENS,
       },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(timeoutMs),
+    }
+    if (systemPrompt.trim()) {
+      payload.systemInstruction = { parts: [{ text: systemPrompt }] }
+    }
+    if (hasTools && tools) {
+      payload.tools = [{ functionDeclarations: tools.declarations }]
+    }
+
+    let res: Response
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'x-goog-api-key': apiKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(timeoutMs),
+      })
+    } catch (err) {
+      throw toNetworkError(err)
+    }
+
+    if (!res.ok) {
+      throw await geminiHttpError(res)
+    }
+
+    const data = (await res.json().catch(() => null)) as GeminiResponse | null
+    const hopUsage = normalizeUsage({
+      prompt: data?.usageMetadata?.promptTokenCount,
+      completion: data?.usageMetadata?.candidatesTokenCount,
+      total: data?.usageMetadata?.totalTokenCount,
     })
-  } catch (err) {
-    throw toNetworkError(err)
+    if (hopUsage) {
+      sawUsage = true
+      promptTokens += hopUsage.promptTokens
+      completionTokens += hopUsage.completionTokens
+      totalTokens += hopUsage.totalTokens
+    }
+
+    const parts = data?.candidates?.[0]?.content?.parts ?? []
+    const functionCalls = hasTools
+      ? parts.filter((p) => p.functionCall && typeof p.functionCall.name === 'string')
+      : []
+
+    if (functionCalls.length > 0 && tools && hop < maxHops - 1) {
+      // Append the model's function-call turn verbatim
+      contents.push({
+        role: 'model',
+        parts: functionCalls.map((p) => ({ functionCall: p.functionCall })),
+      })
+
+      const responseParts: GeminiPart[] = []
+      for (const call of functionCalls) {
+        const name = call.functionCall!.name
+        const callArgs =
+          call.functionCall?.args && typeof call.functionCall.args === 'object'
+            ? call.functionCall.args
+            : {}
+        let output: Record<string, unknown>
+        try {
+          output = await tools.execute(name, callArgs)
+        } catch (toolErr) {
+          output = {
+            ok: false,
+            error:
+              toolErr instanceof Error ? toolErr.message : 'Tool execution error',
+          }
+        }
+        responseParts.push({
+          functionResponse: {
+            name,
+            response: { result: output },
+          },
+        })
+      }
+
+      contents.push({
+        role: 'user',
+        parts: responseParts,
+      })
+      continue
+    }
+
+    const text = parts
+      .filter((p) => typeof p.text === 'string' && p.thought !== true)
+      .map((p) => p.text)
+      .join('')
+      .trim()
+
+    if (!text) {
+      throw new AiError(t('ai.emptyResponse', { provider: 'Gemini' }), {
+        code: 'empty_response',
+      })
+    }
+
+    const usage: AiUsage | null = sawUsage
+      ? { promptTokens, completionTokens, totalTokens }
+      : null
+    return { text, usage }
   }
 
-  if (!res.ok) {
-    throw await geminiHttpError(res)
-  }
-
-  const data = (await res.json().catch(() => null)) as GeminiResponse | null
-  const text = data?.candidates?.[0]?.content?.parts
-    ?.filter((p) => typeof p.text === 'string' && p.thought !== true)
-    .map((p) => p.text)
-    .join('')
-    .trim()
-
-  if (!text) {
-    throw new AiError(t('ai.emptyResponse', { provider: 'Gemini' }), {
-      code: 'empty_response',
-    })
-  }
-
-  const usage = normalizeUsage({
-    prompt: data?.usageMetadata?.promptTokenCount,
-    completion: data?.usageMetadata?.candidatesTokenCount,
-    total: data?.usageMetadata?.totalTokenCount,
+  throw new AiError(t('ai.emptyResponse', { provider: 'Gemini' }), {
+    code: 'empty_response',
   })
-  return { text, usage }
 }

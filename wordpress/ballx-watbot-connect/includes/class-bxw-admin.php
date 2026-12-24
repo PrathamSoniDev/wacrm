@@ -41,6 +41,7 @@ class BXW_Admin {
 		add_action( 'wp_ajax_bxw_admin_kb_delete', [ __CLASS__, 'ajax_kb_delete' ] );
 		add_action( 'wp_ajax_bxw_admin_kb_upload', [ __CLASS__, 'ajax_kb_upload' ] );
 		add_action( 'wp_ajax_bxw_admin_activate_staging_user', [ __CLASS__, 'ajax_activate_staging_user' ] );
+		add_action( 'wp_ajax_bxw_admin_seed_templates', [ __CLASS__, 'ajax_seed_templates' ] );
 	}
 
 	public static function register_menus() {
@@ -130,6 +131,11 @@ class BXW_Admin {
 			'settings'  => [
 				'auto_register_dokan_menu',
 				'auto_register_account_menu',
+				'billing_reminders_enabled',
+				'billing_whatsapp_enabled',
+			],
+			'plans'     => [
+				'pilot_business_enabled',
 			],
 		];
 		if ( isset( $tab_toggles[ $tab ] ) ) {
@@ -141,6 +147,11 @@ class BXW_Admin {
 		}
 
 		BXW_Settings::save( $raw );
+
+		// Issue #8: Auto-create/sync WooCommerce plan & AI pack products immediately on Plans save.
+		if ( 'plans' === $tab && class_exists( 'BXW_Subscription' ) ) {
+			BXW_Subscription::sync_all_products();
+		}
 
 		$redirect_url = add_query_arg(
 			[
@@ -160,7 +171,7 @@ class BXW_Admin {
 			wp_send_json_error( [ 'message' => __( 'Permissão negada.', 'ballx-watbot-connect' ) ], 403 );
 		}
 		if ( false === check_ajax_referer( self::NONCE_AJAX, 'nonce', false ) ) {
-			wp_send_json_error( [ 'message' => __( 'Nonce inválido. Recarregue a página.', 'ballx-watbot-connect' ) ], 403 );
+			wp_send_json_error( [ 'message' => __( 'Sua sessão expirou. Recarregue a página e tente novamente.', 'ballx-watbot-connect' ) ], 403 );
 		}
 
 		if ( ! BXW_API_Client::is_configured() ) {
@@ -220,7 +231,7 @@ class BXW_Admin {
 			wp_send_json_error( [ 'message' => __( 'Permissão negada.', 'ballx-watbot-connect' ) ], 403 );
 		}
 		if ( false === check_ajax_referer( self::NONCE_AJAX, 'nonce', false ) ) {
-			wp_send_json_error( [ 'message' => __( 'Nonce inválido. Recarregue a página.', 'ballx-watbot-connect' ) ], 403 );
+			wp_send_json_error( [ 'message' => __( 'Sua sessão expirou. Recarregue a página e tente novamente.', 'ballx-watbot-connect' ) ], 403 );
 		}
 
 		$merchant_id     = trim( (string) BXW_Settings::get( 'assistant_merchant_id', 'ballx-store-main' ) );
@@ -272,7 +283,7 @@ class BXW_Admin {
 			wp_send_json_error( [ 'message' => __( 'Permissão negada.', 'ballx-watbot-connect' ) ], 403 );
 		}
 		if ( false === check_ajax_referer( self::NONCE_AJAX, 'nonce', false ) ) {
-			wp_send_json_error( [ 'message' => __( 'Nonce inválido. Recarregue a página.', 'ballx-watbot-connect' ) ], 403 );
+			wp_send_json_error( [ 'message' => __( 'Sua sessão expirou. Recarregue a página e tente novamente.', 'ballx-watbot-connect' ) ], 403 );
 		}
 
 		$merchant_id = trim( (string) BXW_Settings::get( 'assistant_merchant_id', 'ballx-store-main' ) );
@@ -302,7 +313,7 @@ class BXW_Admin {
 			wp_send_json_error( [ 'message' => __( 'Permissão negada.', 'ballx-watbot-connect' ) ], 403 );
 		}
 		if ( false === check_ajax_referer( self::NONCE_AJAX, 'nonce', false ) ) {
-			wp_send_json_error( [ 'message' => __( 'Nonce inválido. Recarregue a página.', 'ballx-watbot-connect' ) ], 403 );
+			wp_send_json_error( [ 'message' => __( 'Sua sessão expirou. Recarregue a página e tente novamente.', 'ballx-watbot-connect' ) ], 403 );
 		}
 
 		$merchant_id = trim( (string) BXW_Settings::get( 'assistant_merchant_id', 'ballx-store-main' ) );
@@ -339,7 +350,7 @@ class BXW_Admin {
 			wp_send_json_error( [ 'message' => __( 'Permissão negada.', 'ballx-watbot-connect' ) ], 403 );
 		}
 		if ( false === check_ajax_referer( self::NONCE_AJAX, 'nonce', false ) ) {
-			wp_send_json_error( [ 'message' => __( 'Nonce inválido. Recarregue a página.', 'ballx-watbot-connect' ) ], 403 );
+			wp_send_json_error( [ 'message' => __( 'Sua sessão expirou. Recarregue a página e tente novamente.', 'ballx-watbot-connect' ) ], 403 );
 		}
 
 		$merchant_id = trim( (string) BXW_Settings::get( 'assistant_merchant_id', 'ballx-store-main' ) );
@@ -361,7 +372,7 @@ class BXW_Admin {
 			wp_send_json_error( [ 'message' => __( 'Permissão negada.', 'ballx-watbot-connect' ) ], 403 );
 		}
 		if ( false === check_ajax_referer( self::NONCE_AJAX, 'nonce', false ) ) {
-			wp_send_json_error( [ 'message' => __( 'Nonce inválido. Recarregue a página.', 'ballx-watbot-connect' ) ], 403 );
+			wp_send_json_error( [ 'message' => __( 'Sua sessão expirou. Recarregue a página e tente novamente.', 'ballx-watbot-connect' ) ], 403 );
 		}
 		$merchant_id = trim( (string) BXW_Settings::get( 'assistant_merchant_id', 'ballx-store-main' ) );
 		BXW_Portal::handle_document_upload_for_merchant( $merchant_id );
@@ -385,6 +396,30 @@ class BXW_Admin {
 		}
 		BXW_Subscription::activate_user_subscription( $user, 0, 30, 0.0, true, 0.35 );
 		wp_send_json_success( [ 'message' => sprintf( __( 'Assinatura de teste (não comercial — Seção 1.5) ativada por 30 dias para %s.', 'ballx-watbot-connect' ), $user->user_email ) ] );
+	}
+
+	public static function ajax_seed_templates() {
+		BXW_Utils::clean_output_buffers();
+		if ( ! self::can_manage() ) {
+			wp_send_json_error( [ 'message' => __( 'Permissão negada.', 'ballx-watbot-connect' ) ], 403 );
+		}
+		if ( false === check_ajax_referer( self::NONCE_AJAX, 'nonce', false ) ) {
+			wp_send_json_error( [ 'message' => __( 'Sua sessão expirou. Recarregue a página.', 'ballx-watbot-connect' ) ], 403 );
+		}
+		$merchant_id = trim( (string) BXW_Settings::get( 'assistant_merchant_id', 'ballx-store-main' ) );
+		if ( '' === $merchant_id ) {
+			$merchant_id = 'ballx-store-main';
+		}
+		$res = BXW_API_Client::seed_ballx_billing_templates( $merchant_id );
+		if ( is_wp_error( $res ) ) {
+			wp_send_json_error( [ 'message' => $res->get_error_message() ], 502 );
+		}
+		wp_send_json_success(
+			[
+				'message'   => __( '6 templates de cobrança verificados/enviados à Meta!', 'ballx-watbot-connect' ),
+				'templates' => $res['templates'] ?? [],
+			]
+		);
 	}
 	/* ===== FIM BLOCO 2 — SALVAR CONFIGURAÇÕES E AJAX (END BLOCK 2) ===== */
 
@@ -497,8 +532,8 @@ class BXW_Admin {
 		</div>
 
 		<div class="bxw-admin-card">
-			<h2><?php echo esc_html__( 'Assistente BALLX (Workspace Interno — Custo Real de IA, Sem Markup)', 'ballx-watbot-connect' ); ?></h2>
-			<p>Provisiona ou sincroniza o workspace interno <code><?php echo esc_html( $s['assistant_merchant_id'] ); ?></code> no WatBot com acesso ao Bot Data API de pedidos, rifas e parceiros.</p>
+			<h2><?php echo esc_html__( 'Assistente BALLX (Conta Interna da Loja)', 'ballx-watbot-connect' ); ?></h2>
+			<p>Conecta ou atualiza a conta principal do assistente da loja (<code><?php echo esc_html( $s['assistant_merchant_id'] ); ?></code>) para responder dúvidas sobre pedidos, rifas e lojas parceiras.</p>
 			<button type="button" id="bxw-btn-provision-assistant" class="button button-primary"><?php echo esc_html__( 'Provisionar / Sincronizar Assistente BALLX', 'ballx-watbot-connect' ); ?></button>
 			<span id="bxw-provision-status" class="bxw-inline-status" aria-live="polite"></span>
 		</div>
@@ -584,23 +619,23 @@ class BXW_Admin {
 		</form>
 
 		<div class="bxw-admin-card" id="bxw-kb-upload-card">
-			<h2><?php echo esc_html__( 'Upload de Documentos para Gemini (Word .docx / PDF / TXT)', 'ballx-watbot-connect' ); ?></h2>
-			<p class="description">Envie catálogos, manuais, políticas ou FAQs em PDF ou Word (.docx). O WatBot extrai o texto automaticamente e indexa na base Gemini RAG do Assistente BALLX (máx. 10 MB).</p>
+			<h2><?php echo esc_html__( 'Enviar Documentos para o Assistente (Word .docx / PDF / TXT)', 'ballx-watbot-connect' ); ?></h2>
+			<p class="description">Envie catálogos, manuais, regras ou perguntas frequentes. O assistente lê o conteúdo automaticamente para responder melhor os clientes (máx. 10 MB).</p>
 			<div class="bxw-kb-form">
 				<label for="bxw-admin-doc-title" class="screen-reader-text">Título do Documento</label>
 				<input type="text" id="bxw-admin-doc-title" class="regular-text" placeholder="Título opcional (ex.: Regulamento Cashback 2026)" aria-label="Título do Documento" />
 				<label for="bxw-admin-doc-file" class="screen-reader-text">Arquivo PDF ou Word</label>
 				<input type="file" id="bxw-admin-doc-file" accept=".pdf,.docx,.txt,.md" aria-label="Arquivo PDF, Word (.docx), TXT ou MD" />
 				<div class="bxw-kb-actions">
-					<button type="button" id="bxw-admin-doc-upload" class="button button-primary"><?php echo esc_html__( 'Enviar e Indexar no Gemini', 'ballx-watbot-connect' ); ?></button>
+					<button type="button" id="bxw-admin-doc-upload" class="button button-primary"><?php echo esc_html__( 'Enviar e Adicionar ao Assistente', 'ballx-watbot-connect' ); ?></button>
 					<span id="bxw-admin-doc-status" class="bxw-inline-status" aria-live="polite"></span>
 				</div>
 			</div>
 		</div>
 
 		<div class="bxw-admin-card" id="bxw-kb-manager">
-			<h2><?php echo esc_html__( 'Treinamento e FAQ (Base de Conhecimento Gemini no WatBot)', 'ballx-watbot-connect' ); ?></h2>
-			<p class="description">Tudo que você adiciona ou edita aqui sincroniza direto com o cérebro RAG do WatBot (zero erro de PHP/REST).</p>
+			<h2><?php echo esc_html__( 'Perguntas e Respostas do Assistente (FAQ)', 'ballx-watbot-connect' ); ?></h2>
+			<p class="description">Tudo que você adicionar ou editar aqui passa a ser usado imediatamente pelo Assistente BALLX.</p>
 			<div class="bxw-kb-form">
 				<input type="hidden" id="bxw-kb-doc-id" value="" />
 				<label for="bxw-kb-title" class="screen-reader-text">Pergunta ou Título do FAQ</label>
@@ -622,71 +657,116 @@ class BXW_Admin {
 	}
 
 	private static function render_plans_tab( $s ) {
+		$pilot_sold      = BXW_Subscription::get_pilot_business_sold_count();
+		$pilot_slots     = max( 1, (int) $s['pilot_business_slots'] );
+		$pilot_remaining = max( 0, $pilot_slots - $pilot_sold );
+		$synced_rows     = [
+			'Pro (Cartão Automático)'      => (int) $s['wc_product_id_plan_pro_card'],
+			'Pro (Pix / Link)'             => (int) $s['wc_product_id_plan_pro_pix'],
+			'Business (Cartão Automático)' => (int) $s['wc_product_id_plan_business_card'],
+			'Business (Pix / Link)'        => (int) $s['wc_product_id_plan_business_pix'],
+			'Pacote +1.000 IA'             => (int) $s['wc_product_id_pack_1000'],
+			'Pacote +2.000 IA'             => (int) $s['wc_product_id_pack_2000'],
+			'Pacote +3.000 IA'             => (int) $s['wc_product_id_pack_3000'],
+			'Pacote +10.000 IA'            => (int) $s['wc_product_id_pack_10000'],
+		];
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="bxw-admin-card">
 			<?php wp_nonce_field( self::NONCE_SETTINGS ); ?>
 			<input type="hidden" name="action" value="bxw_save_settings" />
 			<input type="hidden" name="bxw_tab" value="plans" />
-			<h2><?php echo esc_html__( 'Planos e Pacotes de IA (Fonte Única de Preços)', 'ballx-watbot-connect' ); ?></h2>
+			<h2><?php echo esc_html__( 'Planos, Piloto Business e Pacotes de IA', 'ballx-watbot-connect' ); ?></h2>
+			<p class="description">Ao salvar, todos os produtos virtuais do WooCommerce são criados e atualizados automaticamente sem metas do BALLX Sócio.</p>
 			<table class="form-table">
 				<tr>
-					<th scope="row"><label for="bxw_plan_founder_price_brl">Plano Fundador (R$/mês)</label></th>
+					<th scope="row"><label for="bxw_platform_vendor_user_id">ID do Vendedor da Plataforma (Recebedor)</label></th>
 					<td>
-						<input id="bxw_plan_founder_price_brl" type="text" name="bxw[plan_founder_price_brl]" value="<?php echo esc_attr( $s['plan_founder_price_brl'] ); ?>" class="small-text" aria-label="Preço Plano Fundador (R$)" />
-						&nbsp; <label for="bxw_plan_founder_slots">Limite de vagas:</label>
-						<input id="bxw_plan_founder_slots" type="text" name="bxw[plan_founder_slots]" value="<?php echo esc_attr( $s['plan_founder_slots'] ); ?>" class="small-text" aria-label="Limite de vagas do Plano Fundador" />
+						<input id="bxw_platform_vendor_user_id" type="number" min="1" name="bxw[platform_vendor_user_id]" value="<?php echo esc_attr( $s['platform_vendor_user_id'] ); ?>" class="small-text" aria-label="ID do Vendedor da Plataforma" />
+						<span class="description">Conta dona dos produtos dos planos no WooCommerce/Dokan (staging: <code>2</code> — Thiago Henrique). Nunca fica <code>0</code>.</span>
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><label for="bxw_plan_full_price_brl">Preço Cheio / Mínimo (R$)</label></th>
+					<th scope="row">Oferta Piloto Business (1 ano)</th>
 					<td>
+						<label><input type="checkbox" name="bxw[pilot_business_enabled]" value="1" <?php checked( $s['pilot_business_enabled'], '1' ); ?> /> Ativar oferta Piloto Business para as primeiras vagas</label><br/>
+						<label for="bxw_pilot_business_price_brl">Preço (R$/mês):</label>
+						<input id="bxw_pilot_business_price_brl" type="text" name="bxw[pilot_business_price_brl]" value="<?php echo esc_attr( $s['pilot_business_price_brl'] ); ?>" class="small-text" /> &nbsp;
+						<label for="bxw_pilot_business_slots">Total de vagas:</label>
+						<input id="bxw_pilot_business_slots" type="text" name="bxw[pilot_business_slots]" value="<?php echo esc_attr( $s['pilot_business_slots'] ); ?>" class="small-text" />
+						<span class="description"> &nbsp; Vendidas: <strong><?php echo esc_html( (string) $pilot_sold ); ?></strong> • Restantes: <strong><?php echo esc_html( (string) $pilot_remaining ); ?></strong>. Após esgotar, o painel exibe Pro e Business juntos.</span>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="bxw_plan_founder_price_brl">Plano Pro (R$/mês)</label></th>
+					<td>
+						<label for="bxw_plan_founder_price_brl">Fundador:</label>
+						<input id="bxw_plan_founder_price_brl" type="text" name="bxw[plan_founder_price_brl]" value="<?php echo esc_attr( $s['plan_founder_price_brl'] ); ?>" class="small-text" /> &nbsp;
 						<label for="bxw_plan_full_price_brl">Cheio:</label>
-						<input id="bxw_plan_full_price_brl" type="text" name="bxw[plan_full_price_brl]" value="<?php echo esc_attr( $s['plan_full_price_brl'] ); ?>" class="small-text" aria-label="Preço Cheio (R$)" />
-						&nbsp; <label for="bxw_plan_min_price_brl">Mínimo c/ BALLX:</label>
-						<input id="bxw_plan_min_price_brl" type="text" name="bxw[plan_min_price_brl]" value="<?php echo esc_attr( $s['plan_min_price_brl'] ); ?>" class="small-text" aria-label="Preço Mínimo com desconto BALLX (R$)" />
+						<input id="bxw_plan_full_price_brl" type="text" name="bxw[plan_full_price_brl]" value="<?php echo esc_attr( $s['plan_full_price_brl'] ); ?>" class="small-text" /> &nbsp;
+						<label for="bxw_plan_min_price_brl">Mín. c/ BALLX:</label>
+						<input id="bxw_plan_min_price_brl" type="text" name="bxw[plan_min_price_brl]" value="<?php echo esc_attr( $s['plan_min_price_brl'] ); ?>" class="small-text" /> &nbsp;
+						<label for="bxw_plan_included_ai_replies">Respostas IA:</label>
+						<input id="bxw_plan_included_ai_replies" type="text" name="bxw[plan_included_ai_replies]" value="<?php echo esc_attr( $s['plan_included_ai_replies'] ); ?>" class="small-text" /> &nbsp;
+						<label for="bxw_plan_founder_slots">Vagas Fundador:</label>
+						<input id="bxw_plan_founder_slots" type="text" name="bxw[plan_founder_slots]" value="<?php echo esc_attr( $s['plan_founder_slots'] ); ?>" class="small-text" />
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><label for="bxw_plan_included_ai_replies">Respostas IA Inclusas/mês</label></th>
-					<td><input id="bxw_plan_included_ai_replies" type="text" name="bxw[plan_included_ai_replies]" value="<?php echo esc_attr( $s['plan_included_ai_replies'] ); ?>" class="small-text" aria-label="Respostas IA Inclusas por mês" /></td>
+					<th scope="row"><label for="bxw_plan_business_founder_price_brl">Plano Business (R$/mês)</label></th>
+					<td>
+						<label for="bxw_plan_business_founder_price_brl">Fundador:</label>
+						<input id="bxw_plan_business_founder_price_brl" type="text" name="bxw[plan_business_founder_price_brl]" value="<?php echo esc_attr( $s['plan_business_founder_price_brl'] ); ?>" class="small-text" /> &nbsp;
+						<label for="bxw_plan_business_full_price_brl">Cheio:</label>
+						<input id="bxw_plan_business_full_price_brl" type="text" name="bxw[plan_business_full_price_brl]" value="<?php echo esc_attr( $s['plan_business_full_price_brl'] ); ?>" class="small-text" /> &nbsp;
+						<label for="bxw_plan_business_min_price_brl">Mín. c/ BALLX:</label>
+						<input id="bxw_plan_business_min_price_brl" type="text" name="bxw[plan_business_min_price_brl]" value="<?php echo esc_attr( $s['plan_business_min_price_brl'] ); ?>" class="small-text" /> &nbsp;
+						<label for="bxw_plan_business_ai_replies">Respostas IA:</label>
+						<input id="bxw_plan_business_ai_replies" type="text" name="bxw[plan_business_ai_replies]" value="<?php echo esc_attr( $s['plan_business_ai_replies'] ); ?>" class="small-text" />
+					</td>
 				</tr>
 				<tr>
 					<th scope="row">Pacotes Extras (R$)</th>
 					<td>
-						<label for="bxw_pack_1000">1.000:</label> <input id="bxw_pack_1000" type="text" name="bxw[pack_1000_price_brl]" value="<?php echo esc_attr( $s['pack_1000_price_brl'] ); ?>" class="small-text" aria-label="Pacote 1000 respostas (R$)" /> &nbsp;
-						<label for="bxw_pack_2000">2.000:</label> <input id="bxw_pack_2000" type="text" name="bxw[pack_2000_price_brl]" value="<?php echo esc_attr( $s['pack_2000_price_brl'] ); ?>" class="small-text" aria-label="Pacote 2000 respostas (R$)" /> &nbsp;
-						<label for="bxw_pack_3000">3.000:</label> <input id="bxw_pack_3000" type="text" name="bxw[pack_3000_price_brl]" value="<?php echo esc_attr( $s['pack_3000_price_brl'] ); ?>" class="small-text" aria-label="Pacote 3000 respostas (R$)" /> &nbsp;
-						<label for="bxw_pack_10000">10.000:</label> <input id="bxw_pack_10000" type="text" name="bxw[pack_10000_price_brl]" value="<?php echo esc_attr( $s['pack_10000_price_brl'] ); ?>" class="small-text" aria-label="Pacote 10000 respostas (R$)" />
+						<label for="bxw_pack_1000">1.000:</label> <input id="bxw_pack_1000" type="text" name="bxw[pack_1000_price_brl]" value="<?php echo esc_attr( $s['pack_1000_price_brl'] ); ?>" class="small-text" /> &nbsp;
+						<label for="bxw_pack_2000">2.000:</label> <input id="bxw_pack_2000" type="text" name="bxw[pack_2000_price_brl]" value="<?php echo esc_attr( $s['pack_2000_price_brl'] ); ?>" class="small-text" /> &nbsp;
+						<label for="bxw_pack_3000">3.000:</label> <input id="bxw_pack_3000" type="text" name="bxw[pack_3000_price_brl]" value="<?php echo esc_attr( $s['pack_3000_price_brl'] ); ?>" class="small-text" /> &nbsp;
+						<label for="bxw_pack_10000">10.000:</label> <input id="bxw_pack_10000" type="text" name="bxw[pack_10000_price_brl]" value="<?php echo esc_attr( $s['pack_10000_price_brl'] ); ?>" class="small-text" />
 					</td>
 				</tr>
 				<tr>
 					<th scope="row"><label for="bxw_sell_tech_share_pct">Divisão Sell Tech (%) / Carência (dias)</label></th>
 					<td>
-						<input id="bxw_sell_tech_share_pct" type="text" name="bxw[sell_tech_share_pct]" value="<?php echo esc_attr( $s['sell_tech_share_pct'] ); ?>" class="small-text" aria-label="Percentual Sell Tech" />%
+						<input id="bxw_sell_tech_share_pct" type="text" name="bxw[sell_tech_share_pct]" value="<?php echo esc_attr( $s['sell_tech_share_pct'] ); ?>" class="small-text" />%
 						&nbsp; / &nbsp;
-						<label for="bxw_grace_days" class="screen-reader-text">Dias de carência</label>
-						<input id="bxw_grace_days" type="text" name="bxw[grace_days]" value="<?php echo esc_attr( $s['grace_days'] ); ?>" class="small-text" aria-label="Dias de carência" /> dias
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="bxw_wc_product_id_plan">IDs de Produtos WooCommerce / Mercado Pago</label></th>
-					<td>
-						<label for="bxw_wc_product_id_plan">Plano Fundador:</label> <input id="bxw_wc_product_id_plan" type="text" name="bxw[wc_product_id_plan]" value="<?php echo esc_attr( $s['wc_product_id_plan'] ); ?>" class="small-text" aria-label="ID produto Plano Fundador" /> &nbsp;
-						<label for="bxw_wc_product_id_pack_1000">+1k:</label> <input id="bxw_wc_product_id_pack_1000" type="text" name="bxw[wc_product_id_pack_1000]" value="<?php echo esc_attr( $s['wc_product_id_pack_1000'] ); ?>" class="small-text" aria-label="ID produto pacote 1000" /> &nbsp;
-						<label for="bxw_wc_product_id_pack_2000">+2k:</label> <input id="bxw_wc_product_id_pack_2000" type="text" name="bxw[wc_product_id_pack_2000]" value="<?php echo esc_attr( $s['wc_product_id_pack_2000'] ); ?>" class="small-text" aria-label="ID produto pacote 2000" /> &nbsp;
-						<label for="bxw_wc_product_id_pack_3000">+3k:</label> <input id="bxw_wc_product_id_pack_3000" type="text" name="bxw[wc_product_id_pack_3000]" value="<?php echo esc_attr( $s['wc_product_id_pack_3000'] ); ?>" class="small-text" aria-label="ID produto pacote 3000" /> &nbsp;
-						<label for="bxw_wc_product_id_pack_10000">+10k:</label> <input id="bxw_wc_product_id_pack_10000" type="text" name="bxw[wc_product_id_pack_10000]" value="<?php echo esc_attr( $s['wc_product_id_pack_10000'] ); ?>" class="small-text" aria-label="ID produto pacote 10000" />
-						<p class="description">Deixe <code>0</code> para criar automaticamente produtos virtuais recorrentes compatíveis com Mercado Pago.</p>
+						<input id="bxw_grace_days" type="text" name="bxw[grace_days]" value="<?php echo esc_attr( $s['grace_days'] ); ?>" class="small-text" /> dias
 					</td>
 				</tr>
 			</table>
-			<?php submit_button( __( 'Salvar Regras de Planos', 'ballx-watbot-connect' ) ); ?>
+			<?php submit_button( __( 'Salvar e Sincronizar Produtos no WooCommerce', 'ballx-watbot-connect' ) ); ?>
 		</form>
+
+		<div class="bxw-admin-card">
+			<h2><?php echo esc_html__( 'Produtos Sincronizados no WooCommerce', 'ballx-watbot-connect' ); ?></h2>
+			<table class="widefat striped">
+				<thead><tr><th>Item</th><th>ID do Produto</th><th>Autor (Vendedor)</th><th>Status</th></tr></thead>
+				<tbody>
+				<?php foreach ( $synced_rows as $label => $pid ) : ?>
+					<?php $author = ( $pid > 0 && function_exists( 'get_post_field' ) ) ? (int) get_post_field( 'post_author', $pid ) : 0; ?>
+					<tr>
+						<td><?php echo esc_html( $label ); ?></td>
+						<td><?php echo $pid > 0 ? '<code>#' . esc_html( (string) $pid ) . '</code>' : '—'; ?></td>
+						<td><?php echo $pid > 0 ? '<code>ID ' . esc_html( (string) $author ) . '</code>' : '—'; ?></td>
+						<td><?php echo $pid > 0 ? esc_html__( 'Sincronizado', 'ballx-watbot-connect' ) : esc_html__( 'Será criado ao salvar', 'ballx-watbot-connect' ); ?></td>
+					</tr>
+				<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
 		<?php if ( 'staging' === $s['environment'] ) : ?>
 			<div class="bxw-admin-card">
-				<h2><?php echo esc_html__( 'Teste de Staging (Não Comercial — Aditivo nº 1, Seção 1.5)', 'ballx-watbot-connect' ); ?></h2>
-				<p class="description">Ativa uma assinatura de teste por 30 dias para o seu usuário atual sem gerar receita comercial (R$ 0,00 no extrato 35%/65%).</p>
-				<button type="button" id="bxw-btn-activate-staging-user" class="button"><?php echo esc_html__( 'Ativar Assinatura de Teste para Minha Conta', 'ballx-watbot-connect' ); ?></button>
+				<h2><?php echo esc_html__( 'Acesso de Teste (Ambiente de Homologação)', 'ballx-watbot-connect' ); ?></h2>
+				<p class="description">Libera um acesso de teste por 30 dias para a sua conta sem gerar cobrança nem valor comercial.</p>
+				<button type="button" id="bxw-btn-activate-staging-user" class="button"><?php echo esc_html__( 'Ativar Acesso de Teste para Minha Conta', 'ballx-watbot-connect' ); ?></button>
 				<span id="bxw-staging-user-status" class="bxw-inline-status" aria-live="polite"></span>
 			</div>
 		<?php endif; ?>
@@ -704,25 +784,34 @@ class BXW_Admin {
 			wp_cache_set( 'bxw_payout_rows', $rows, 'bxw', 30 );
 		}
 
-		$gross  = 0.0;
-		$st     = 0.0;
-		$bx     = 0.0;
-		$ai_usd = 0.0;
+		$gross      = 0.0;
+		$st         = 0.0;
+		$bx         = 0.0;
+		$test_gross = 0.0;
+		$test_st    = 0.0;
+		$ai_usd     = 0.0;
 		foreach ( $rows as $r ) {
-			$gross  += (float) $r['gross_brl'];
-			$st     += (float) $r['sell_tech_share_brl'];
-			$bx     += (float) $r['ballx_share_brl'];
 			$ai_usd += (float) $r['actual_ai_cost_usd'];
+			if ( 'non_commercial' === (string) $r['status'] || 'staging_test' === (string) $r['entry_type'] ) {
+				$test_gross += (float) $r['gross_brl'];
+				$test_st    += (float) $r['sell_tech_share_brl'];
+			} else {
+				$gross += (float) $r['gross_brl'];
+				$st    += (float) $r['sell_tech_share_brl'];
+				$bx    += (float) $r['ballx_share_brl'];
+			}
 		}
 		?>
 		<div class="bxw-kpi-grid">
-			<div class="bxw-kpi-card"><span>Receita Bruta Acumulada</span><strong><?php echo esc_html( BXW_Utils::format_brl( $gross ) ); ?></strong></div>
-			<div class="bxw-kpi-card"><span>Sell Tech (35%)</span><strong><?php echo esc_html( BXW_Utils::format_brl( $st ) ); ?></strong></div>
-			<div class="bxw-kpi-card"><span>BALLX (65%)</span><strong><?php echo esc_html( BXW_Utils::format_brl( $bx ) ); ?></strong></div>
+			<div class="bxw-kpi-card"><span>Receita Comercial</span><strong><?php echo esc_html( BXW_Utils::format_brl( $gross ) ); ?></strong></div>
+			<div class="bxw-kpi-card"><span>Sell Tech Comercial (35%)</span><strong><?php echo esc_html( BXW_Utils::format_brl( $st ) ); ?></strong></div>
+			<div class="bxw-kpi-card"><span>BALLX Comercial (65%)</span><strong><?php echo esc_html( BXW_Utils::format_brl( $bx ) ); ?></strong></div>
+			<div class="bxw-kpi-card"><span>Simulação Teste (Staging)</span><strong><?php echo esc_html( BXW_Utils::format_brl( $test_gross ) . ' • ST ' . BXW_Utils::format_brl( $test_st ) ); ?></strong></div>
 			<div class="bxw-kpi-card"><span>Custo Real IA Interna (USD)</span><strong>$<?php echo esc_html( number_format( $ai_usd, 4 ) ); ?></strong></div>
 		</div>
 		<div class="bxw-admin-card">
 			<h2><?php echo esc_html__( 'Extrato Mensal de Repasse (Somente Leitura)', 'ballx-watbot-connect' ); ?></h2>
+			<p class="description">Lançamentos de teste (<code>non_commercial</code>) mostram o cálculo real de 35%/65% para conferência, mas não entram nos totais comerciais.</p>
 			<?php if ( empty( $rows ) ) : ?>
 				<p class="description"><?php echo esc_html__( 'Nenhum lançamento registrado ainda neste período.', 'ballx-watbot-connect' ); ?></p>
 			<?php else : ?>
@@ -733,12 +822,12 @@ class BXW_Admin {
 						<tr>
 							<td><?php echo esc_html( $r['period_month'] ); ?></td>
 							<td><?php echo esc_html( $r['external_merchant_id'] ); ?></td>
-							<td><?php echo esc_html( $r['entry_type'] ); ?></td>
+							<td><?php echo esc_html( 'staging_test' === (string) $r['entry_type'] ? 'Teste (Staging)' : $r['entry_type'] ); ?></td>
 							<td><?php echo esc_html( BXW_Utils::format_brl( $r['gross_brl'] ) ); ?></td>
 							<td><?php echo esc_html( BXW_Utils::format_brl( $r['sell_tech_share_brl'] ) ); ?></td>
 							<td><?php echo esc_html( BXW_Utils::format_brl( $r['ballx_share_brl'] ) ); ?></td>
 							<td>$<?php echo esc_html( number_format( (float) $r['actual_ai_cost_usd'], 4 ) ); ?></td>
-							<td><?php echo esc_html( $r['status'] ); ?></td>
+							<td><?php echo esc_html( 'non_commercial' === (string) $r['status'] ? 'Teste (não comercial)' : $r['status'] ); ?></td>
 						</tr>
 					<?php endforeach; ?>
 					</tbody>
@@ -794,6 +883,21 @@ class BXW_Admin {
 					<td><input id="bxw_bot_api_key" type="password" name="bxw[bot_api_key]" value="" class="regular-text" aria-label="Bot Data API Key" placeholder="<?php echo esc_attr( '' !== $s['bot_api_key'] ? 'Salva: ' . BXW_Utils::mask_secret( $s['bot_api_key'] ) : 'Cole BALLX_BOT_API_KEY' ); ?>" /></td>
 				</tr>
 				<tr>
+					<th scope="row"><label for="bxw_ballx_catalog_api_base_url">Bot API Fase 1 (Catálogo & Carrinho)</label></th>
+					<td>
+						<input id="bxw_ballx_catalog_api_base_url" type="url" name="bxw[ballx_catalog_api_base_url]" value="<?php echo esc_attr( $s['ballx_catalog_api_base_url'] ); ?>" class="regular-text" placeholder="<?php echo esc_attr( rest_url( 'ballx-bot/v1' ) ); ?>" />
+						<br/>
+						<input id="bxw_ballx_catalog_api_key" type="password" name="bxw[ballx_catalog_api_key]" value="" class="regular-text" style="margin-top:6px;" placeholder="<?php echo esc_attr( '' !== $s['ballx_catalog_api_key'] ? 'Chave salva: ' . BXW_Utils::mask_secret( $s['ballx_catalog_api_key'] ) : 'Cole X-BALLX-Bot-Key' ); ?>" />
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">Lembretes de Cobrança</th>
+					<td>
+						<label><input type="checkbox" name="bxw[billing_reminders_enabled]" value="1" <?php checked( $s['billing_reminders_enabled'], '1' ); ?> /> Enviar avisos automáticos por e-mail (5 dias antes, vencido, pausado e reativação)</label><br/>
+						<label><input type="checkbox" name="bxw[billing_whatsapp_enabled]" value="1" <?php checked( $s['billing_whatsapp_enabled'], '1' ); ?> /> Enviar avisos automáticos por WhatsApp (usa os 6 templates aprovados na Meta)</label>
+					</td>
+				</tr>
+				<tr>
 					<th scope="row">Controle de Menus (BALLX Menu da Conta)</th>
 					<td>
 						<label for="bxw_auto_register_dokan_menu"><input id="bxw_auto_register_dokan_menu" type="checkbox" name="bxw[auto_register_dokan_menu]" value="1" <?php checked( $s['auto_register_dokan_menu'], '1' ); ?> /> Registrar aba automaticamente no Painel Dokan (desmarque se o <strong>BALLX Menu da Conta</strong> controlar)</label><br/>
@@ -821,8 +925,10 @@ class BXW_Admin {
 			<p class="submit">
 				<button type="submit" class="button button-primary"><?php echo esc_html__( 'Salvar Credenciais', 'ballx-watbot-connect' ); ?></button>
 				<button type="button" id="bxw-btn-test-conn" class="button"><?php echo esc_html__( 'Testar Conexão com WatBot', 'ballx-watbot-connect' ); ?></button>
+				<button type="button" id="bxw-btn-seed-templates" class="button"><?php echo esc_html__( 'Criar / Sincronizar 6 Templates de Cobrança', 'ballx-watbot-connect' ); ?></button>
 				<span id="bxw-test-conn-status" class="bxw-inline-status" aria-live="polite"></span>
 			</p>
+			<div id="bxw-seed-templates-status" class="bxw-health-grid" aria-live="polite"></div>
 			<div id="bxw-health-checks" class="bxw-health-grid" aria-live="polite"></div>
 		</form>
 

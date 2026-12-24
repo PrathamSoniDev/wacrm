@@ -4,7 +4,7 @@ Tags: whatsapp, crm, ai-assistant, dokan, woocommerce, mercado-pago, kanban
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 4.0.0
+Stable tag: 5.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,45 +12,37 @@ Official bridge between ballx.store (WordPress/WooCommerce/Dokan) and WatBot by 
 
 == Description ==
 
-**BALLX WatBot Connect** integrates WordPress, WooCommerce, Mercado Pago, and Dokan with the **WatBot** WhatsApp CRM & Business Automation Platform powered by Sell Tech IND. Productions — giving BALLX users the **exact same experience** as WatBot 100% natively inside the BALLX dashboard.
+**BALLX WatBot Connect** integra o WordPress, WooCommerce, Mercado Pago e Dokan ao **WatBot** — oferecendo atendimento pelo WhatsApp, contatos, vendas, campanhas, automações e assistente virtual completo direto dentro do painel BALLX, com linguagem simples e fácil de usar.
 
-Key features in v4.0.0:
+Destaques da versão 5.0.0:
 
-* **Full WatBot Parity Dashboard** — Time-range toggles (Today / 7d / 30d / 90d), operational attention cards, 5 KPI cards, message volume stacked bar chart, clickable reply queue, pipeline summary, campaigns/automations overview, and recent activity feed.
-* **WatBot-Parity Inbox with 24h Template Re-Engagement & AI Draft** — Conversation status filters, agent assignment, AI auto-reply toggle, 24-hour window timer pill, expired-window amber banner with one-click approved **Templates** modal, and **AI Draft** button.
-* **Contacts Full CRUD + Tags + Custom Fields + CSV Import** — Search, tag filtering, Create/Edit/Delete contacts via slide-over drawer, manage Tags & Custom Fields, bulk CSV import, internal notes, and JSON export.
-* **Kanban Pipelines & Deals Full CRUD** — Multi-pipeline selector, auto-seeded 5 WatBot stages (`New Lead` → `Won`), 6 analytics KPI tiles, drag-and-drop Kanban board, New Pipeline modal, and New/Edit Deal slide-over drawer (`Title`, `Contact`, `Value`, `Currency`, `Expected Close Date`, `Stage`, `Assigned To`, `Status`, `Notes`).
-* **Broadcasts & Templates Full CRUD** — Campaign launcher (All Contacts / By Tag / Manual Phones), Meta template sync, draft template creation, and delete actions.
-* **Automations Full CRUD** — Create, edit, toggle active/paused, and delete reply automations with trigger & keyword configuration.
-* **AI Agents & PDF/Word Knowledge Base** — System prompt, auto-reply controls, `.pdf`/`.docx`/`.txt`/`.md` upload, FAQ CRUD, and Mercado Pago extra credit packs.
-* **Settings & Strict WhatsApp Connection Toggle** — When connected, hides all setup forms and displays ONLY the connected account summary + Disconnect button; when disconnected, shows Direct Cloud API & Embedded Signup. Includes Workspace Profile & Media Mirroring settings.
-* **Assistente BALLX Dual-Logo Popup** — Displays both official **Sell Tech** and **WatBot** logos, crisp black `"Continuar no WhatsApp ↗"` link, exact circular close/send buttons, and circular loading spinners.
-* **Circular Loading Indicators & WCAG AA Contrast Audit** — Every fetch, modal, drawer, and button state displays clean circular spinners and high-contrast theme-proof colors.
+* **Pagamento Mercado Pago corrigido** — Agora utiliza o mesmo fluxo direto de checkout usado pelo plugin BALLX Sócio, corrigindo o erro ao adicionar o plano ao carrinho, alinhando os campos de recorrência mensal e aplicando descontos automaticamente.
+* **Linguagem simples e clara para todos os usuários** — Textos técnicos e termos internos foram substituídos por português direto e amigável em todas as telas, botões, avisos e mensagens de erro.
+* **Experiência completa ponta a ponta** — Todos os recursos da versão 4 foram mantidos (logos Sell Tech e WatBot no chat, botões circulares, indicadores de carregamento, modelos para retomar conversas após 24h, rascunho automático com IA, quadro de vendas, campanhas, automações e opção de desconectar o WhatsApp), agora com marcação automática de conversas lidas, histórico de anotações em contatos, seleção de público em campanhas (todos os contatos, por etiqueta ou manual) e atualização automática ao conectar o WhatsApp.
 
 == Installation ==
 
-1. Upload `ballx-watbot-connect-4.0.0.zip` in **Plugins → Add New → Upload Plugin** and choose **Replace current with uploaded** (do NOT delete v3 first, so existing saved keys and database tables are preserved).
-2. Activate the plugin. Existing settings, Mercado Pago subscriptions, and database tables are preserved automatically.
-3. Open **BALLX WatBot → Configurações & Logs** and verify your API URL and credentials with **Testar Conexão com WatBot**.
+1. Envie o arquivo `ballx-watbot-connect-5.0.0.zip` em **Plugins → Adicionar Novo → Enviar Plugin** e clique em **Substituir atual pelo enviado** (não exclua a versão anterior antes, para manter todas as configurações salvas).
+2. Ative o plugin. Todas as chaves, assinaturas e dados existentes são preservados automaticamente.
+3. Abra **BALLX WatBot → Configurações & Logs** e clique em **Testar Conexão com WatBot** para confirmar a comunicação.
 
 == Changelog ==
 
+= 5.0.0 =
+* Corrigido o erro "Erro ao adicionar o plano ao carrinho" no pagamento via Mercado Pago utilizando o fluxo direto de checkout (`template_redirect`), alinhando os metadados de recorrência mensal (`_frequency = 'monthly'`, `_frequency_cycle = 1`), reparando automaticamente produtos já criados e evitando bloqueios de compra no Dokan.
+* Adicionado suporte a preço com desconto dinâmico no carrinho do WooCommerce/Mercado Pago e aviso amigável caso algum problema ocorra no checkout.
+* Reescritos todos os textos visíveis no portal do usuário, painel administrativo e mensagens de erro em português simples e fácil de entender, removendo termos técnicos e anotações internas.
+* Melhorias ponta a ponta: marcação automática de conversas como lidas no Inbox, exibição do histórico de anotações no painel de edição de contatos, seletor de público em campanhas (Todos os contatos / Por etiqueta / Manual), tradução amigável da atividade recente e atualização automática do status ao conectar o WhatsApp.
+* Mantidos integralmente todos os recursos da v4.0.0 (logos Sell Tech e WatBot no chat, link WhatsApp em preto, botões circulares, indicadores circulares de carregamento, modelos para janela de 24h fechada, quadro de vendas e CRUD completo).
+
 = 4.0.0 =
-* Added official **Sell Tech** and **WatBot** logos inside the Assistente BALLX popup header and brand bar.
-* Changed `"Continuar no WhatsApp ↗"` link text to crisp `#000000` black on `#DCFCE7` green strip for maximum readability.
-* Fixed Assistente BALLX Close (`×`) and Send buttons to exact circular shapes (`34×34px` / `38×38px`) using inline SVG icons and theme-proof `!important` rules.
-* Added circular progress spinners across the Assistente BALLX popup and every portal tab, table, drawer, modal, and button loading state.
-* Rebuilt portal with exact WatBot parity across all 8 modules: Dashboard, Inbox, Contacts, Pipelines (Kanban), Broadcasts & Templates, Automations, AI Agents & KB, and Settings.
-* Added strict WhatsApp connected-state UX: hides setup forms when connected and shows only account metadata + Disconnect button.
-* Added 24-hour expired-window Templates modal inside Inbox (bypasses 24h block via approved WhatsApp template re-engagement) plus AI Draft button.
-* Implemented full Create / Read / Update / Delete (CRUD) across Contacts, Tags, Custom Fields, Pipelines, Deals, Templates, Broadcasts, Automations, FAQs, and Settings.
-* Full dark/gold WCAG AA contrast audit on every button, input, `<select>`, `<option>`, modal, drawer, badge, and hover/focus/disabled state.
+* Logos oficiais Sell Tech e WatBot no Assistente BALLX, link WhatsApp preto, botões circulares, spinners, paridade completa de 8 módulos WatBot, modelos de 24h, toggle conectar/desconectar WhatsApp e auditoria de contraste WCAG AA.
 
 = 3.0.0 =
-* Fixed Assistente BALLX floating button CSS minifier `calc()` bug, added Mercado Pago subscription gate, native Dark & Gold portal, PDF/Word Knowledge upload, and Direct Cloud API registration.
+* Correção da minificação CSS `calc()`, portal escuro e dourado, gate Mercado Pago, upload de PDF/Word para IA e conexão direta.
 
 = 2.0.0 =
-* Multi-role portal ("Mouth & Ear") hooks, dedicated admin capabilities, `/health` diagnostics, and PluginAuditor fixes.
+* Hooks multi-perfil para `BALLX Menu da Conta` e diagnóstico `/health`.
 
 = 1.0.0 =
-* Initial release for `teste.ballx.store` validation.
+* Lançamento inicial para validação.

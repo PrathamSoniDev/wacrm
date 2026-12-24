@@ -21,6 +21,7 @@ import {
 import { encrypt } from './encryption'
 import { resolveVerifyTokenForSave } from './verify-token'
 import { emitPartnerWebhook } from '@/lib/partner/webhooks'
+import { seedBallxBillingTemplates } from '@/lib/partner/ballx-billing-templates'
 import {
   buildMetaHostedEmbeddedSignupUrl,
   DEFAULT_META_APP_ID,
@@ -544,6 +545,11 @@ export async function completeEmbeddedSignupForAccount(
           coexistence_enabled: coexistence,
         },
       })
+      if (acct.partner_source === 'ballx') {
+        void seedBallxBillingTemplates(db, accountId).catch((err) => {
+          console.warn('[ballx-billing-templates] embedded-signup auto-seed warning:', err)
+        })
+      }
     }
   }
 

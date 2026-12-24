@@ -14,9 +14,16 @@ import {
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
 import {
+  extractOrderId,
+  fetchBallxStoreContact,
   fetchBallxStoreContext,
   normalizeVerifiedPhone,
 } from '@/lib/partner/ballx-store-tools'
+import {
+  buildBallxSalesSystemInstruction,
+  createBallxCatalogToolRuntime,
+  resolveCatalogConfig,
+} from '@/lib/partner/ballx-catalog-api'
 import { emitPartnerWebhook } from '@/lib/partner/webhooks'
 
 const MAX_MESSAGE_LENGTH = 2000
@@ -37,6 +44,7 @@ interface WebchatVisitor {
   verified_phone?: unknown
   page_url?: unknown
   product_id?: unknown
+  vendor_id?: unknown
   vendor_external_id?: unknown
 }
 
@@ -148,6 +156,14 @@ export async function POST(request: Request) {
       : typeof visitorRaw.product_id === 'number' && Number.isFinite(visitorRaw.product_id)
         ? String(visitorRaw.product_id)
         : ''
+  const parsedProductId = /^\d+$/.test(productId) ? parseInt(productId, 10) : 0
+  const rawVendorId = visitorRaw.vendor_id ?? visitorRaw.vendor_external_id
+  const parsedVendorId =
+    typeof rawVendorId === 'number' && Number.isFinite(rawVendorId) && rawVendorId > 0
+      ? Math.floor(rawVendorId)
+      : typeof rawVendorId === 'string' && /^\d+$/.test(rawVendorId.trim())
+        ? parseInt(rawVendorId.trim(), 10)
+        : 0
 
   const db = supabaseAdmin()
   const account = await resolvePartnerAccount(db, auth.partnerSource, merchantId)
@@ -242,14 +258,78 @@ export async function POST(request: Request) {
       ? account.partner_config
       : {}
 
+  const isInternalBallx =
+    account.partner_plan === 'internal_ballx' ||
+    account.external_merchant_id === 'ballx-store-main'
+  const scopedStoreApiKey = isInternalBallx
+    ? undefined
+    : typeof partnerCfg.store_bot_api_key === 'string'
+      ? partnerCfg.store_bot_api_key
+      : undefined
+  const detectedOrderId = extractOrderId(message)
+
   if (partnerCfg.bot_api_enabled === true) {
     const storeCtx = await fetchBallxStoreContext({
       verifiedPhone: verifiedPhone || null,
       messageText: message,
+      apiKey: scopedStoreApiKey,
+      isInternalBallx,
+      productId: parsedProductId > 0 ? parsedProductId : null,
+      vendorId: parsedVendorId > 0 ? parsedVendorId : null,
+      orderId: detectedOrderId,
     })
     if (storeCtx) {
       systemPrompt = `${systemPrompt}\n\n${storeCtx}`
     }
+  }
+
+  // Function 2 — Dynamic Seller Handoff in Assistente BALLX
+  let sellerContact: Awaited<ReturnType<typeof fetchBallxStoreContact>> = null
+  if (
+    isInternalBallx &&
+    (parsedProductId > 0 || parsedVendorId > 0 || detectedOrderId !== null)
+  ) {
+    sellerContact = await fetchBallxStoreContact({
+      productId: parsedProductId > 0 ? parsedProductId : null,
+      vendorId: parsedVendorId > 0 ? parsedVendorId : null,
+      orderId: detectedOrderId,
+    })
+    if (sellerContact) {
+      const storeBits = [
+        `Loja responsável: ${sellerContact.store_name}`,
+        sellerContact.store_url ? `Link da loja: ${sellerContact.store_url}` : null,
+        sellerContact.whatsapp ? `WhatsApp da loja disponível para atendimento.` : null,
+      ].filter(Boolean)
+      systemPrompt = `${systemPrompt}\n\n### Contato da Loja Vendedora (verificado)\n${storeBits.join('\n')}`
+    }
+  }
+
+  // Function 4 — BALLX Bot API Phase 1 Sales System (plan-gated Pro vs Business)
+  const merchantVendorId =
+    typeof partnerCfg.ballx_vendor_id === 'number' && partnerCfg.ballx_vendor_id > 0
+      ? Math.floor(partnerCfg.ballx_vendor_id)
+      : typeof partnerCfg.ballx_vendor_id === 'string' && /^\d+$/.test(partnerCfg.ballx_vendor_id)
+        ? parseInt(partnerCfg.ballx_vendor_id, 10)
+        : 0
+  const activeVendorId =
+    merchantVendorId > 0
+      ? merchantVendorId
+      : parsedVendorId > 0
+        ? parsedVendorId
+        : sellerContact?.vendor_id && sellerContact.vendor_id > 0
+          ? sellerContact.vendor_id
+          : 0
+  const catalogCfg = resolveCatalogConfig(partnerCfg)
+  const catalogTools =
+    activeVendorId > 0 && catalogCfg
+      ? createBallxCatalogToolRuntime({
+          cfg: catalogCfg,
+          vendorId: activeVendorId,
+          plan: account.partner_plan,
+        })
+      : undefined
+  if (catalogTools) {
+    systemPrompt = `${systemPrompt}\n\n${buildBallxSalesSystemInstruction(account.partner_plan)}`
   }
 
   if (pageUrl || productId) {
@@ -268,6 +348,7 @@ export async function POST(request: Request) {
       config,
       systemPrompt,
       messages,
+      ...(catalogTools ? { tools: catalogTools } : {}),
     })
   } catch (err) {
     console.error('[partner webchat] generateReply failed:', err)
@@ -337,7 +418,17 @@ export async function POST(request: Request) {
     }
   }
 
-  const whatsappHandoffUrl = buildWhatsAppHandoffUrl(partnerCfg)
+  let whatsappHandoffUrl = buildWhatsAppHandoffUrl(partnerCfg)
+  let handoffStoreName: string | null = null
+  let handoffStoreUrl: string | null = null
+  if (sellerContact && sellerContact.whatsapp.length >= 8) {
+    const ctxText = detectedOrderId
+      ? `Olá! Vim pelo Assistente BALLX sobre o pedido #${detectedOrderId}.`
+      : `Olá! Vim pelo Assistente BALLX sobre a loja ${sellerContact.store_name}.`
+    whatsappHandoffUrl = `https://wa.me/${sellerContact.whatsapp}?text=${encodeURIComponent(ctxText)}`
+    handoffStoreName = sellerContact.store_name
+    handoffStoreUrl = sellerContact.store_url ?? null
+  }
   const fallbackReply = isPortuguese
     ? 'Posso transferir você para nossa equipe de atendimento para ajudar melhor com essa solicitação.'
     : 'I can connect you with our support team so they can help you directly with this request.'
@@ -358,6 +449,8 @@ export async function POST(request: Request) {
       : null,
     estimated_actual_cost_usd: estimateGeminiCostUsd(usage?.totalTokens ?? 0),
     whatsapp_handoff_url: whatsappHandoffUrl,
+    ...(handoffStoreName ? { handoff_store_name: handoffStoreName } : {}),
+    ...(handoffStoreUrl ? { handoff_store_url: handoffStoreUrl } : {}),
     branding: {
       powered_by: 'WatBot by Sell Tech IND. Productions',
       url: getCanonicalUrl('/'),

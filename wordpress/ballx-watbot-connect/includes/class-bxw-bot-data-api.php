@@ -56,12 +56,9 @@ class BXW_Bot_Data_Api {
 	public static function authorize_request( WP_REST_Request $request ) {
 		// Allow authorized admins to run diagnostics directly in-session.
 		if ( current_user_can( 'bxw_manage_watbot' ) || current_user_can( 'manage_options' ) ) {
+			$request->set_param( '_bxw_auth_scope', 'global' );
+			$request->set_param( '_bxw_auth_vendor_id', 0 );
 			return true;
-		}
-
-		$expected = trim( (string) BXW_Settings::get( 'bot_api_key', '' ) );
-		if ( '' === $expected ) {
-			return new WP_Error( 'bxw_bot_key_missing', __( 'Bot API key is not configured.', 'ballx-watbot-connect' ), [ 'status' => 503 ] );
 		}
 
 		$header_key  = (string) $request->get_header( 'x-ballx-bot-key' );
@@ -70,13 +67,143 @@ class BXW_Bot_Data_Api {
 		if ( 0 === stripos( $auth_header, 'Bearer ' ) ) {
 			$bearer = trim( substr( $auth_header, 7 ) );
 		}
-
-		$presented = '' !== $header_key ? $header_key : $bearer;
-		if ( ! BXW_Utils::constant_time_equals( $presented, $expected ) ) {
+		$presented = trim( '' !== $header_key ? $header_key : $bearer );
+		if ( '' === $presented ) {
 			return new WP_Error( 'bxw_unauthorized', __( 'Invalid or missing Bot API key.', 'ballx-watbot-connect' ), [ 'status' => 401 ] );
 		}
 
-		return true;
+		// 1. Global marketplace key (Assistente BALLX only)
+		$global_key = trim( (string) BXW_Settings::get( 'bot_api_key', '' ) );
+		if ( '' !== $global_key && BXW_Utils::constant_time_equals( $presented, $global_key ) ) {
+			$request->set_param( '_bxw_auth_scope', 'global' );
+			$request->set_param( '_bxw_auth_vendor_id', 0 );
+			return true;
+		}
+
+		// 2. Function 1 — Per-merchant scoped API key (strict vendor isolation!)
+		global $wpdb;
+		$table = BXW_Utils::allowed_table( BXW_Activator::merchants_table() );
+		if ( '' !== $table ) {
+			$row = $wpdb->get_row(
+				$wpdb->prepare(
+					'SELECT wp_user_id, bot_api_key FROM %i WHERE bot_api_key = %s LIMIT 1',
+					$table,
+					$presented
+				),
+				ARRAY_A
+			);
+			if ( is_array( $row ) && ! empty( $row['bot_api_key'] ) && BXW_Utils::constant_time_equals( $presented, (string) $row['bot_api_key'] ) ) {
+				$request->set_param( '_bxw_auth_scope', 'merchant' );
+				$request->set_param( '_bxw_auth_vendor_id', (int) $row['wp_user_id'] );
+				return true;
+			}
+		}
+
+		return new WP_Error( 'bxw_unauthorized', __( 'Invalid or missing Bot API key.', 'ballx-watbot-connect' ), [ 'status' => 401 ] );
+	}
+
+	private static function request_vendor_scope( WP_REST_Request $request ) {
+		$scope     = (string) $request->get_param( '_bxw_auth_scope' );
+		$vendor_id = (int) $request->get_param( '_bxw_auth_vendor_id' );
+		return [
+			'scope'     => 'merchant' === $scope ? 'merchant' : 'global',
+			'vendor_id' => 'merchant' === $scope ? $vendor_id : 0,
+		];
+	}
+
+	/**
+	 * Direct phone-targeted WooCommerce order lookup (fixes the 60-order scan bug).
+	 * Supports optional strict Dokan vendor scoping (Function 1).
+	 */
+	private static function find_orders_by_phone( $phone, $vendor_id = 0, $limit = 10 ) {
+		if ( ! function_exists( 'wc_get_orders' ) ) {
+			return [];
+		}
+		$tail = 10 <= strlen( $phone ) ? substr( $phone, -10 ) : $phone;
+		$args = [
+			'limit'         => 30,
+			'orderby'       => 'date',
+			'order'         => 'DESC',
+			'return'        => 'objects',
+			'billing_phone' => $phone,
+		];
+
+		$candidates = (array) wc_get_orders( $args );
+
+		// Also try matching Brazilian phone formatting variations via direct SQL suffix lookup.
+		if ( empty( $candidates ) && 8 <= strlen( $tail ) ) {
+			global $wpdb;
+			$like = '%' . $wpdb->esc_like( substr( $tail, -8 ) );
+			$ids  = [];
+			$hpos = $wpdb->prefix . 'wc_order_addresses';
+			if ( self::table_exists( $hpos ) ) {
+				$ids = (array) $wpdb->get_col(
+					$wpdb->prepare(
+						"SELECT DISTINCT order_id FROM {$hpos} WHERE address_type = 'billing' AND phone LIKE %s ORDER BY order_id DESC LIMIT 25",
+						$like
+					)
+				);
+			}
+			if ( empty( $ids ) ) {
+				$ids = (array) $wpdb->get_col(
+					$wpdb->prepare(
+						"SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_billing_phone' AND meta_value LIKE %s ORDER BY post_id DESC LIMIT 25",
+						$like
+					)
+				);
+			}
+			foreach ( $ids as $oid ) {
+				$o = function_exists( 'wc_get_order' ) ? wc_get_order( (int) $oid ) : null;
+				if ( is_object( $o ) ) {
+					$candidates[] = $o;
+				}
+			}
+		}
+
+		$matched = [];
+		foreach ( $candidates as $order ) {
+			if ( ! is_object( $order ) || ! method_exists( $order, 'get_billing_phone' ) ) {
+				continue;
+			}
+			$order_phone = BXW_Utils::normalize_phone( $order->get_billing_phone() );
+			if ( '' === $order_phone || ! self::phones_match( $order_phone, $phone ) ) {
+				continue;
+			}
+			if ( $vendor_id > 0 && ! self::order_belongs_to_vendor( $order, $vendor_id ) ) {
+				continue;
+			}
+			$matched[] = $order;
+			if ( count( $matched ) >= $limit ) {
+				break;
+			}
+		}
+		return $matched;
+	}
+
+	private static function order_belongs_to_vendor( $order, $vendor_id ) {
+		$vendor_id = (int) $vendor_id;
+		if ( 0 >= $vendor_id || ! is_object( $order ) ) {
+			return false;
+		}
+		if ( function_exists( 'dokan_get_seller_id_by_order' ) ) {
+			$seller = (int) dokan_get_seller_id_by_order( $order->get_id() );
+			if ( $seller === $vendor_id ) {
+				return true;
+			}
+		}
+		if ( (int) $order->get_meta( '_dokan_vendor_id', true ) === $vendor_id ) {
+			return true;
+		}
+		if ( method_exists( $order, 'get_items' ) ) {
+			foreach ( $order->get_items() as $item ) {
+				if ( is_object( $item ) && method_exists( $item, 'get_product_id' ) ) {
+					if ( (int) get_post_field( 'post_author', (int) $item->get_product_id() ) === $vendor_id ) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
 	}
 	/* ===== FIM BLOCO 1 — REGISTRO DAS ROTAS (END BLOCK 1) ===== */
 
@@ -106,30 +233,15 @@ class BXW_Bot_Data_Api {
 		}
 
 		try {
+			$auth         = self::request_vendor_scope( $request );
 			$tracking_key = sanitize_key( (string) BXW_Settings::get( 'tracking_meta_key', '_ballx_tracking_code' ) );
 			if ( '' === $tracking_key ) {
 				$tracking_key = '_ballx_tracking_code';
 			}
 
-			$recent_orders = wc_get_orders(
-				[
-					'limit'   => 60,
-					'orderby' => 'date',
-					'order'   => 'DESC',
-					'return'  => 'objects',
-				]
-			);
-
+			$orders  = self::find_orders_by_phone( $phone, $auth['vendor_id'], 5 );
 			$matched = [];
-			foreach ( $recent_orders as $order ) {
-				if ( ! is_object( $order ) || ! method_exists( $order, 'get_billing_phone' ) ) {
-					continue;
-				}
-				$order_phone = BXW_Utils::normalize_phone( $order->get_billing_phone() );
-				if ( '' === $order_phone || ! self::phones_match( $order_phone, $phone ) ) {
-					continue;
-				}
-
+			foreach ( $orders as $order ) {
 				$tracking = (string) $order->get_meta( $tracking_key, true );
 				if ( '' === $tracking ) {
 					$tracking = (string) $order->get_meta( '_tracking_code', true );
@@ -147,10 +259,6 @@ class BXW_Bot_Data_Api {
 					'tracking_code' => '' !== $tracking ? $tracking : null,
 					'created_at'    => $date ? $date->date( 'Y-m-d H:i:s' ) : null,
 				];
-
-				if ( 5 <= count( $matched ) ) {
-					break;
-				}
 			}
 
 			return new WP_REST_Response( [ 'orders' => $matched ], 200 );
@@ -198,22 +306,11 @@ class BXW_Bot_Data_Api {
 		}
 
 		try {
+			$auth      = self::request_vendor_scope( $request );
+			$orders    = self::find_orders_by_phone( $phone, $auth['vendor_id'], 20 );
 			$order_ids = [];
-			if ( function_exists( 'wc_get_orders' ) ) {
-				$orders = wc_get_orders(
-					[
-						'limit'   => 80,
-						'orderby' => 'date',
-						'order'   => 'DESC',
-						'return'  => 'objects',
-					]
-				);
-				foreach ( $orders as $order ) {
-					$op = BXW_Utils::normalize_phone( $order->get_billing_phone() );
-					if ( '' !== $op && self::phones_match( $op, $phone ) ) {
-						$order_ids[] = (int) $order->get_id();
-					}
-				}
+			foreach ( $orders as $order ) {
+				$order_ids[] = (int) $order->get_id();
 			}
 
 			if ( empty( $order_ids ) ) {
@@ -230,7 +327,10 @@ class BXW_Bot_Data_Api {
 
 			$tickets = [];
 			foreach ( (array) $rows as $row ) {
-				$rid       = (int) $row['raffle_id'];
+				$rid = (int) $row['raffle_id'];
+				if ( $auth['vendor_id'] > 0 && (int) get_post_field( 'post_author', $rid ) !== $auth['vendor_id'] ) {
+					continue;
+				}
 				$title     = get_the_title( $rid );
 				$tickets[] = [
 					'raffle_id'     => $rid,
@@ -248,7 +348,7 @@ class BXW_Bot_Data_Api {
 		}
 	}
 
-	public static function get_raffle_result() {
+	public static function get_raffle_result( WP_REST_Request $request ) {
 		if ( '1' !== BXW_Settings::get( 'bot_mod_raffle_result', '1' ) ) {
 			return new WP_REST_Response(
 				[
@@ -259,7 +359,9 @@ class BXW_Bot_Data_Api {
 			);
 		}
 
-		$cached = wp_cache_get( 'bxw_raffle_results', 'bxw' );
+		$auth      = self::request_vendor_scope( $request );
+		$cache_key = 'bxw_raffle_results_' . $auth['vendor_id'];
+		$cached    = wp_cache_get( $cache_key, 'bxw' );
 		if ( false !== $cached && is_array( $cached ) ) {
 			return new WP_REST_Response( [ 'results' => $cached ], 200 );
 		}
@@ -273,13 +375,16 @@ class BXW_Bot_Data_Api {
 			if ( '' !== $prizes_table && self::table_exists( $prizes_table ) ) {
 				$rows = $wpdb->get_results(
 					$wpdb->prepare(
-						"SELECT raffle_id, position, prize_name, winning_ticket, drawn_at FROM %i WHERE winning_ticket IS NOT NULL AND winning_ticket != '' ORDER BY drawn_at DESC LIMIT 15",
+						"SELECT raffle_id, position, prize_name, winning_ticket, drawn_at FROM %i WHERE winning_ticket IS NOT NULL AND winning_ticket != '' ORDER BY drawn_at DESC LIMIT 30",
 						$prizes_table
 					),
 					ARRAY_A
 				);
 				foreach ( (array) $rows as $r ) {
-					$rid       = (int) $r['raffle_id'];
+					$rid = (int) $r['raffle_id'];
+					if ( $auth['vendor_id'] > 0 && (int) get_post_field( 'post_author', $rid ) !== $auth['vendor_id'] ) {
+						continue;
+					}
 					$title     = get_the_title( $rid );
 					$results[] = [
 						'raffle_id'      => $rid,
@@ -289,19 +394,25 @@ class BXW_Bot_Data_Api {
 						'winning_ticket' => (string) $r['winning_ticket'],
 						'drawn_at'       => (string) $r['drawn_at'],
 					];
+					if ( count( $results ) >= 15 ) {
+						break;
+					}
 				}
 			}
 
 			if ( empty( $results ) && '' !== $winners_table && self::table_exists( $winners_table ) ) {
 				$rows = $wpdb->get_results(
 					$wpdb->prepare(
-						'SELECT raffle_id, winning_ticket, drawn_at FROM %i ORDER BY drawn_at DESC LIMIT 15',
+						'SELECT raffle_id, winning_ticket, drawn_at FROM %i ORDER BY drawn_at DESC LIMIT 30',
 						$winners_table
 					),
 					ARRAY_A
 				);
 				foreach ( (array) $rows as $r ) {
-					$rid       = (int) $r['raffle_id'];
+					$rid = (int) $r['raffle_id'];
+					if ( $auth['vendor_id'] > 0 && (int) get_post_field( 'post_author', $rid ) !== $auth['vendor_id'] ) {
+						continue;
+					}
 					$title     = get_the_title( $rid );
 					$results[] = [
 						'raffle_id'      => $rid,
@@ -309,9 +420,12 @@ class BXW_Bot_Data_Api {
 						'winning_ticket' => (string) $r['winning_ticket'],
 						'drawn_at'       => (string) $r['drawn_at'],
 					];
+					if ( count( $results ) >= 15 ) {
+						break;
+					}
 				}
 			}
-			wp_cache_set( 'bxw_raffle_results', $results, 'bxw', 60 );
+			wp_cache_set( $cache_key, $results, 'bxw', 60 );
 		} catch ( \Throwable $e ) {
 			BXW_Logger::write( 'bot_raffle_result_error', $e->getMessage(), [], 'error' );
 		}
@@ -410,38 +524,82 @@ class BXW_Bot_Data_Api {
 			return new WP_REST_Response( [ 'enabled' => false ], 200 );
 		}
 
+		$auth              = self::request_vendor_scope( $request );
 		$product_id        = (int) $request->get_param( 'product_id' );
+		$order_id          = (int) $request->get_param( 'order_id' );
+		$vendor_id         = $auth['vendor_id'] > 0 ? $auth['vendor_id'] : (int) $request->get_param( 'vendor_id' );
 		$fallback_whatsapp = BXW_Utils::normalize_phone( BXW_Settings::get( 'assistant_whatsapp_number', '' ) );
 
-		if ( 0 < $product_id ) {
+		if ( 0 >= $vendor_id && 0 < $order_id && function_exists( 'dokan_get_seller_id_by_order' ) ) {
+			$vendor_id = (int) dokan_get_seller_id_by_order( $order_id );
+		}
+		if ( 0 >= $vendor_id && 0 < $product_id ) {
 			$post = get_post( $product_id );
 			if ( $post && 0 < $post->post_author ) {
 				$vendor_id = (int) $post->post_author;
-				if ( function_exists( 'dokan_get_store_info' ) ) {
-					try {
-						$info = dokan_get_store_info( $vendor_id );
-						if ( is_array( $info ) ) {
-							$phone = BXW_Utils::normalize_phone( $info['phone'] ?? '' );
-							return new WP_REST_Response(
-								[
-									'product_id' => $product_id,
-									'store_name' => (string) ( $info['store_name'] ?? get_bloginfo( 'name' ) ),
-									'whatsapp'   => '' !== $phone ? $phone : $fallback_whatsapp,
-									'vendor_id'  => $vendor_id,
-								],
-								200
-							);
+			}
+		}
+
+		if ( 0 < $vendor_id ) {
+			$store_name       = get_bloginfo( 'name' );
+			$store_url        = function_exists( 'dokan_get_store_url' ) ? (string) dokan_get_store_url( $vendor_id ) : '';
+			$dokan_phone      = '';
+			$pro_phone        = '';
+			$has_whatsapp_pro = false;
+
+			if ( function_exists( 'dokan_get_store_info' ) ) {
+				try {
+					$info = dokan_get_store_info( $vendor_id );
+					if ( is_array( $info ) ) {
+						if ( ! empty( $info['store_name'] ) ) {
+							$store_name = (string) $info['store_name'];
 						}
-					} catch ( \Throwable $e ) {
-						BXW_Logger::write( 'bot_store_contact_error', $e->getMessage(), [ 'vendor_id' => $vendor_id ], 'debug' );
+						$dokan_phone = BXW_Utils::normalize_phone( $info['phone'] ?? '' );
 					}
+				} catch ( \Throwable $e ) {
+					BXW_Logger::write( 'bot_store_contact_error', $e->getMessage(), [ 'vendor_id' => $vendor_id ], 'debug' );
 				}
 			}
+
+			// Prefer seller's active connected WhatsApp Pro number!
+			global $wpdb;
+			$table = BXW_Utils::allowed_table( BXW_Activator::merchants_table() );
+			if ( '' !== $table ) {
+				$m = $wpdb->get_row(
+					$wpdb->prepare(
+						'SELECT subscription_status, whatsapp_connected, display_phone FROM %i WHERE wp_user_id = %d LIMIT 1',
+						$table,
+						$vendor_id
+					),
+					ARRAY_A
+				);
+				if ( is_array( $m ) &&
+					in_array( (string) ( $m['subscription_status'] ?? '' ), [ 'active', 'grace' ], true ) &&
+					1 === (int) ( $m['whatsapp_connected'] ?? 0 ) ) {
+					$has_whatsapp_pro = true;
+					$pro_phone        = BXW_Utils::normalize_phone( $m['display_phone'] ?? '' );
+				}
+			}
+
+			$resolved_phone = '' !== $pro_phone ? $pro_phone : ( '' !== $dokan_phone ? $dokan_phone : $fallback_whatsapp );
+			return new WP_REST_Response(
+				[
+					'vendor_id'        => $vendor_id,
+					'product_id'       => $product_id > 0 ? $product_id : null,
+					'order_id'         => $order_id > 0 ? $order_id : null,
+					'store_name'       => $store_name,
+					'store_url'        => '' !== $store_url ? $store_url : null,
+					'has_whatsapp_pro' => $has_whatsapp_pro,
+					'whatsapp'         => $resolved_phone,
+				],
+				200
+			);
 		}
 
 		return new WP_REST_Response(
 			[
 				'store_name' => get_bloginfo( 'name' ),
+				'store_url'  => home_url( '/' ),
 				'whatsapp'   => $fallback_whatsapp,
 			],
 			200

@@ -42,6 +42,9 @@ class BXW_Activator {
 		self::grant_capabilities();
 		self::schedule_cron();
 
+		if ( class_exists( 'BXW_Portal' ) ) {
+			BXW_Portal::register_account_endpoint();
+		}
 		update_option( 'bxw_installed_version', BXW_VERSION );
 		flush_rewrite_rules( false );
 	}
@@ -62,6 +65,9 @@ class BXW_Activator {
 		self::grant_capabilities();
 		self::schedule_cron();
 
+		if ( class_exists( 'BXW_Portal' ) ) {
+			BXW_Portal::register_account_endpoint();
+		}
 		update_option( 'bxw_installed_version', BXW_VERSION );
 		flush_rewrite_rules( false );
 	}
@@ -95,6 +101,10 @@ class BXW_Activator {
 			business_name VARCHAR(191) NOT NULL,
 			email VARCHAR(191) NOT NULL,
 			plan VARCHAR(50) NOT NULL DEFAULT 'founders',
+			billing_mode VARCHAR(20) NOT NULL DEFAULT 'pix_link',
+			pilot_locked_until DATETIME NULL,
+			bot_api_key VARCHAR(96) NULL,
+			external_widget_key VARCHAR(96) NULL,
 			status VARCHAR(30) NOT NULL DEFAULT 'active',
 			subscription_status VARCHAR(30) NOT NULL DEFAULT 'inactive',
 			subscription_expires_at DATETIME NULL,
@@ -103,13 +113,20 @@ class BXW_Activator {
 			display_phone VARCHAR(40) NULL,
 			ai_monthly_limit INT UNSIGNED NULL,
 			ai_replies_used INT UNSIGNED NOT NULL DEFAULT 0,
+			reminder_5d_sent_for DATE NULL,
+			reminder_overdue_sent_for DATE NULL,
+			reminder_suspended_sent_at DATETIME NULL,
+			reminder_reactivation_sent_at DATETIME NULL,
+			autopay_retry_count TINYINT UNSIGNED NOT NULL DEFAULT 0,
+			autopay_last_attempt_at DATETIME NULL,
 			last_sso_at DATETIME NULL,
 			created_at DATETIME NOT NULL,
 			updated_at DATETIME NOT NULL,
 			PRIMARY KEY (id),
 			UNIQUE KEY uniq_external_merchant (external_merchant_id),
 			KEY idx_wp_user (wp_user_id),
-			KEY idx_watbot_account (watbot_account_id)
+			KEY idx_watbot_account (watbot_account_id),
+			KEY idx_bot_api_key (bot_api_key)
 		) {$charset_collate};";
 		dbDelta( $sql_merchants );
 

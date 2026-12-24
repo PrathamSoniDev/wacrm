@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       BALLX WatBot Connect
  * Plugin URI:        https://watbot.selltechindproductions.in/
- * Description:       Official bridge between ballx.store (WordPress/WooCommerce/Dokan) and WatBot by Sell Tech IND. Productions. 100% native inside-BALLX WatBot-parity WhatsApp Pro dashboard (Dashboard, Inbox with 24h templates & AI Draft, Contacts/Tags/Custom Fields CRUD, Kanban Pipelines & Deals CRUD, Broadcasts & Templates CRUD, Automations CRUD, Gemini AI + PDF/Word Knowledge Upload, Settings), Mercado Pago subscription gate, Direct Cloud API & Embedded Signup, and Mouth & Ear hooks for BALLX Menu da Conta.
- * Version:           4.0.0
+ * Description:       Integração oficial entre ballx.store e WatBot by Sell Tech IND. Productions. Painel completo de WhatsApp, atendimento, contatos, vendas, campanhas, automações e assistente virtual direto dentro do painel BALLX, com pagamento mensal via Mercado Pago.
+ * Version:           6.0.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Sell Tech IND. Productions × BALLX
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /* =====================================================================
  * INÍCIO BLOCO 1 — CONSTANTES (START BLOCK 1 — CONSTANTS)
  * ===================================================================== */
-define( 'BXW_VERSION', '4.0.0' );
+define( 'BXW_VERSION', '6.0.0' );
 define( 'BXW_FILE', __FILE__ );
 define( 'BXW_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BXW_URL', plugin_dir_url( __FILE__ ) );
@@ -44,8 +44,13 @@ require_once BXW_PATH . 'includes/class-bxw-bot-data-api.php';
 
 require_once BXW_PATH . 'includes/class-bxw-assistant-widget.php';
 
-// Mercado Pago subscription gate + Unified 100% native inside-BALLX portal — 3.0.0
+// Mercado Pago subscription gate + Unified 100% native inside-BALLX portal — 3.0.0 / 6.0.0
+require_once BXW_PATH . 'includes/class-bxw-card-profile.php';
+require_once BXW_PATH . 'includes/class-bxw-autopay.php';
 require_once BXW_PATH . 'includes/class-bxw-subscription.php';
+require_once BXW_PATH . 'includes/class-bxw-billing-cron.php';
+require_once BXW_PATH . 'includes/class-bxw-billing-email.php';
+require_once BXW_PATH . 'includes/class-bxw-whatsapp-sender.php';
 require_once BXW_PATH . 'includes/class-bxw-portal.php';
 require_once BXW_PATH . 'includes/class-bxw-dokan-panel.php';
 
@@ -107,7 +112,12 @@ final class BALLX_WatBot_Connect {
 			'BXW_Webhook_Receiver',
 			'BXW_Bot_Data_Api',
 			'BXW_Assistant_Widget',
+			'BXW_Card_Profile',
+			'BXW_Autopay',
 			'BXW_Subscription',
+			'BXW_Billing_Cron',
+			'BXW_Billing_Email',
+			'BXW_WhatsApp_Sender',
 			'BXW_Portal',
 			'BXW_Dokan_Panel',
 			'BXW_Admin',

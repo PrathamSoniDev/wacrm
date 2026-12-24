@@ -56,8 +56,14 @@ class BXW_Assistant_Widget {
 		wp_enqueue_script( 'bxw-assistant', '', [], BXW_VERSION, true );
 
 		$product_id = 0;
+		$vendor_id  = 0;
 		if ( function_exists( 'is_product' ) && is_product() ) {
 			$product_id = (int) get_the_ID();
+			if ( $product_id > 0 ) {
+				$vendor_id = (int) get_post_field( 'post_author', $product_id );
+			}
+		} elseif ( function_exists( 'dokan_is_store_page' ) && dokan_is_store_page() ) {
+			$vendor_id = (int) get_query_var( 'author' );
 		}
 
 		$page_path = '';
@@ -82,6 +88,7 @@ class BXW_Assistant_Widget {
 				'brandingUrl'    => 'https://watbot.selltechindproductions.in/',
 				'pageUrl'        => esc_url_raw( home_url( add_query_arg( [], $page_path ) ) ),
 				'productId'      => $product_id,
+				'vendorId'       => $vendor_id,
 			]
 		);
 	}
@@ -195,6 +202,7 @@ class BXW_Assistant_Widget {
 		$visitor = [
 			'page_url'   => isset( $body['page_url'] ) && is_string( $body['page_url'] ) ? esc_url_raw( $body['page_url'] ) : '',
 			'product_id' => isset( $body['product_id'] ) ? (int) $body['product_id'] : 0,
+			'vendor_id'  => isset( $body['vendor_id'] ) ? (int) $body['vendor_id'] : 0,
 		];
 		if ( is_user_logged_in() ) {
 			$user = wp_get_current_user();
@@ -236,6 +244,8 @@ class BXW_Assistant_Widget {
 				'reply'                => (string) ( $response['reply'] ?? '' ),
 				'handoff'              => ! empty( $response['handoff'] ),
 				'whatsapp_handoff_url' => ! empty( $response['whatsapp_handoff_url'] ) ? esc_url_raw( (string) $response['whatsapp_handoff_url'] ) : null,
+				'handoff_store_name'   => ! empty( $response['handoff_store_name'] ) ? sanitize_text_field( (string) $response['handoff_store_name'] ) : null,
+				'handoff_store_url'    => ! empty( $response['handoff_store_url'] ) ? esc_url_raw( (string) $response['handoff_store_url'] ) : null,
 				'branding'             => $response['branding'] ?? null,
 			],
 		];

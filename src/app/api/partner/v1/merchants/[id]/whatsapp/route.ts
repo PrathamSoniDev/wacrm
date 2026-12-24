@@ -6,6 +6,7 @@ import {
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
 import { emitPartnerWebhook } from '@/lib/partner/webhooks'
+import { seedBallxBillingTemplates } from '@/lib/partner/ballx-billing-templates'
 import { encrypt } from '@/lib/whatsapp/encryption'
 import {
   listWabaPhoneNumbers,
@@ -246,6 +247,12 @@ export async function POST(request: Request, { params }: Params) {
       connection_method: 'manual',
     },
   })
+
+  if (auth.partnerSource === 'ballx') {
+    void seedBallxBillingTemplates(db, account.id).catch((err) => {
+      console.warn('[ballx-billing-templates] auto-seed warning:', err)
+    })
+  }
 
   return NextResponse.json({
     connected: true,

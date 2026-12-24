@@ -15,6 +15,11 @@ import { sendTypingIndicator } from '@/lib/whatsapp/meta-api'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
 import { emitPartnerWebhook } from '@/lib/partner/webhooks'
 import { fetchBallxStoreContext } from '@/lib/partner/ballx-store-tools'
+import {
+  buildBallxSalesSystemInstruction,
+  createBallxCatalogToolRuntime,
+  resolveCatalogConfig,
+} from '@/lib/partner/ballx-catalog-api'
 
 interface DispatchArgs {
   /** Tenancy key — drives config, contact, and whatsapp_config lookups. */
@@ -71,7 +76,7 @@ export async function dispatchInboundToAiReply(
     const { data: partnerAcct } = await db
       .from('accounts')
       .select(
-        'partner_source, external_merchant_id, partner_status, ai_monthly_reply_limit, partner_config',
+        'partner_source, external_merchant_id, partner_plan, partner_status, ai_monthly_reply_limit, partner_config',
       )
       .eq('id', accountId)
       .maybeSingle()
@@ -157,13 +162,32 @@ export async function dispatchInboundToAiReply(
     })
 
     // Read-only BALLX Store lookup (orders, raffles, partners, store info).
-    // Strictly injects the verified inbound contact phone; customer message
-    // text can never override or query another customer's phone number.
-    const partnerCfg = partnerAcct?.partner_config as
-      | { bot_api_enabled?: boolean }
-      | null
-      | undefined
-    if (partnerCfg?.bot_api_enabled === true && latestInbound) {
+    // Strictly injects the verified inbound contact phone and enforces
+    // Function 1 per-merchant API key isolation.
+    const partnerCfg = (
+      partnerAcct?.partner_config &&
+      typeof partnerAcct.partner_config === 'object' &&
+      !Array.isArray(partnerAcct.partner_config)
+        ? partnerAcct.partner_config
+        : {}
+    ) as Record<string, unknown>
+    const isInternalBallx =
+      partnerAcct?.partner_plan === 'internal_ballx' ||
+      partnerAcct?.external_merchant_id === 'ballx-store-main'
+    const scopedStoreApiKey = isInternalBallx
+      ? undefined
+      : typeof partnerCfg.store_bot_api_key === 'string'
+        ? partnerCfg.store_bot_api_key
+        : undefined
+    const merchantVendorId =
+      typeof partnerCfg.ballx_vendor_id === 'number' && partnerCfg.ballx_vendor_id > 0
+        ? Math.floor(partnerCfg.ballx_vendor_id)
+        : typeof partnerCfg.ballx_vendor_id === 'string' &&
+            /^\d+$/.test(partnerCfg.ballx_vendor_id)
+          ? parseInt(partnerCfg.ballx_vendor_id, 10)
+          : 0
+
+    if (partnerCfg.bot_api_enabled === true && latestInbound) {
       const { data: contactRow } = await db
         .from('contacts')
         .select('phone')
@@ -173,10 +197,27 @@ export async function dispatchInboundToAiReply(
       const storeCtx = await fetchBallxStoreContext({
         verifiedPhone: contactRow?.phone,
         messageText: latestInbound,
+        apiKey: scopedStoreApiKey,
+        isInternalBallx,
+        vendorId: merchantVendorId > 0 ? merchantVendorId : null,
       })
       if (storeCtx) {
         systemPrompt = `${systemPrompt}\n\n${storeCtx}`
       }
+    }
+
+    // Function 4 — BALLX Bot API Phase 1 Sales System (plan-gated Pro vs Business)
+    const catalogCfg = resolveCatalogConfig(partnerCfg)
+    const catalogTools =
+      partnerAcct?.partner_source === 'ballx' && merchantVendorId > 0 && catalogCfg
+        ? createBallxCatalogToolRuntime({
+            cfg: catalogCfg,
+            vendorId: merchantVendorId,
+            plan: partnerAcct.partner_plan,
+          })
+        : undefined
+    if (catalogTools) {
+      systemPrompt = `${systemPrompt}\n\n${buildBallxSalesSystemInstruction(partnerAcct?.partner_plan)}`
     }
 
     // Monthly partner quota enforcement (before spending LLM tokens).
@@ -226,6 +267,7 @@ export async function dispatchInboundToAiReply(
       config,
       systemPrompt,
       messages,
+      ...(catalogTools ? { tools: catalogTools } : {}),
     })
 
     // Record token spend on the account's BYO key. Fire-and-forget so it

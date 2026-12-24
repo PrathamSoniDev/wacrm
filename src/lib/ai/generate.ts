@@ -3,6 +3,7 @@ import {
   type AiConfig,
   type AiUsage,
   type ChatMessage,
+  type GeminiToolRuntime,
   type GenerateResult,
 } from './types'
 import { HANDOFF_SENTINEL, aiRequestTimeoutMs } from './defaults'
@@ -17,6 +18,8 @@ export interface GenerateArgs {
   systemPrompt: string
   /** Recent conversation turns, oldest first. */
   messages: ChatMessage[]
+  /** Optional multi-hop tool runtime (supported by Gemini provider). */
+  tools?: GeminiToolRuntime
 }
 
 /**
@@ -25,7 +28,7 @@ export interface GenerateArgs {
  * of the raw text. Throws `AiError` on any provider/network failure.
  */
 export async function generateReply(args: GenerateArgs): Promise<GenerateResult> {
-  const { config, systemPrompt, messages } = args
+  const { config, systemPrompt, messages, tools } = args
   const timeoutMs = aiRequestTimeoutMs()
   const providerArgs = {
     apiKey: config.apiKey,
@@ -48,7 +51,7 @@ export async function generateReply(args: GenerateArgs): Promise<GenerateResult>
       result = await generateAnthropic(providerArgs)
       break
     case 'gemini':
-      result = await generateGemini(providerArgs)
+      result = await generateGemini({ ...providerArgs, tools })
       break
     default:
       throw new AiError(`Unsupported AI provider: ${config.provider}`, {

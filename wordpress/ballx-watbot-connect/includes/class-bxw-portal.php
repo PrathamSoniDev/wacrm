@@ -1047,21 +1047,25 @@ class BXW_Portal {
 		$merchant   = self::get_merchant_record( $user_id );
 		$base_url   = isset( $args['base_url'] ) && '' !== $args['base_url'] ? (string) $args['base_url'] : self::get_url( $context, $user_id );
 
+		$checkout_err = isset( $_GET['bxw_checkout_err'] ) ? sanitize_text_field( wp_unslash( $_GET['bxw_checkout_err'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		echo '<div id="bxw-portal-root" class="bxw-panel" data-bxw-context="' . esc_attr( $context ) . '" data-bxw-subscribed="' . ( $subscribed ? '1' : '0' ) . '">';
+		if ( '' !== $checkout_err ) {
+			echo '<div class="bxw-subcard" role="alert" style="margin-top:0;margin-bottom:14px;border-color:rgba(239,68,68,0.6);"><p class="bxw-feedback is-err" style="margin:0;">' . esc_html( $checkout_err ) . '</p></div>';
+		}
 		?>
 		<div class="bxw-hero">
 			<div>
 				<span class="bxw-pill notranslate" translate="no">WatBot × BALLX</span>
-				<h2><?php echo esc_html__( 'WhatsApp Pro — CRM, Automação e IA', 'ballx-watbot-connect' ); ?></h2>
-				<p><?php echo esc_html__( 'A experiência completa do WatBot (Dashboard, Inbox, Contatos, Pipelines, Campanhas, Automações, IA e Configurações) 100% dentro do painel BALLX.', 'ballx-watbot-connect' ); ?></p>
+				<h2><?php echo esc_html__( 'WhatsApp Pro — Atendimento e Vendas', 'ballx-watbot-connect' ); ?></h2>
+				<p><?php echo esc_html__( 'Atenda seus clientes, organize contatos, acompanhe vendas, envie campanhas e use seu assistente automático — tudo aqui no painel BALLX.', 'ballx-watbot-connect' ); ?></p>
 			</div>
 			<div class="bxw-hero-status">
 				<?php if ( ! $subscribed ) : ?>
-					<span class="bxw-badge bxw-badge-warn"><?php echo esc_html__( 'Assinatura pendente • Mercado Pago', 'ballx-watbot-connect' ); ?></span>
+					<span class="bxw-badge bxw-badge-warn"><?php echo esc_html__( 'Assinatura pendente', 'ballx-watbot-connect' ); ?></span>
 				<?php elseif ( $merchant && ! empty( $merchant['whatsapp_connected'] ) ) : ?>
-					<span class="bxw-badge bxw-badge-ok" id="bxw-hero-wa-badge"><?php echo esc_html__( 'Ativo • WhatsApp conectado', 'ballx-watbot-connect' ); ?></span>
+					<span class="bxw-badge bxw-badge-ok" id="bxw-hero-wa-badge"><?php echo esc_html__( 'WhatsApp conectado', 'ballx-watbot-connect' ); ?></span>
 				<?php else : ?>
-					<span class="bxw-badge bxw-badge-warn" id="bxw-hero-wa-badge"><?php echo esc_html__( 'Plano ativo • Conectar WhatsApp', 'ballx-watbot-connect' ); ?></span>
+					<span class="bxw-badge bxw-badge-warn" id="bxw-hero-wa-badge"><?php echo esc_html__( 'Plano ativo • Conecte seu WhatsApp', 'ballx-watbot-connect' ); ?></span>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -1074,14 +1078,14 @@ class BXW_Portal {
 		}
 
 		$default_tabs = [
-			'dashboard'   => __( 'Dashboard', 'ballx-watbot-connect' ),
-			'inbox'       => __( 'Inbox', 'ballx-watbot-connect' ),
-			'contacts'    => __( 'Contacts', 'ballx-watbot-connect' ),
-			'pipelines'   => __( 'Pipelines', 'ballx-watbot-connect' ),
-			'broadcasts'  => __( 'Broadcasts', 'ballx-watbot-connect' ),
-			'automations' => __( 'Automations', 'ballx-watbot-connect' ),
-			'ai'          => __( 'AI Agents & KB', 'ballx-watbot-connect' ),
-			'settings'    => __( 'Settings', 'ballx-watbot-connect' ),
+			'dashboard'   => __( 'Início', 'ballx-watbot-connect' ),
+			'inbox'       => __( 'Conversas', 'ballx-watbot-connect' ),
+			'contacts'    => __( 'Contatos', 'ballx-watbot-connect' ),
+			'pipelines'   => __( 'Vendas', 'ballx-watbot-connect' ),
+			'broadcasts'  => __( 'Campanhas', 'ballx-watbot-connect' ),
+			'automations' => __( 'Automações', 'ballx-watbot-connect' ),
+			'ai'          => __( 'Assistente IA', 'ballx-watbot-connect' ),
+			'settings'    => __( 'Configurações', 'ballx-watbot-connect' ),
 		];
 		$tabs         = (array) apply_filters( 'ballx_watbot_portal_tabs', $default_tabs, $user_id, $context );
 		if ( empty( $tabs ) ) {
@@ -1103,7 +1107,7 @@ class BXW_Portal {
 			<div id="bxw-app-mount">
 				<div class="bxw-loading-box">
 					<span class="bxw-spinner" aria-hidden="true"></span>
-					<span><?php echo esc_html__( 'Carregando módulo...', 'ballx-watbot-connect' ); ?></span>
+					<span><?php echo esc_html__( 'Carregando...', 'ballx-watbot-connect' ); ?></span>
 				</div>
 			</div>
 			<p class="bxw-feedback" id="bxw-global-feedback" aria-live="polite"></p>
@@ -1124,38 +1128,78 @@ class BXW_Portal {
 	}
 
 	private static function render_paywall( $user_id ) {
-		$price       = BXW_Subscription::get_plan_price_for_user( $user_id );
-		$full_price  = BXW_Utils::format_brl( BXW_Settings::get( 'plan_full_price_brl', '499' ) );
-		$min_price   = BXW_Utils::format_brl( BXW_Settings::get( 'plan_min_price_brl', '299' ) );
-		$included_ai = (int) BXW_Settings::get( 'plan_included_ai_replies', 1000 );
-		$disc_pct    = BXW_Subscription::get_user_discount_pct( $user_id );
+		$pilot_available = BXW_Subscription::is_pilot_business_available();
+		$pilot_remaining = BXW_Subscription::get_pilot_slots_remaining();
+		$pilot_price     = BXW_Subscription::get_plan_price_for_user( $user_id, 'business' );
+		$pro_price       = BXW_Subscription::get_plan_price_for_user( $user_id, 'pro' );
+		$biz_price       = BXW_Subscription::get_plan_price_for_user( $user_id, 'business' );
+		$pro_ai          = (int) BXW_Settings::get( 'plan_included_ai_replies', 1000 );
+		$biz_ai          = (int) BXW_Settings::get( 'plan_business_ai_replies', 3000 );
+		$disc_pct        = BXW_Subscription::get_user_discount_pct( $user_id );
 		?>
 		<div class="bxw-card">
 			<span class="bxw-pill"><?php echo esc_html__( 'Assinatura Mensal • Mercado Pago', 'ballx-watbot-connect' ); ?></span>
-			<h3><?php echo esc_html__( 'Ative o WhatsApp Pro — Plano Fundador', 'ballx-watbot-connect' ); ?></h3>
-			<p class="bxw-price-line">
-				<strong><?php echo esc_html( BXW_Utils::format_brl( $price ) ); ?>/mês</strong>
-				<span class="bxw-muted">
-					<?php
-					if ( 0 < $disc_pct ) {
-						echo esc_html( sprintf( __( 'Desconto BALLX aplicado: %d%% OFF', 'ballx-watbot-connect' ), $disc_pct ) );
-					} else {
-						echo esc_html( sprintf( __( 'Preço cheio futuro: %1$s (mínimo %2$s com desconto BALLX)', 'ballx-watbot-connect' ), $full_price, $min_price ) );
-					}
-					?>
+			<h3><?php echo esc_html__( 'Escolha como deseja pagar', 'ballx-watbot-connect' ); ?></h3>
+			<div class="bxw-subcard" style="margin-top:10px;margin-bottom:16px;">
+				<label class="bxw-checkbox-row" style="margin-right:18px;display:inline-flex;align-items:center;gap:6px;">
+					<input type="radio" name="bxw_billing_mode" value="pix_link" checked />
+					<span><strong>Pix</strong> — renovação por link no WhatsApp e e-mail</span>
+				</label>
+				<label class="bxw-checkbox-row" style="display:inline-flex;align-items:center;gap:6px;">
+					<input type="radio" name="bxw_billing_mode" value="card_auto" />
+					<span><strong>Cartão de crédito</strong> — renovação automática mensal</span>
+				</label>
+			</div>
+
+			<?php if ( $pilot_available ) : ?>
+				<span class="bxw-badge bxw-badge-ok" style="margin-bottom:8px;display:inline-block;">
+					<?php echo esc_html( sprintf( __( 'Oferta Piloto Business • %d de %d vagas restantes', 'ballx-watbot-connect' ), $pilot_remaining, max( 1, (int) BXW_Settings::get( 'pilot_business_slots', '5' ) ) ) ); ?>
 				</span>
-			</p>
-			<div class="bxw-feature-grid">
-				<div class="bxw-feature-tile"><strong>Dashboard &amp; Inbox</strong><p class="bxw-muted">Analytics, janela 24h, templates e rascunho IA.</p></div>
-				<div class="bxw-feature-tile"><strong>Contacts &amp; Pipelines</strong><p class="bxw-muted">CRM CRUD completo, tags, campos e Kanban.</p></div>
-				<div class="bxw-feature-tile"><strong>Broadcasts &amp; Automations</strong><p class="bxw-muted">Campanhas, templates Meta e fluxos 24/7.</p></div>
-				<div class="bxw-feature-tile"><strong><?php echo esc_html( number_format_i18n( $included_ai ) ); ?> IA/mês (Gemini)</strong><p class="bxw-muted">FAQ e upload de PDF/Word para sua IA.</p></div>
-			</div>
-			<div class="bxw-actions-row">
-				<button type="button" class="bxw-btn bxw-mp-checkout" data-item-type="plan">
-					<?php echo esc_html__( 'Assinar agora via Mercado Pago (PIX / Cartão)', 'ballx-watbot-connect' ); ?>
-				</button>
-			</div>
+				<p class="bxw-price-line">
+					<strong><?php echo esc_html( BXW_Utils::format_brl( $pilot_price ) ); ?>/mês</strong>
+					<span class="bxw-muted"><?php echo esc_html__( 'Valor garantido por 1 ano completo com todas as funções do plano Business.', 'ballx-watbot-connect' ); ?></span>
+				</p>
+				<div class="bxw-feature-grid">
+					<div class="bxw-feature-tile"><strong>Atendimento Centralizado</strong><p class="bxw-muted">Conversas, contatos, etiquetas e funil de vendas em um só lugar.</p></div>
+					<div class="bxw-feature-tile"><strong>Vendas Automáticas no WhatsApp</strong><p class="bxw-muted">Busca produtos, confere estoque/opções e envia carrinho pronto para pagamento.</p></div>
+					<div class="bxw-feature-tile"><strong>Campanhas e Automações</strong><p class="bxw-muted">Envie novidades e atenda clientes 24 horas por dia.</p></div>
+					<div class="bxw-feature-tile"><strong><?php echo esc_html( number_format_i18n( $biz_ai ) ); ?> respostas automáticas/mês</strong><p class="bxw-muted">Treine o assistente com perguntas frequentes, PDF ou Word.</p></div>
+				</div>
+				<div class="bxw-actions-row">
+					<a href="<?php echo esc_url( BXW_Subscription::get_direct_checkout_url( 'plan', 0, 'business', 'pix_link' ) ); ?>" class="bxw-btn bxw-mp-checkout" data-item-type="plan" data-plan-tier="business">
+						<?php echo esc_html__( 'Garantir vaga Business Piloto', 'ballx-watbot-connect' ); ?>
+					</a>
+				</div>
+			<?php else : ?>
+				<div class="bxw-feature-grid">
+					<div class="bxw-feature-tile">
+						<span class="bxw-pill"><?php echo esc_html__( 'Plano Pro', 'ballx-watbot-connect' ); ?></span>
+						<p class="bxw-price-line"><strong><?php echo esc_html( BXW_Utils::format_brl( $pro_price ) ); ?>/mês</strong></p>
+						<p class="bxw-muted">
+							<?php echo esc_html( sprintf( __( 'WhatsApp completo, contatos, funil, campanhas, link da loja, Sócio Torcedor e %s respostas automáticas/mês.', 'ballx-watbot-connect' ), number_format_i18n( $pro_ai ) ) ); ?>
+							<?php if ( 0 < $disc_pct ) : ?>
+								<br/><?php echo esc_html( sprintf( __( 'Desconto BALLX de %d%% aplicado.', 'ballx-watbot-connect' ), $disc_pct ) ); ?>
+							<?php endif; ?>
+						</p>
+						<a href="<?php echo esc_url( BXW_Subscription::get_direct_checkout_url( 'plan', 0, 'pro', 'pix_link' ) ); ?>" class="bxw-btn bxw-btn-secondary bxw-mp-checkout" data-item-type="plan" data-plan-tier="pro">
+							<?php echo esc_html__( 'Assinar Plano Pro', 'ballx-watbot-connect' ); ?>
+						</a>
+					</div>
+					<div class="bxw-feature-tile">
+						<span class="bxw-pill"><?php echo esc_html__( 'Plano Business • Recomendado', 'ballx-watbot-connect' ); ?></span>
+						<p class="bxw-price-line"><strong><?php echo esc_html( BXW_Utils::format_brl( $biz_price ) ); ?>/mês</strong></p>
+						<p class="bxw-muted">
+							<?php echo esc_html( sprintf( __( 'Tudo do Pro + busca inteligente de produtos, estoque em tempo real, carrinho pronto para checkout e %s respostas automáticas/mês.', 'ballx-watbot-connect' ), number_format_i18n( $biz_ai ) ) ); ?>
+							<?php if ( 0 < $disc_pct ) : ?>
+								<br/><?php echo esc_html( sprintf( __( 'Desconto BALLX de %d%% aplicado.', 'ballx-watbot-connect' ), $disc_pct ) ); ?>
+							<?php endif; ?>
+						</p>
+						<a href="<?php echo esc_url( BXW_Subscription::get_direct_checkout_url( 'plan', 0, 'business', 'pix_link' ) ); ?>" class="bxw-btn bxw-mp-checkout" data-item-type="plan" data-plan-tier="business">
+							<?php echo esc_html__( 'Assinar Plano Business', 'ballx-watbot-connect' ); ?>
+						</a>
+					</div>
+				</div>
+			<?php endif; ?>
 			<p class="bxw-feedback" id="bxw-checkout-feedback" aria-live="polite"></p>
 		</div>
 		<?php

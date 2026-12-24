@@ -63,6 +63,37 @@
         });
     }
 
+    var seedBtn = document.getElementById('bxw-btn-seed-templates');
+    var seedHost = document.getElementById('bxw-seed-templates-status');
+    if (seedBtn && seedHost) {
+        seedBtn.addEventListener('click', function () {
+            seedBtn.disabled = true;
+            seedHost.textContent = 'Criando/verificando 6 templates na Meta...';
+            postAjax('bxw_admin_seed_templates')
+                .then(function (json) {
+                    seedHost.textContent = '';
+                    var list = (json && json.data && Array.isArray(json.data.templates)) ? json.data.templates : [];
+                    if (!json || !json.success || list.length === 0) {
+                        seedHost.textContent = (json && json.data && json.data.message) ? json.data.message : 'Falha ao sincronizar templates.';
+                        return;
+                    }
+                    list.forEach(function (tpl) {
+                        var pill = document.createElement('span');
+                        var ok = tpl.action !== 'error';
+                        pill.className = 'bxw-health-pill ' + (ok ? 'is-ok' : 'is-err');
+                        pill.textContent = String(tpl.name || '') + ': ' + (ok ? String(tpl.status || tpl.action) : String(tpl.error || 'erro'));
+                        seedHost.appendChild(pill);
+                    });
+                })
+                .catch(function () {
+                    seedHost.textContent = 'Erro ao sincronizar templates.';
+                })
+                .finally(function () {
+                    seedBtn.disabled = false;
+                });
+        });
+    }
+
     var provBtn = document.getElementById('bxw-btn-provision-assistant');
     var provStatus = document.getElementById('bxw-provision-status');
     if (provBtn && provStatus) {

@@ -1,8 +1,9 @@
 /* =====================================================================
- * BALLX WatBot Connect v4.0.0 — Full WatBot-Parity Portal App
- * Security: Uses safe DOM builders + textContent exclusively (ZERO innerHTML
- * with user or API data). Every fetch shows a circular spinner; every button
- * shows inline loading state. Full CRUD across all 8 WatBot modules.
+ * BALLX WatBot Connect v5.0.0 — Painel Completo (Linguagem Simples)
+ * Segurança: usa exclusivamente textContent / DOM seguro (zero innerHTML).
+ * Inclui: checkout direto Mercado Pago, spinners circulares, CRUD
+ * completo nos 8 módulos, histórico de notas, público de campanhas,
+ * marcação de lida no Inbox e atualização automática do WhatsApp.
  * ===================================================================== */
 (function () {
     'use strict';
@@ -58,11 +59,13 @@
         if (loading) {
             btn.dataset.idleText = btn.textContent;
             btn.disabled = true;
+            btn.setAttribute('aria-busy', 'true');
             clear(btn);
             btn.appendChild(el('span', { class: 'bxw-spinner-sm', 'aria-hidden': 'true' }));
             btn.appendChild(document.createTextNode(' Aguarde...'));
         } else {
             btn.disabled = false;
+            btn.removeAttribute('aria-busy');
             btn.textContent = idleText || btn.dataset.idleText || 'OK';
         }
     }
@@ -85,7 +88,7 @@
         }).then(function (r) {
             return r.json().then(function (j) {
                 if (!r.ok || !j || !j.success) {
-                    throw new Error((j && j.data && j.data.message) ? j.data.message : ('HTTP ' + r.status));
+                    throw new Error((j && j.data && j.data.message) ? j.data.message : 'Não foi possível concluir agora. Tente novamente.');
                 }
                 return j.data || {};
             });
@@ -98,7 +101,7 @@
         return fetch(cfg.ajaxUrl, { method: 'POST', body: formData }).then(function (r) {
             return r.json().then(function (j) {
                 if (!r.ok || !j || !j.success) {
-                    throw new Error((j && j.data && j.data.message) ? j.data.message : ('HTTP ' + r.status));
+                    throw new Error((j && j.data && j.data.message) ? j.data.message : 'Não foi possível enviar o arquivo agora.');
                 }
                 return j.data || {};
             });
@@ -129,6 +132,41 @@
         }
     }
 
+    function translateActivity(raw) {
+        var s = String(raw || '');
+        return s
+            .replace(/^Inbound message:/i, 'Mensagem recebida:')
+            .replace(/^New contact:/i, 'Novo contato:')
+            .replace(/^Deal updated:/i, 'Oportunidade atualizada:')
+            .replace(/^Broadcast /i, 'Campanha ')
+            .replace(/\(open\)/gi, '(aberta)')
+            .replace(/\(won\)/gi, '(ganha)')
+            .replace(/\(lost\)/gi, '(perdida)');
+    }
+
+    function statusLabel(st) {
+        if (st === 'open') return 'Aberta';
+        if (st === 'pending') return 'Pendente';
+        if (st === 'closed') return 'Finalizada';
+        if (st === 'won') return 'Ganha';
+        if (st === 'lost') return 'Perdida';
+        return st || 'Aberta';
+    }
+
+    function triggerLabel(t) {
+        if (t === 'first_message') return 'Primeira mensagem';
+        if (t === 'any_message') return 'Qualquer mensagem';
+        return 'Palavra-chave';
+    }
+
+    function tplStatusLabel(st) {
+        if (st === 'APPROVED') return 'Aprovado';
+        if (st === 'PENDING') return 'Em análise';
+        if (st === 'REJECTED') return 'Recusado';
+        if (st === 'PAUSED') return 'Pausado';
+        return 'Rascunho';
+    }
+
     function tabUrl(slug, extraParams) {
         var u = new URL(cfg.baseUrl || window.location.href, window.location.origin);
         u.searchParams.set('bxw_tab', slug);
@@ -142,23 +180,51 @@
         var badge = document.getElementById('bxw-hero-wa-badge');
         if (!badge) return;
         badge.className = 'bxw-badge ' + (connected ? 'bxw-badge-ok' : 'bxw-badge-warn');
-        badge.textContent = connected ? 'Ativo • WhatsApp conectado' : 'Plano ativo • Conectar WhatsApp';
+        badge.textContent = connected ? 'WhatsApp conectado' : 'Plano ativo • Conecte seu WhatsApp';
     }
 
-    /* Mercado Pago Checkout handler (Paywall + AI packs) */
+    function downloadContactsExport(btn) {
+        setBtnLoading(btn, true);
+        ajax('bxw_portal_export', {}).then(function (data) {
+            var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'meus-dados-whatsapp-pro.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            setFeedback(null, 'Download dos seus dados iniciado!', 'ok');
+        }).catch(function (err) {
+            setFeedback(null, err.message, 'err');
+        }).finally(function () {
+            setBtnLoading(btn, false, btn.dataset.idleText || 'Baixar meus dados');
+        });
+    }
+
+    /* Checkout Mercado Pago (usa fluxo direto via template_redirect) */
     root.addEventListener('click', function (e) {
         var btn = e.target.closest('.bxw-mp-checkout');
         if (!btn) return;
+        e.preventDefault();
         var itemType = btn.getAttribute('data-item-type') || 'plan';
         var credits = btn.getAttribute('data-credits') || '0';
+        var planTier = btn.getAttribute('data-plan-tier') || 'pro';
+        var modeInput = root.querySelector('input[name="bxw_billing_mode"]:checked');
+        var billingMode = modeInput ? modeInput.value : 'pix_link';
         var fb = document.getElementById('bxw-checkout-feedback') || document.getElementById('bxw-global-feedback');
         setBtnLoading(btn, true);
-        setFeedback(fb, 'Preparando checkout Mercado Pago...', 'info');
-        ajax('bxw_start_checkout', { item_type: itemType, credits: credits })
+        setFeedback(fb, 'Abrindo pagamento seguro no Mercado Pago...', 'info');
+        ajax('bxw_start_checkout', {
+            item_type: itemType,
+            credits: credits,
+            plan_tier: planTier,
+            billing_mode: billingMode
+        })
             .then(function (data) {
                 if (data.checkout_url) {
-                    setFeedback(fb, 'Redirecionando para o Mercado Pago...', 'ok');
                     window.location.href = data.checkout_url;
+                } else {
+                    throw new Error('Não foi possível abrir a página de pagamento.');
                 }
             })
             .catch(function (err) {
@@ -210,13 +276,13 @@
     var activeTab = card.getAttribute('data-bxw-active-tab');
 
     /* =====================================================================
-     * 1. DASHBOARD (Exact WatBot layout + range toggle + stacked chart)
+     * 1. INÍCIO (Visão Geral)
      * ===================================================================== */
     function renderDashboard() {
         var range = 7;
 
         function load(force) {
-            showLoading(mount, 'Carregando métricas do Dashboard...');
+            showLoading(mount, 'Carregando seu resumo...');
             ajax('bxw_portal_analytics', { range: range, force: force ? '1' : '0' })
                 .then(function (d) {
                     updateHeroWaBadge(Boolean(d.whatsapp_connected));
@@ -224,52 +290,49 @@
 
                     var head = el('div', { class: 'bxw-section-head' }, [
                         el('div', {}, [
-                            el('h3', { text: 'Olá, ' + (cfg.userName || 'Parceiro BALLX') }),
-                            el('p', { class: 'bxw-muted', style: 'margin:4px 0 0', text: (d.whatsapp_connected ? ('WhatsApp: ' + (d.display_phone_number || 'Conectado')) : 'WhatsApp ainda não conectado') })
+                            el('h3', { text: 'Olá, ' + (cfg.userName || 'bem-vindo') }),
+                            el('p', { class: 'bxw-muted', style: 'margin:4px 0 0', text: (d.whatsapp_connected ? ('WhatsApp conectado: ' + (d.display_phone_number || 'Ativo')) : 'Seu WhatsApp ainda não está conectado. Vá em Configurações para conectar.') })
                         ]),
                         el('div', { class: 'bxw-seg', role: 'group', 'aria-label': 'Período' }, [1, 7, 30, 90].map(function (r) {
                             return el('button', {
                                 type: 'button',
                                 class: 'bxw-seg-btn' + (range === r ? ' is-active' : ''),
-                                text: r === 1 ? 'Today' : (r + ' days'),
+                                text: r === 1 ? 'Hoje' : (r + ' dias'),
                                 onclick: function () { range = r; load(true); }
                             });
                         }))
                     ]);
                     mount.appendChild(head);
 
-                    // 4 Attention Cards
                     var attn = d.attention || {};
                     mount.appendChild(el('div', { class: 'bxw-attn-grid' }, [
                         el('div', { class: 'bxw-attn-tile' + (attn.waiting_reply > 0 ? ' is-alert' : '') }, [
-                            el('span', { class: 'bxw-muted', text: 'Waiting for a reply' }),
+                            el('span', { class: 'bxw-muted', text: 'Aguardando resposta' }),
                             el('strong', { text: String(attn.waiting_reply || 0) })
                         ]),
                         el('div', { class: 'bxw-attn-tile' }, [
-                            el('span', { class: 'bxw-muted', text: 'Unassigned' }),
+                            el('span', { class: 'bxw-muted', text: 'Sem responsável' }),
                             el('strong', { text: String(attn.unassigned || 0) })
                         ]),
                         el('div', { class: 'bxw-attn-tile' + (attn.windows_closing > 0 ? ' is-alert' : '') }, [
-                            el('span', { class: 'bxw-muted', text: 'Reply windows closing' }),
+                            el('span', { class: 'bxw-muted', text: 'Prazo de 24h acabando' }),
                             el('strong', { text: String(attn.windows_closing || 0) })
                         ]),
                         el('div', { class: 'bxw-attn-tile' + (attn.failed_messages > 0 ? ' is-danger' : '') }, [
-                            el('span', { class: 'bxw-muted', text: 'Failed messages (24h)' }),
+                            el('span', { class: 'bxw-muted', text: 'Falhas de envio (24h)' }),
                             el('strong', { text: String(attn.failed_messages || 0) })
                         ])
                     ]));
 
-                    // 5 KPI Cards
                     var k = d.kpis || {};
                     mount.appendChild(el('div', { class: 'bxw-kpi-grid' }, [
-                        el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'New conversations' }), el('strong', { text: String(k.new_conversations || 0) })]),
-                        el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Median first reply' }), el('strong', { text: k.median_first_reply_min !== null && k.median_first_reply_min !== undefined ? (k.median_first_reply_min + ' min') : '—' })]),
-                        el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Resolved' }), el('strong', { text: String(k.resolved_conversations || 0) })]),
-                        el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Deals won' }), el('strong', { text: String(k.deals_won || 0) + ' (' + fmtMoney(k.deals_won_value || 0, 'BRL') + ')' })]),
-                        el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Broadcast read rate' }), el('strong', { text: k.broadcast_read_rate !== null && k.broadcast_read_rate !== undefined ? (k.broadcast_read_rate + '%') : '—' })])
+                        el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Novas conversas' }), el('strong', { text: String(k.new_conversations || 0) })]),
+                        el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Tempo médio de resposta' }), el('strong', { text: k.median_first_reply_min !== null && k.median_first_reply_min !== undefined ? (k.median_first_reply_min + ' min') : '—' })]),
+                        el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Atendimentos finalizados' }), el('strong', { text: String(k.resolved_conversations || 0) })]),
+                        el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Vendas fechadas' }), el('strong', { text: String(k.deals_won || 0) + ' (' + fmtMoney(k.deals_won_value || 0, 'BRL') + ')' })]),
+                        el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Leitura das campanhas' }), el('strong', { text: k.broadcast_read_rate !== null && k.broadcast_read_rate !== undefined ? (k.broadcast_read_rate + '%') : '—' })])
                     ]));
 
-                    // Message Volume Chart + Reply Queue
                     var vol = d.message_volume || { series: [], total_incoming: 0, total_outgoing: 0 };
                     var maxTotal = 1;
                     (vol.series || []).forEach(function (pt) {
@@ -279,7 +342,7 @@
                     var bars = (vol.series || []).map(function (pt) {
                         var inPct = Math.round(((pt.incoming || 0) / maxTotal) * 100);
                         var outPct = Math.round(((pt.outgoing || 0) / maxTotal) * 100);
-                        return el('div', { class: 'bxw-chart-col', title: pt.label + ': ' + (pt.incoming || 0) + ' in / ' + (pt.outgoing || 0) + ' out' }, [
+                        return el('div', { class: 'bxw-chart-col', title: pt.label + ': ' + (pt.incoming || 0) + ' recebidas / ' + (pt.outgoing || 0) + ' enviadas' }, [
                             el('div', { class: 'bxw-bar-stack' }, [
                                 outPct > 0 ? el('div', { class: 'bxw-bar-out', style: 'height:' + outPct + '%' }) : null,
                                 inPct > 0 ? el('div', { class: 'bxw-bar-in', style: 'height:' + inPct + '%' }) : null
@@ -290,13 +353,13 @@
 
                     var volCard = el('div', { class: 'bxw-subcard', style: 'margin-top:0' }, [
                         el('div', { class: 'bxw-section-head', style: 'margin-bottom:6px' }, [
-                            el('h4', { text: 'Message volume' }),
-                            el('span', { class: 'bxw-muted', text: 'In: ' + (vol.total_incoming || 0) + ' • Out: ' + (vol.total_outgoing || 0) })
+                            el('h4', { text: 'Volume de mensagens' }),
+                            el('span', { class: 'bxw-muted', text: 'Recebidas: ' + (vol.total_incoming || 0) + ' • Enviadas: ' + (vol.total_outgoing || 0) })
                         ]),
                         el('div', { class: 'bxw-chart-bars' }, bars.length ? bars : [el('p', { class: 'bxw-muted', text: 'Sem mensagens neste período.' })]),
                         el('div', { class: 'bxw-chart-legend' }, [
-                            el('span', {}, [el('span', { class: 'bxw-dot-in' }), 'Incoming']),
-                            el('span', {}, [el('span', { class: 'bxw-dot-out' }), 'Outgoing'])
+                            el('span', {}, [el('span', { class: 'bxw-dot-in' }), 'Recebidas']),
+                            el('span', {}, [el('span', { class: 'bxw-dot-out' }), 'Enviadas'])
                         ])
                     ]);
 
@@ -306,56 +369,54 @@
                             onclick: function () { window.location.href = tabUrl('inbox', { conv: q.id }); }
                         }, [
                             el('div', {}, [
-                                el('strong', { text: q.contact_name || q.contact_phone || 'Contato' }),
+                                el('strong', { text: q.contact_name || q.contact_phone || 'Cliente' }),
                                 el('div', { class: 'bxw-muted', text: (q.last_message_text || '').slice(0, 48) })
                             ]),
-                            el('span', { class: 'bxw-badge ' + (q.window_24h_open ? 'bxw-badge-ok' : 'bxw-badge-err'), text: q.window_24h_open ? '24h Open' : 'Expired' })
+                            el('span', { class: 'bxw-badge ' + (q.window_24h_open ? 'bxw-badge-ok' : 'bxw-badge-err'), text: q.window_24h_open ? 'Aberta' : 'Expirada' })
                         ]);
                     });
 
                     var queueCard = el('div', { class: 'bxw-subcard', style: 'margin-top:0' }, [
                         el('div', { class: 'bxw-section-head', style: 'margin-bottom:6px' }, [
-                            el('h4', { text: 'Reply queue' }),
-                            el('a', { href: tabUrl('inbox'), class: 'bxw-btn bxw-btn-ghost bxw-btn-sm', text: 'Open Inbox' })
+                            el('h4', { text: 'Fila de atendimento' }),
+                            el('a', { href: tabUrl('inbox'), class: 'bxw-btn bxw-btn-ghost bxw-btn-sm', text: 'Abrir conversas' })
                         ]),
                         queueItems.length ? el('div', {}, queueItems) : el('p', { class: 'bxw-muted', text: 'Tudo em dia! Nenhum cliente aguardando resposta.' })
                     ]);
 
                     mount.appendChild(el('div', { class: 'bxw-dash-grid' }, [volCard, queueCard]));
 
-                    // Lower 3 cards: Pipeline summary, Campaigns/AI summary, Subscription
                     var ps = d.pipeline_summary || {};
                     var cs = d.campaigns_summary || {};
                     mount.appendChild(el('div', { class: 'bxw-dash-grid-3' }, [
                         el('div', { class: 'bxw-subcard', style: 'margin-top:0' }, [
                             el('div', { class: 'bxw-section-head', style: 'margin-bottom:8px' }, [
-                                el('h4', { text: 'Pipeline' }),
-                                el('a', { href: tabUrl('pipelines'), class: 'bxw-btn bxw-btn-ghost bxw-btn-sm', text: 'Open' })
+                                el('h4', { text: 'Resumo de vendas' }),
+                                el('a', { href: tabUrl('pipelines'), class: 'bxw-btn bxw-btn-ghost bxw-btn-sm', text: 'Ver quadro' })
                             ]),
-                            el('p', { text: 'Open deals: ' + (ps.open_count || 0) + ' • Value: ' + fmtMoney(ps.open_value || 0, 'BRL') }),
-                            el('p', { class: 'bxw-muted', text: 'Win rate: ' + (ps.win_rate !== null && ps.win_rate !== undefined ? (ps.win_rate + '%') : '—') })
+                            el('p', { text: 'Em aberto: ' + (ps.open_count || 0) + ' • Total: ' + fmtMoney(ps.open_value || 0, 'BRL') }),
+                            el('p', { class: 'bxw-muted', text: 'Taxa de fechamento: ' + (ps.win_rate !== null && ps.win_rate !== undefined ? (ps.win_rate + '%') : '—') })
                         ]),
                         el('div', { class: 'bxw-subcard', style: 'margin-top:0' }, [
-                            el('h4', { text: 'Campaigns & AI' }),
-                            el('p', { text: 'Automations: ' + (cs.automations_active || 0) + ' • Templates: ' + (cs.templates_approved || 0) }),
-                            el('p', { class: 'bxw-muted', text: 'AI replies: ' + (cs.ai_replies_used || 0) + ' / ' + (cs.ai_monthly_limit || 1000) + ' (+' + (cs.ai_extra_credits || 0) + ' extra)' })
+                            el('h4', { text: 'Campanhas e Assistente IA' }),
+                            el('p', { text: 'Automações ativas: ' + (cs.automations_active || 0) + ' • Modelos prontos: ' + (cs.templates_approved || 0) }),
+                            el('p', { class: 'bxw-muted', text: 'Respostas da IA: ' + (cs.ai_replies_used || 0) + ' de ' + (cs.ai_monthly_limit || 1000) + ' (+' + (cs.ai_extra_credits || 0) + ' extras)' })
                         ]),
                         el('div', { class: 'bxw-subcard', style: 'margin-top:0' }, [
-                            el('h4', { text: 'Assinatura Mercado Pago' }),
-                            el('p', { text: 'Plano: Founder\'s Plan' }),
-                            el('p', { class: 'bxw-muted', text: 'Validade: ' + (cfg.subExpiresAt || '—') })
+                            el('h4', { text: 'Sua assinatura' }),
+                            el('p', { text: 'Plano mensal ativo' }),
+                            el('p', { class: 'bxw-muted', text: 'Válido até: ' + (cfg.subExpiresAt || '—') })
                         ])
                     ]));
 
-                    // Recent Activity
                     var acts = (d.recent_activity || []).map(function (a) {
                         return el('div', { class: 'bxw-activity-item' }, [
-                            el('span', { text: a.text || '' }),
+                            el('span', { text: translateActivity(a.text) }),
                             el('span', { class: 'bxw-muted', text: fmtTime(a.at) })
                         ]);
                     });
                     mount.appendChild(el('div', { class: 'bxw-subcard' }, [
-                        el('h4', { text: 'Recent Activity' }),
+                        el('h4', { text: 'Atividade recente' }),
                         acts.length ? el('div', {}, acts) : el('p', { class: 'bxw-muted', text: 'Nenhuma atividade registrada ainda.' })
                     ]));
                 })
@@ -369,7 +430,7 @@
     }
 
     /* =====================================================================
-     * 2. INBOX (24h expired banner + Templates modal + Assign/Status/AI + Draft)
+     * 2. CONVERSAS (Janela 24h + Modelos + Rascunho IA + Marcar como lida)
      * ===================================================================== */
     function renderInbox() {
         clear(mount);
@@ -383,20 +444,20 @@
 
         var convListEl = el('div', { class: 'bxw-conv-list' });
         var chatHeaderEl = el('div', { class: 'bxw-chat-header' });
-        var chatMsgsEl = el('div', { class: 'bxw-chat-messages' }, [el('p', { class: 'bxw-muted', text: 'Selecione uma conversa à esquerda para visualizar e responder.' })]);
+        var chatMsgsEl = el('div', { class: 'bxw-chat-messages' }, [el('p', { class: 'bxw-muted', text: 'Escolha uma conversa ao lado para ler e responder.' })]);
         var bannerSlot = el('div');
-        var chatInput = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Digite sua resposta no WhatsApp...' });
-        var draftBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', title: 'Rascunho IA (Gemini)', text: '✨ AI Draft' });
+        var chatInput = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Escreva sua mensagem...' });
+        var draftBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', title: 'Sugerir resposta automática', text: 'Sugerir resposta' });
         var sendBtn = el('button', { type: 'submit', class: 'bxw-btn bxw-btn-whatsapp', text: 'Enviar' });
         var chatForm = el('form', { class: 'bxw-chat-compose' }, [draftBtn, chatInput, sendBtn]);
 
-        var searchInput = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Buscar conversas...' });
-        var statusSelect = el('select', { class: 'bxw-select', 'aria-label': 'Filtrar status' }, [
-            el('option', { value: 'all', text: 'All' }),
-            el('option', { value: 'open', text: 'Open' }),
-            el('option', { value: 'pending', text: 'Pending' }),
-            el('option', { value: 'closed', text: 'Closed' }),
-            el('option', { value: 'unassigned', text: 'Unassigned' })
+        var searchInput = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Buscar por nome ou telefone...' });
+        var statusSelect = el('select', { class: 'bxw-select', 'aria-label': 'Filtrar conversas' }, [
+            el('option', { value: 'all', text: 'Todas' }),
+            el('option', { value: 'open', text: 'Abertas' }),
+            el('option', { value: 'pending', text: 'Pendentes' }),
+            el('option', { value: 'closed', text: 'Finalizadas' }),
+            el('option', { value: 'unassigned', text: 'Sem responsável' })
         ]);
         statusSelect.addEventListener('change', function () { statusFilter = statusSelect.value; loadConvs(); });
         searchInput.addEventListener('input', function () {
@@ -405,7 +466,7 @@
         });
 
         mount.appendChild(el('div', { class: 'bxw-section-head' }, [
-            el('h3', { text: 'Inbox Compartilhado' }),
+            el('h3', { text: 'Conversas do WhatsApp' }),
             el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Atualizar', onclick: function () { loadConvs(); if (selectedConvId) openConv(selectedConvId); } })
         ]));
 
@@ -420,16 +481,16 @@
         function openTemplateModal() {
             if (!selectedConvId) return;
             var body = el('div');
-            showLoading(body, 'Carregando templates aprovados...');
+            showLoading(body, 'Buscando mensagens prontas aprovadas...');
             var cancelBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancelar', onclick: closeModal });
-            var confirmSendBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Enviar Template', disabled: true });
-            openModal({ title: 'Enviar Template WhatsApp', body: body, footer: [cancelBtn, confirmSendBtn] });
+            var confirmSendBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Enviar mensagem', disabled: true });
+            openModal({ title: 'Retomar conversa com modelo pronto', body: body, footer: [cancelBtn, confirmSendBtn] });
 
             ajax('bxw_portal_templates', {}).then(function (data) {
                 approvedTemplates = (data.templates || []).filter(function (t) { return !t.status || t.status === 'APPROVED'; });
                 clear(body);
                 if (!approvedTemplates.length) {
-                    body.appendChild(el('p', { class: 'bxw-muted', text: 'Nenhum template aprovado encontrado. Sincronize seus templates na aba Broadcasts.' }));
+                    body.appendChild(el('p', { class: 'bxw-muted', text: 'Nenhum modelo aprovado disponível ainda. Vá na aba Campanhas para sincronizar seus modelos do WhatsApp.' }));
                     return;
                 }
                 var tplSelect = el('select', { class: 'bxw-select' }, approvedTemplates.map(function (t) {
@@ -446,13 +507,13 @@
                     var uniqueCount = new Set(matches).size;
                     for (var i = 1; i <= uniqueCount; i++) {
                         paramsWrap.appendChild(el('div', { class: 'bxw-field' }, [
-                            el('label', { text: 'Variável {{' + i + '}}' }),
-                            el('input', { type: 'text', class: 'bxw-input bxw-tpl-var', placeholder: 'Valor para {{' + i + '}}' })
+                            el('label', { text: 'Texto para preencher {{' + i + '}}' }),
+                            el('input', { type: 'text', class: 'bxw-input bxw-tpl-var', placeholder: 'Ex.: nome do cliente ou número do pedido' })
                         ]));
                     }
                 }
                 tplSelect.addEventListener('change', syncPreview);
-                body.appendChild(el('div', { class: 'bxw-field' }, [el('label', { text: 'Template Aprovado' }), tplSelect]));
+                body.appendChild(el('div', { class: 'bxw-field' }, [el('label', { text: 'Escolha o modelo' }), tplSelect]));
                 body.appendChild(preview);
                 body.appendChild(paramsWrap);
                 syncPreview();
@@ -469,10 +530,10 @@
                         template_params: vars
                     }).then(function () {
                         closeModal();
-                        setFeedback(null, 'Template enviado com sucesso!', 'ok');
+                        setFeedback(null, 'Mensagem enviada para o cliente!', 'ok');
                         openConv(selectedConvId);
                     }).catch(function (err) {
-                        setBtnLoading(confirmSendBtn, false, 'Enviar Template');
+                        setBtnLoading(confirmSendBtn, false, 'Enviar mensagem');
                         setFeedback(null, err.message, 'err');
                     });
                 };
@@ -487,15 +548,15 @@
             if (!conv) return;
             var contact = conv.contacts || {};
             var statusSel = el('select', { class: 'bxw-select', style: 'width:auto;min-height:32px;padding:4px 8px' }, ['open', 'pending', 'closed'].map(function (st) {
-                return el('option', { value: st, selected: conv.status === st, text: st.charAt(0).toUpperCase() + st.slice(1) });
+                return el('option', { value: st, selected: conv.status === st, text: statusLabel(st) });
             }));
             statusSel.addEventListener('change', function () {
                 ajax('bxw_portal_conv_update', { conversation_id: conv.id, status: statusSel.value })
-                    .then(function () { setFeedback(null, 'Status atualizado.', 'ok'); loadConvs(); })
+                    .then(function () { setFeedback(null, 'Situação atualizada.', 'ok'); loadConvs(); })
                     .catch(function (e) { setFeedback(null, e.message, 'err'); });
             });
 
-            var assignOpts = [el('option', { value: '', text: 'Unassigned' })];
+            var assignOpts = [el('option', { value: '', text: 'Sem responsável' })];
             teamMembers.forEach(function (m) {
                 assignOpts.push(el('option', { value: m.user_id, selected: conv.assigned_agent_id === m.user_id, text: m.full_name || m.user_id }));
             });
@@ -509,7 +570,7 @@
             var aiChk = el('input', { type: 'checkbox', checked: !conv.ai_autoreply_disabled });
             aiChk.addEventListener('change', function () {
                 ajax('bxw_portal_conv_update', { conversation_id: conv.id, ai_autoreply_disabled: aiChk.checked ? '0' : '1' })
-                    .then(function () { setFeedback(null, aiChk.checked ? 'IA ativa nesta conversa.' : 'IA pausada nesta conversa.', 'ok'); })
+                    .then(function () { setFeedback(null, aiChk.checked ? 'Resposta automática ligada nesta conversa.' : 'Resposta automática pausada nesta conversa.', 'ok'); })
                     .catch(function (e) { setFeedback(null, e.message, 'err'); });
             });
 
@@ -518,30 +579,30 @@
             chatHeaderEl.appendChild(el('div', { style: 'display:flex;align-items:center;gap:10px' }, [
                 el('span', { class: 'bxw-avatar', text: initials(contact.name || contact.phone) }),
                 el('div', {}, [
-                    el('strong', { text: contact.name || contact.phone || 'Contato' }),
+                    el('strong', { text: contact.name || contact.phone || 'Cliente' }),
                     el('div', { class: 'bxw-muted', text: contact.phone || '' })
                 ]),
-                el('span', { class: 'bxw-badge ' + (winOpen ? 'bxw-badge-ok' : 'bxw-badge-err'), text: winOpen ? ('24h • ' + hrs + 'h') : 'Expired' })
+                el('span', { class: 'bxw-badge ' + (winOpen ? 'bxw-badge-ok' : 'bxw-badge-err'), text: winOpen ? ('Ativa • ' + hrs + 'h') : 'Expirada' })
             ]));
             chatHeaderEl.appendChild(el('div', { class: 'bxw-chat-header-controls' }, [
                 statusSel,
                 assignSel,
-                el('label', { class: 'bxw-checkbox-row' }, [aiChk, 'AI'])
+                el('label', { class: 'bxw-checkbox-row' }, [aiChk, 'Auto IA'])
             ]));
 
             clear(bannerSlot);
             if (!winOpen) {
                 bannerSlot.appendChild(el('div', { class: 'bxw-window-banner' }, [
-                    el('span', { text: '24-hour session expired. Use a template to re-engage.' }),
-                    el('button', { type: 'button', class: 'bxw-btn bxw-btn-sm', text: 'Templates', onclick: openTemplateModal })
+                    el('span', { text: 'Passaram mais de 24 horas da última mensagem do cliente. Use um modelo aprovado para retomar.' }),
+                    el('button', { type: 'button', class: 'bxw-btn bxw-btn-sm', text: 'Enviar modelo', onclick: openTemplateModal })
                 ]));
                 chatInput.disabled = true;
-                chatInput.placeholder = 'Session expired - use a template';
+                chatInput.placeholder = 'Use um modelo aprovado para continuar';
                 sendBtn.disabled = true;
                 draftBtn.disabled = true;
             } else {
                 chatInput.disabled = false;
-                chatInput.placeholder = 'Digite sua resposta no WhatsApp...';
+                chatInput.placeholder = 'Escreva sua mensagem...';
                 sendBtn.disabled = false;
                 draftBtn.disabled = false;
             }
@@ -553,6 +614,12 @@
             ajax('bxw_portal_messages', { conversation_id: convId }).then(function (data) {
                 selectedConv = data.conversation || null;
                 renderChatHeader(selectedConv);
+
+                // Automatically clear unread counter on open
+                if (selectedConv && Number(selectedConv.unread_count) > 0) {
+                    ajax('bxw_portal_conv_update', { conversation_id: convId, mark_read: '1' }).catch(function () {});
+                }
+
                 clear(chatMsgsEl);
                 var msgs = data.messages || [];
                 if (!msgs.length) {
@@ -561,8 +628,8 @@
                 }
                 msgs.forEach(function (m) {
                     var isIn = m.sender_type === 'customer';
-                    var text = m.content_text || (m.template_name ? ('[Template: ' + m.template_name + ']') : ('[' + (m.content_type || 'media') + ']'));
-                    var meta = (m.ai_generated ? 'AI • ' : '') + fmtTime(m.created_at) + (m.status ? (' • ' + m.status) : '');
+                    var text = m.content_text || (m.template_name ? ('[Modelo: ' + m.template_name + ']') : '[Anexo]');
+                    var meta = (m.ai_generated ? 'Assistente IA • ' : '') + fmtTime(m.created_at);
                     chatMsgsEl.appendChild(el('div', { class: 'bxw-bubble ' + (isIn ? 'bxw-bubble-in' : 'bxw-bubble-out') }, [
                         document.createTextNode(text),
                         el('span', { class: 'bxw-bubble-meta', text: meta })
@@ -587,6 +654,7 @@
                 }
                 convs.forEach(function (c) {
                     var contact = c.contacts || {};
+                    var unread = Number(c.unread_count) || 0;
                     var item = el('div', {
                         class: 'bxw-conv-item' + (c.id === selectedConvId ? ' is-selected' : ''),
                         onclick: function () {
@@ -597,11 +665,14 @@
                     }, [
                         el('span', { class: 'bxw-avatar', text: initials(contact.name || contact.phone) }),
                         el('div', { style: 'min-width:0;flex:1' }, [
-                            el('strong', { style: 'display:block;font-size:13px', text: contact.name || contact.phone || 'Contato' }),
+                            el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:6px' }, [
+                                el('strong', { style: 'font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: contact.name || contact.phone || 'Cliente' }),
+                                unread > 0 ? el('span', { class: 'bxw-badge bxw-badge-ok', style: 'padding:1px 6px;font-size:10px', text: String(unread) }) : null
+                            ]),
                             el('div', { class: 'bxw-muted', style: 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis', text: c.last_message_text || '' }),
                             el('div', { style: 'display:flex;justify-content:space-between;margin-top:3px;font-size:10.5px' }, [
                                 el('span', { class: 'bxw-muted', text: fmtTime(c.last_message_at) }),
-                                el('span', { class: 'bxw-badge ' + (c.window_24h_open ? 'bxw-badge-ok' : 'bxw-badge-err'), style: 'padding:1px 6px;font-size:10px', text: c.window_24h_open ? '24h' : 'Exp' })
+                                el('span', { class: 'bxw-badge ' + (c.window_24h_open ? 'bxw-badge-ok' : 'bxw-badge-err'), style: 'padding:1px 6px;font-size:10px', text: c.window_24h_open ? 'Ativa' : 'Expirada' })
                             ])
                         ])
                     ]);
@@ -620,10 +691,10 @@
             ajax('bxw_portal_ai_draft', { conversation_id: selectedConvId }).then(function (d) {
                 chatInput.value = d.draft || '';
                 chatInput.focus();
-                setFeedback(null, 'Rascunho gerado pela IA — revise e envie.', 'ok');
+                setFeedback(null, 'Sugestão pronta! Revise e clique em Enviar.', 'ok');
             }).catch(function (err) {
                 setFeedback(null, err.message, 'err');
-            }).finally(function () { setBtnLoading(draftBtn, false, '✨ AI Draft'); });
+            }).finally(function () { setBtnLoading(draftBtn, false, 'Sugerir resposta'); });
         });
 
         chatForm.addEventListener('submit', function (e) {
@@ -644,7 +715,7 @@
     }
 
     /* =====================================================================
-     * 3. CONTACTS (Full CRUD + Tags + Custom Fields + CSV Import + Export)
+     * 3. CONTATOS (CRUD + Histórico de Anotações + Etiquetas + Campos + CSV)
      * ===================================================================== */
     function renderContacts() {
         var availableTags = [];
@@ -653,16 +724,16 @@
         var tagFilter = '';
         var tableWrap = el('div', { class: 'bxw-table-wrap' });
         var countLabel = el('p', { class: 'bxw-muted', style: 'margin:4px 0 0', text: 'Carregando contatos...' });
-        var tagFilterSel = el('select', { class: 'bxw-select', style: 'max-width:200px' }, [el('option', { value: '', text: 'Filter by tags (All)' })]);
-        var searchInp = el('input', { type: 'text', class: 'bxw-input', style: 'max-width:300px', placeholder: 'Search by name, phone, or email...' });
+        var tagFilterSel = el('select', { class: 'bxw-select', style: 'max-width:220px' }, [el('option', { value: '', text: 'Filtrar por etiqueta (Todas)' })]);
+        var searchInp = el('input', { type: 'text', class: 'bxw-input', style: 'max-width:300px', placeholder: 'Buscar por nome, telefone ou e-mail...' });
 
         function openContactDrawer(lead) {
             var isEdit = Boolean(lead && lead.id);
             var nameInp = el('input', { type: 'text', class: 'bxw-input', value: isEdit ? (lead.name || '') : '', placeholder: 'Nome completo' });
-            var phoneInp = el('input', { type: 'text', class: 'bxw-input', value: isEdit ? (lead.phone || '') : '', placeholder: '+5511999990000' });
-            var emailInp = el('input', { type: 'email', class: 'bxw-input', value: isEdit ? (lead.email || '') : '', placeholder: 'cliente@empresa.com' });
-            var compInp = el('input', { type: 'text', class: 'bxw-input', value: isEdit ? (lead.company || '') : '', placeholder: 'Empresa' });
-            var noteInp = el('textarea', { class: 'bxw-textarea', rows: '2', placeholder: 'Adicionar nota interna...' });
+            var phoneInp = el('input', { type: 'text', class: 'bxw-input', value: isEdit ? (lead.phone || '') : '', placeholder: 'Ex.: +5511999990000' });
+            var emailInp = el('input', { type: 'email', class: 'bxw-input', value: isEdit ? (lead.email || '') : '', placeholder: 'cliente@email.com' });
+            var compInp = el('input', { type: 'text', class: 'bxw-input', value: isEdit ? (lead.company || '') : '', placeholder: 'Empresa ou loja' });
+            var noteInp = el('textarea', { class: 'bxw-textarea', rows: '2', placeholder: 'Escreva uma nova anotação sobre este cliente...' });
 
             var existingTagNames = isEdit ? (lead.tags || []).map(function (t) { return t.name; }) : [];
             var tagChecks = availableTags.map(function (t) {
@@ -678,34 +749,47 @@
                 return el('div', { class: 'bxw-field' }, [el('label', { text: cf.field_name }), inp]);
             });
 
+            var existingNotes = (isEdit && Array.isArray(lead.notes)) ? lead.notes : [];
+            var notesHistory = existingNotes.length
+                ? el('div', { class: 'bxw-subcard', style: 'margin-top:0;margin-bottom:10px' }, [
+                    el('h4', { text: 'Anotações anteriores' })
+                ].concat(existingNotes.map(function (n) {
+                    return el('div', { class: 'bxw-activity-item', style: 'flex-direction:column;align-items:flex-start;gap:2px' }, [
+                        el('span', { text: n.note_text || '' }),
+                        el('span', { class: 'bxw-muted', style: 'font-size:11px', text: fmtTime(n.created_at) })
+                    ]);
+                })))
+                : null;
+
             var body = el('div', {}, [
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Name' }), nameInp]),
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Phone (E.164)*' }), phoneInp]),
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Email' }), emailInp]),
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Company' }), compInp]),
-                tagChecks.length ? el('div', { class: 'bxw-field' }, [el('label', { text: 'Tags' }), el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' }, tagChecks)]) : null,
-                cfNodes.length ? el('div', { class: 'bxw-subcard', style: 'margin-bottom:10px' }, [el('h4', { text: 'Custom Fields' })].concat(cfNodes)) : null,
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Internal Note' }), noteInp])
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Nome' }), nameInp]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Telefone com código do país*' }), phoneInp]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'E-mail' }), emailInp]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Empresa ou loja' }), compInp]),
+                tagChecks.length ? el('div', { class: 'bxw-field' }, [el('label', { text: 'Etiquetas' }), el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' }, tagChecks)]) : null,
+                cfNodes.length ? el('div', { class: 'bxw-subcard', style: 'margin-bottom:10px' }, [el('h4', { text: 'Informações extras' })].concat(cfNodes)) : null,
+                notesHistory,
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Nova anotação' }), noteInp])
             ]);
 
-            var saveBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: isEdit ? 'Save Changes' : 'Create Contact' });
-            var footer = [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancel', onclick: closeModal }), saveBtn];
+            var saveBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: isEdit ? 'Salvar alterações' : 'Adicionar contato' });
+            var footer = [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancelar', onclick: closeModal }), saveBtn];
             if (isEdit) {
-                var delBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-danger', text: 'Delete', style: 'margin-right:auto' });
+                var delBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-danger', text: 'Excluir', style: 'margin-right:auto' });
                 delBtn.onclick = function () {
-                    if (!window.confirm('Excluir este contato permanentemente?')) return;
+                    if (!window.confirm('Deseja excluir este contato?')) return;
                     setBtnLoading(delBtn, true);
                     ajax('bxw_portal_lead_delete', { lead_id: lead.id }).then(function () {
                         closeModal();
                         setFeedback(null, 'Contato excluído.', 'ok');
                         loadLeads();
-                    }).catch(function (e) { setBtnLoading(delBtn, false, 'Delete'); setFeedback(null, e.message, 'err'); });
+                    }).catch(function (e) { setBtnLoading(delBtn, false, 'Excluir'); setFeedback(null, e.message, 'err'); });
                 };
                 footer.unshift(delBtn);
             }
 
             saveBtn.onclick = function () {
-                var selectedTags = Array.prototype.filter.call(body.querySelectorAll('input[type="checkbox"]:checked'), function () { return true; }).map(function (c) { return c.value; });
+                var selectedTags = Array.prototype.map.call(body.querySelectorAll('input[type="checkbox"]:checked'), function (c) { return c.value; });
                 var cv = {};
                 Object.keys(cfInputs).forEach(function (fid) { cv[fid] = cfInputs[fid].value.trim(); });
                 var payload = {
@@ -721,31 +805,31 @@
                 setBtnLoading(saveBtn, true);
                 ajax(isEdit ? 'bxw_portal_lead_update' : 'bxw_portal_lead_create', payload).then(function () {
                     closeModal();
-                    setFeedback(null, isEdit ? 'Contato atualizado!' : 'Contato criado!', 'ok');
+                    setFeedback(null, isEdit ? 'Contato atualizado!' : 'Contato adicionado!', 'ok');
                     loadLeads();
-                }).catch(function (e) { setBtnLoading(saveBtn, false, isEdit ? 'Save Changes' : 'Create Contact'); setFeedback(null, e.message, 'err'); });
+                }).catch(function (e) { setBtnLoading(saveBtn, false, isEdit ? 'Salvar alterações' : 'Adicionar contato'); setFeedback(null, e.message, 'err'); });
             };
 
-            openModal({ title: isEdit ? 'Edit Contact' : 'Add Contact', body: body, footer: footer, drawer: true });
+            openModal({ title: isEdit ? 'Editar contato' : 'Novo contato', body: body, footer: footer, drawer: true });
         }
 
         function openTagsModal() {
-            var nameInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Nome da tag (ex.: VIP)' });
+            var nameInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Ex.: Cliente VIP' });
             var colorInp = el('input', { type: 'color', value: '#22c55e', style: 'height:38px;width:54px;border:none;background:transparent;cursor:pointer' });
-            var addBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: '+ Add' });
+            var addBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Adicionar' });
             var listEl = el('div', { style: 'margin-top:12px' });
 
             function renderList() {
                 clear(listEl);
                 if (!availableTags.length) {
-                    listEl.appendChild(el('p', { class: 'bxw-muted', text: 'Nenhuma tag criada.' }));
+                    listEl.appendChild(el('p', { class: 'bxw-muted', text: 'Nenhuma etiqueta criada ainda.' }));
                     return;
                 }
                 availableTags.forEach(function (t) {
                     listEl.appendChild(el('div', { class: 'bxw-queue-item', style: 'cursor:default' }, [
                         el('span', { class: 'bxw-tag-chip', style: 'background:' + (t.color || '#22c55e'), text: t.name }),
                         el('button', {
-                            type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Delete',
+                            type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Excluir',
                             onclick: function () {
                                 ajax('bxw_portal_tag_delete', { tag_id: t.id }).then(function () {
                                     availableTags = availableTags.filter(function (x) { return x.id !== t.id; });
@@ -765,37 +849,38 @@
                     if (d.tag) availableTags.push(d.tag);
                     renderList();
                     loadLeads();
-                }).catch(function (e) { setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(addBtn, false, '+ Add'); });
+                }).catch(function (e) { setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(addBtn, false, 'Adicionar'); });
             };
             renderList();
             openModal({
-                title: 'Manage Tags',
+                title: 'Gerenciar etiquetas',
                 body: el('div', {}, [el('div', { class: 'bxw-actions-row' }, [nameInp, colorInp, addBtn]), listEl]),
-                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Close', onclick: closeModal })]
+                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Fechar', onclick: closeModal })]
             });
         }
 
         function openCustomFieldsModal() {
-            var nameInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Ex.: CPF / Loja / Aniversário' });
-            var typeSel = el('select', { class: 'bxw-select', style: 'max-width:130px' }, [
-                el('option', { value: 'text', text: 'Text' }),
-                el('option', { value: 'number', text: 'Number' }),
-                el('option', { value: 'date', text: 'Date' })
+            var nameInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Ex.: Cidade ou Aniversário' });
+            var typeSel = el('select', { class: 'bxw-select', style: 'max-width:140px' }, [
+                el('option', { value: 'text', text: 'Texto' }),
+                el('option', { value: 'number', text: 'Número' }),
+                el('option', { value: 'date', text: 'Data' })
             ]);
-            var addBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: '+ Add' });
+            var addBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Adicionar' });
             var listEl = el('div', { style: 'margin-top:12px' });
 
             function renderList() {
                 clear(listEl);
                 if (!customFields.length) {
-                    listEl.appendChild(el('p', { class: 'bxw-muted', text: 'Nenhum campo personalizado criado.' }));
+                    listEl.appendChild(el('p', { class: 'bxw-muted', text: 'Nenhum campo extra criado ainda.' }));
                     return;
                 }
                 customFields.forEach(function (f) {
+                    var typeLabel = f.field_type === 'number' ? 'Número' : (f.field_type === 'date' ? 'Data' : 'Texto');
                     listEl.appendChild(el('div', { class: 'bxw-queue-item', style: 'cursor:default' }, [
-                        el('span', { text: f.field_name + ' (' + f.field_type + ')' }),
+                        el('span', { text: f.field_name + ' (' + typeLabel + ')' }),
                         el('button', {
-                            type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Delete',
+                            type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Excluir',
                             onclick: function () {
                                 ajax('bxw_portal_field_delete', { field_id: f.id }).then(function () {
                                     customFields = customFields.filter(function (x) { return x.id !== f.id; });
@@ -815,31 +900,31 @@
                     if (d.custom_field) customFields.push(d.custom_field);
                     renderList();
                     loadLeads();
-                }).catch(function (e) { setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(addBtn, false, '+ Add'); });
+                }).catch(function (e) { setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(addBtn, false, 'Adicionar'); });
             };
             renderList();
             openModal({
-                title: 'Custom Fields',
+                title: 'Campos extras dos contatos',
                 body: el('div', {}, [el('div', { class: 'bxw-actions-row' }, [nameInp, typeSel, addBtn]), listEl]),
-                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Close', onclick: closeModal })]
+                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Fechar', onclick: closeModal })]
             });
         }
 
         function openImportModal() {
-            var ta = el('textarea', { class: 'bxw-textarea', rows: '6', placeholder: 'phone,name,email,company,tags\n+5511999990001,Maria Silva,maria@loja.com,Loja X,VIP|Lead' });
-            var importBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Import CSV' });
+            var ta = el('textarea', { class: 'bxw-textarea', rows: '6', placeholder: 'telefone,nome,email,empresa,etiquetas\n+5511999990001,Maria Silva,maria@loja.com,Loja X,VIP|Novo' });
+            var importBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Importar lista' });
             importBtn.onclick = function () {
                 setBtnLoading(importBtn, true);
                 ajax('bxw_portal_lead_import', { csv: ta.value }).then(function (d) {
                     closeModal();
-                    setFeedback(null, 'Importado! Criados: ' + (d.created || 0) + ' • Atualizados: ' + (d.updated || 0), 'ok');
+                    setFeedback(null, 'Lista importada! Novos: ' + (d.created || 0) + ' • Atualizados: ' + (d.updated || 0), 'ok');
                     loadLeads();
-                }).catch(function (e) { setBtnLoading(importBtn, false, 'Import CSV'); setFeedback(null, e.message, 'err'); });
+                }).catch(function (e) { setBtnLoading(importBtn, false, 'Importar lista'); setFeedback(null, e.message, 'err'); });
             };
             openModal({
-                title: 'Import Contacts (CSV)',
-                body: el('div', {}, [el('p', { class: 'bxw-muted', text: 'Formato: phone,name,email,company,tags (até 200 por vez; tags separadas por |)' }), ta]),
-                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancel', onclick: closeModal }), importBtn]
+                title: 'Importar contatos em lote',
+                body: el('div', {}, [el('p', { class: 'bxw-muted', text: 'Cole uma linha por contato no formato: telefone,nome,email,empresa,etiquetas (até 200 por vez).' }), ta]),
+                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancelar', onclick: closeModal }), importBtn]
             });
         }
 
@@ -849,11 +934,10 @@
                 availableTags = d.available_tags || [];
                 customFields = d.custom_fields || [];
                 var leads = d.leads || [];
-                countLabel.textContent = 'Manage your contact list. ' + (d.total || leads.length) + ' total contacts.';
+                countLabel.textContent = (d.total || leads.length) + ' contatos cadastrados.';
 
-                // Update tag filter select
                 clear(tagFilterSel);
-                tagFilterSel.appendChild(el('option', { value: '', text: 'Filter by tags (All)' }));
+                tagFilterSel.appendChild(el('option', { value: '', text: 'Filtrar por etiqueta (Todas)' }));
                 availableTags.forEach(function (t) {
                     tagFilterSel.appendChild(el('option', { value: t.id, selected: tagFilter === t.id, text: t.name }));
                 });
@@ -874,11 +958,11 @@
                         el('td', { text: l.company || '-' }),
                         tagsCell,
                         el('td', { text: fmtTime(l.created_at) }),
-                        el('td', {}, [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Edit', onclick: function () { openContactDrawer(l); } })])
+                        el('td', {}, [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Editar', onclick: function () { openContactDrawer(l); } })])
                     ]);
                 });
                 tableWrap.appendChild(el('table', { class: 'bxw-table' }, [
-                    el('thead', {}, [el('tr', {}, [el('th', { text: 'Name' }), el('th', { text: 'Phone' }), el('th', { text: 'Email' }), el('th', { text: 'Company' }), el('th', { text: 'Tags' }), el('th', { text: 'Created' }), el('th', { text: 'Actions' })])]),
+                    el('thead', {}, [el('tr', {}, [el('th', { text: 'Nome' }), el('th', { text: 'Telefone' }), el('th', { text: 'E-mail' }), el('th', { text: 'Empresa' }), el('th', { text: 'Etiquetas' }), el('th', { text: 'Cadastro' }), el('th', { text: 'Ações' })])]),
                     el('tbody', {}, rows)
                 ]));
             }).catch(function (err) { clear(tableWrap); setFeedback(null, err.message, 'err'); });
@@ -886,26 +970,13 @@
 
         clear(mount);
         mount.appendChild(el('div', { class: 'bxw-section-head' }, [
-            el('div', {}, [el('h3', { text: 'Contacts' }), countLabel]),
+            el('div', {}, [el('h3', { text: 'Contatos' }), countLabel]),
             el('div', { class: 'bxw-actions-row' }, [
-                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Custom fields', onclick: openCustomFieldsModal }),
-                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Tags', onclick: openTagsModal }),
-                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Import', onclick: openImportModal }),
-                el('button', {
-                    type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Export',
-                    onclick: function (e) {
-                        var b = e.currentTarget;
-                        setBtnLoading(b, true);
-                        ajax('bxw_portal_export', {}).then(function (d) {
-                            var blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
-                            var url = URL.createObjectURL(blob);
-                            var a = document.createElement('a');
-                            a.href = url; a.download = 'watbot-export.json'; a.click();
-                            URL.revokeObjectURL(url);
-                        }).catch(function (err) { setFeedback(null, err.message, 'err'); }).finally(function () { setBtnLoading(b, false, 'Export'); });
-                    }
-                }),
-                el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: '+ Add Contact', onclick: function () { openContactDrawer(null); } })
+                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Campos extras', onclick: openCustomFieldsModal }),
+                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Etiquetas', onclick: openTagsModal }),
+                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Importar', onclick: openImportModal }),
+                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Baixar dados', onclick: function (e) { downloadContactsExport(e.currentTarget); } }),
+                el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: '+ Novo contato', onclick: function () { openContactDrawer(null); } })
             ])
         ]));
         mount.appendChild(el('div', { class: 'bxw-actions-row', style: 'margin-bottom:10px' }, [searchInp, tagFilterSel]));
@@ -920,7 +991,7 @@
     }
 
     /* =====================================================================
-     * 4. PIPELINES (Exact WatBot Kanban + 6 KPIs + New Pipeline + Deal Drawer)
+     * 4. VENDAS (Quadro de Oportunidades + Arrastar e Soltar)
      * ===================================================================== */
     function renderPipelines() {
         var selectedPipeId = '';
@@ -931,7 +1002,7 @@
         var allContacts = [];
 
         function load(pipeId) {
-            showLoading(mount, 'Carregando Pipelines & Kanban...');
+            showLoading(mount, 'Carregando suas vendas...');
             Promise.all([
                 ajax('bxw_portal_pipelines', { pipeline_id: pipeId || '' }),
                 allContacts.length ? Promise.resolve({ leads: allContacts }) : ajax('bxw_portal_leads', { search: '' })
@@ -951,31 +1022,31 @@
         }
 
         function openNewPipelineModal() {
-            var nameInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'e.g., Enterprise Sales' });
-            var saveBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Create Pipeline' });
+            var nameInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Ex.: Vendas da Loja' });
+            var saveBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Criar quadro' });
             saveBtn.onclick = function () {
                 if (!nameInp.value.trim()) return;
                 setBtnLoading(saveBtn, true);
                 ajax('bxw_portal_pipeline_create', { name: nameInp.value.trim() }).then(function (d) {
                     closeModal();
-                    setFeedback(null, 'Pipeline criado!', 'ok');
+                    setFeedback(null, 'Quadro de vendas criado!', 'ok');
                     load(d.pipeline ? d.pipeline.id : '');
-                }).catch(function (e) { setBtnLoading(saveBtn, false, 'Create Pipeline'); setFeedback(null, e.message, 'err'); });
+                }).catch(function (e) { setBtnLoading(saveBtn, false, 'Criar quadro'); setFeedback(null, e.message, 'err'); });
             };
             openModal({
-                title: 'New Pipeline',
+                title: 'Novo quadro de vendas',
                 body: el('div', {}, [
-                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Pipeline Name' }), nameInp]),
-                    el('p', { class: 'bxw-muted', text: 'Default stages (New Lead → Won) will be created automatically.' })
+                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Nome do quadro' }), nameInp]),
+                    el('p', { class: 'bxw-muted', text: 'As etapas iniciais (Novo contato até Venda ganha) serão criadas automaticamente.' })
                 ]),
-                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancel', onclick: closeModal }), saveBtn]
+                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancelar', onclick: closeModal }), saveBtn]
             });
         }
 
         function openDealDrawer(deal, defaultStageId) {
             var isEdit = Boolean(deal && deal.id);
-            var titleInp = el('input', { type: 'text', class: 'bxw-input', value: isEdit ? (deal.title || '') : '', placeholder: 'Deal title' });
-            var contactSel = el('select', { class: 'bxw-select' }, [el('option', { value: '', text: 'Select a contact' })].concat(allContacts.map(function (c) {
+            var titleInp = el('input', { type: 'text', class: 'bxw-input', value: isEdit ? (deal.title || '') : '', placeholder: 'Ex.: Pedido de 20 camisas' });
+            var contactSel = el('select', { class: 'bxw-select' }, [el('option', { value: '', text: 'Escolha um contato' })].concat(allContacts.map(function (c) {
                 return el('option', { value: c.id, selected: isEdit && deal.contact_id === c.id, text: (c.name || c.phone) + ' (' + (c.phone || '') + ')' });
             })));
             var valInp = el('input', { type: 'number', step: '0.01', min: '0', class: 'bxw-input', value: isEdit ? String(deal.value || 0) : '0' });
@@ -987,41 +1058,41 @@
                 var target = isEdit ? deal.stage_id : (defaultStageId || (stages[0] ? stages[0].id : ''));
                 return el('option', { value: s.id, selected: target === s.id, text: s.name });
             }));
-            var assignSel = el('select', { class: 'bxw-select' }, [el('option', { value: '', text: 'Unassigned' })].concat(teamMembers.map(function (m) {
+            var assignSel = el('select', { class: 'bxw-select' }, [el('option', { value: '', text: 'Sem responsável' })].concat(teamMembers.map(function (m) {
                 return el('option', { value: m.user_id, selected: isEdit && deal.assigned_to === m.user_id, text: m.full_name || m.user_id });
             })));
             var statusSel = el('select', { class: 'bxw-select' }, ['open', 'won', 'lost'].map(function (st) {
-                return el('option', { value: st, selected: (isEdit ? (deal.status || 'open') : 'open') === st, text: st.charAt(0).toUpperCase() + st.slice(1) });
+                return el('option', { value: st, selected: (isEdit ? (deal.status || 'open') : 'open') === st, text: st === 'won' ? 'Ganha' : (st === 'lost' ? 'Perdida' : 'Em andamento') });
             }));
-            var notesInp = el('textarea', { class: 'bxw-textarea', rows: '3', placeholder: 'Add notes...' });
+            var notesInp = el('textarea', { class: 'bxw-textarea', rows: '3', placeholder: 'Adicione observações...' });
             if (isEdit && deal.notes) notesInp.value = deal.notes;
 
             var body = el('div', {}, [
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Title*' }), titleInp]),
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Contact' }), contactSel]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Título*' }), titleInp]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Cliente' }), contactSel]),
                 el('div', { class: 'bxw-form-grid' }, [
-                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Value' }), valInp]),
-                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Currency' }), currSel])
+                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Valor' }), valInp]),
+                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Moeda' }), currSel])
                 ]),
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Expected Close Date' }), dateInp]),
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Stage' }), stageSel]),
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Assigned To' }), assignSel]),
-                isEdit ? el('div', { class: 'bxw-field' }, [el('label', { text: 'Status' }), statusSel]) : null,
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Notes' }), notesInp])
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Previsão de fechamento' }), dateInp]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Etapa' }), stageSel]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Responsável' }), assignSel]),
+                isEdit ? el('div', { class: 'bxw-field' }, [el('label', { text: 'Situação' }), statusSel]) : null,
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Anotações' }), notesInp])
             ]);
 
-            var saveBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: isEdit ? 'Save Changes' : 'Create Deal' });
-            var footer = [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancel', onclick: closeModal }), saveBtn];
+            var saveBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: isEdit ? 'Salvar alterações' : 'Criar oportunidade' });
+            var footer = [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancelar', onclick: closeModal }), saveBtn];
             if (isEdit) {
-                var delBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-danger', text: 'Delete Deal', style: 'margin-right:auto' });
+                var delBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-danger', text: 'Excluir', style: 'margin-right:auto' });
                 delBtn.onclick = function () {
-                    if (!window.confirm('Excluir este negócio?')) return;
+                    if (!window.confirm('Deseja excluir esta oportunidade?')) return;
                     setBtnLoading(delBtn, true);
                     ajax('bxw_portal_deal_delete', { deal_id: deal.id }).then(function () {
                         closeModal();
-                        setFeedback(null, 'Negócio excluído.', 'ok');
+                        setFeedback(null, 'Oportunidade excluída.', 'ok');
                         load(selectedPipeId);
-                    }).catch(function (e) { setBtnLoading(delBtn, false, 'Delete Deal'); setFeedback(null, e.message, 'err'); });
+                    }).catch(function (e) { setBtnLoading(delBtn, false, 'Excluir'); setFeedback(null, e.message, 'err'); });
                 };
                 footer.unshift(delBtn);
             }
@@ -1043,12 +1114,12 @@
                 setBtnLoading(saveBtn, true);
                 ajax(isEdit ? 'bxw_portal_deal_update' : 'bxw_portal_deal_create', payload).then(function () {
                     closeModal();
-                    setFeedback(null, isEdit ? 'Negócio atualizado!' : 'Negócio criado!', 'ok');
+                    setFeedback(null, isEdit ? 'Oportunidade atualizada!' : 'Oportunidade criada!', 'ok');
                     load(selectedPipeId);
-                }).catch(function (e) { setBtnLoading(saveBtn, false, isEdit ? 'Save Changes' : 'Create Deal'); setFeedback(null, e.message, 'err'); });
+                }).catch(function (e) { setBtnLoading(saveBtn, false, isEdit ? 'Salvar alterações' : 'Criar oportunidade'); setFeedback(null, e.message, 'err'); });
             };
 
-            openModal({ title: isEdit ? 'Edit Deal' : 'New Deal', body: body, footer: footer, drawer: true });
+            openModal({ title: isEdit ? 'Editar oportunidade' : 'Nova oportunidade', body: body, footer: footer, drawer: true });
         }
 
         function draw(a) {
@@ -1059,42 +1130,40 @@
             pipeSel.addEventListener('change', function () { load(pipeSel.value); });
 
             var headActions = [
-                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: '+ Add Pipeline', onclick: openNewPipelineModal }),
-                el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: '+ Add Deal', onclick: function () { openDealDrawer(null, stages[0] ? stages[0].id : ''); } })
+                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: '+ Novo quadro', onclick: openNewPipelineModal }),
+                el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: '+ Nova oportunidade', onclick: function () { openDealDrawer(null, stages[0] ? stages[0].id : ''); } })
             ];
             if (pipelines.length > 1) {
                 headActions.unshift(el('button', {
-                    type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Delete Pipeline',
+                    type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Excluir quadro',
                     onclick: function () {
-                        if (!window.confirm('Excluir este pipeline e todos os negócios?')) return;
+                        if (!window.confirm('Excluir este quadro de vendas e suas oportunidades?')) return;
                         ajax('bxw_portal_pipeline_delete', { pipeline_id: selectedPipeId }).then(function () { load(''); }).catch(function (e) { setFeedback(null, e.message, 'err'); });
                     }
                 }));
             }
 
             mount.appendChild(el('div', { class: 'bxw-section-head' }, [
-                el('div', { class: 'bxw-actions-row' }, [el('h3', { text: 'Pipelines' }), pipeSel]),
+                el('div', { class: 'bxw-actions-row' }, [el('h3', { text: 'Vendas' }), pipeSel]),
                 el('div', { class: 'bxw-actions-row' }, headActions)
             ]));
 
-            // 6 KPI Tiles matching WatBot screenshot
             mount.appendChild(el('div', { class: 'bxw-kpi-grid' }, [
-                el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'TOTAL DEALS' }), el('strong', { text: String(a.total_deals || 0) })]),
-                el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'PIPELINE VALUE' }), el('strong', { text: fmtMoney(a.pipeline_value || 0, 'BRL') })]),
-                el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'AVG DEAL SIZE' }), el('strong', { text: fmtMoney(a.avg_deal_size || 0, 'BRL') })]),
-                el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'WEIGHTED VALUE' }), el('strong', { text: fmtMoney(a.weighted_value || 0, 'BRL') })]),
-                el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'WON THIS MONTH' }), el('strong', { text: String(a.won_this_month || 0) })]),
-                el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'LOST THIS MONTH' }), el('strong', { text: String(a.lost_this_month || 0) })])
+                el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Oportunidades' }), el('strong', { text: String(a.total_deals || 0) })]),
+                el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Valor em aberto' }), el('strong', { text: fmtMoney(a.pipeline_value || 0, 'BRL') })]),
+                el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Valor médio' }), el('strong', { text: fmtMoney(a.avg_deal_size || 0, 'BRL') })]),
+                el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Previsão estimada' }), el('strong', { text: fmtMoney(a.weighted_value || 0, 'BRL') })]),
+                el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Ganhas no mês' }), el('strong', { text: String(a.won_this_month || 0) })]),
+                el('div', { class: 'bxw-kpi-tile' }, [el('span', { text: 'Perdidas no mês' }), el('strong', { text: String(a.lost_this_month || 0) })])
             ]));
 
-            // Kanban Columns
             var cols = stages.map(function (st) {
                 var stDeals = deals.filter(function (d) { return d.stage_id === st.id; });
                 var stTotal = stDeals.reduce(function (s, d) { return s + (Number(d.value) || 0); }, 0);
                 var listEl = el('div', { class: 'bxw-kanban-list' });
 
                 if (!stDeals.length) {
-                    listEl.appendChild(el('p', { class: 'bxw-muted', style: 'text-align:center;margin:24px 0', text: 'Drop a deal here' }));
+                    listEl.appendChild(el('p', { class: 'bxw-muted', style: 'text-align:center;margin:24px 0', text: 'Arraste uma oportunidade para cá' }));
                 } else {
                     stDeals.forEach(function (deal) {
                         var cardNode = el('div', {
@@ -1123,7 +1192,7 @@
                     ]),
                     listEl,
                     el('div', { class: 'bxw-kanban-foot' }, [
-                        el('button', { type: 'button', class: 'bxw-btn bxw-btn-ghost bxw-btn-sm', style: 'width:100%', text: '+ Add Deal', onclick: function () { openDealDrawer(null, st.id); } })
+                        el('button', { type: 'button', class: 'bxw-btn bxw-btn-ghost bxw-btn-sm', style: 'width:100%', text: '+ Adicionar aqui', onclick: function () { openDealDrawer(null, st.id); } })
                     ])
                 ]);
 
@@ -1148,28 +1217,65 @@
     }
 
     /* =====================================================================
-     * 5. BROADCASTS & TEMPLATES (Full CRUD + Meta Sync)
+     * 5. CAMPANHAS E MODELOS (com seletor de público!)
      * ===================================================================== */
     function renderBroadcasts() {
         var bcWrap = el('div', { class: 'bxw-table-wrap' });
         var tplWrap = el('div', { class: 'bxw-table-wrap' });
         var tplSel = el('select', { class: 'bxw-select' });
-        var nameInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Ex.: Promoção da Semana' });
-        var phonesInp = el('textarea', { class: 'bxw-textarea', rows: '3', placeholder: '5511999998888\n5511988887777' });
-        var sendBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Launch Broadcast' });
+        var nameInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Ex.: Promoção da semana' });
+        var audienceSel = el('select', { class: 'bxw-select' }, [
+            el('option', { value: 'manual', text: 'Digitar números manualmente' }),
+            el('option', { value: 'all', text: 'Usar todos os meus contatos' }),
+            el('option', { value: 'tag', text: 'Filtrar contatos por etiqueta' })
+        ]);
+        var tagPickSel = el('select', { class: 'bxw-select', style: 'display:none' });
+        var phonesInp = el('textarea', { class: 'bxw-textarea', rows: '3', placeholder: 'Um número por linha, com código do país. Ex.: 5511999998888' });
+        var sendBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Enviar campanha' });
         var templates = [];
+        var cachedLeads = [];
+        var cachedTags = [];
+
+        function fillPhonesFromAudience() {
+            var mode = audienceSel.value;
+            tagPickSel.style.display = mode === 'tag' ? 'block' : 'none';
+            if (mode === 'all') {
+                phonesInp.value = cachedLeads.map(function (c) { return c.phone || ''; }).filter(Boolean).join('\n');
+            } else if (mode === 'tag') {
+                var tid = tagPickSel.value;
+                phonesInp.value = cachedLeads
+                    .filter(function (c) { return (c.tags || []).some(function (t) { return t.id === tid; }); })
+                    .map(function (c) { return c.phone || ''; })
+                    .filter(Boolean)
+                    .join('\n');
+            }
+        }
+        audienceSel.addEventListener('change', fillPhonesFromAudience);
+        tagPickSel.addEventListener('change', fillPhonesFromAudience);
 
         function loadAll() {
             showLoading(bcWrap, 'Carregando campanhas...');
-            showLoading(tplWrap, 'Carregando templates...');
-            Promise.all([ajax('bxw_portal_templates', {}), ajax('bxw_portal_broadcasts', {})]).then(function (res) {
+            showLoading(tplWrap, 'Carregando modelos...');
+            Promise.all([
+                ajax('bxw_portal_templates', {}),
+                ajax('bxw_portal_broadcasts', {}),
+                ajax('bxw_portal_leads', { search: '' })
+            ]).then(function (res) {
                 templates = res[0].templates || [];
                 var bcs = res[1].broadcasts || [];
+                cachedLeads = res[2].leads || [];
+                cachedTags = res[2].available_tags || [];
+
+                clear(tagPickSel);
+                tagPickSel.appendChild(el('option', { value: '', text: 'Escolha uma etiqueta' }));
+                cachedTags.forEach(function (t) {
+                    tagPickSel.appendChild(el('option', { value: t.id, text: t.name }));
+                });
 
                 clear(tplSel);
                 var approved = templates.filter(function (t) { return !t.status || t.status === 'APPROVED'; });
                 if (!approved.length) {
-                    tplSel.appendChild(el('option', { value: '', text: 'Nenhum template aprovado' }));
+                    tplSel.appendChild(el('option', { value: '', text: 'Nenhum modelo aprovado ainda' }));
                 } else {
                     approved.forEach(function (t) {
                         tplSel.appendChild(el('option', { value: t.name + '|' + (t.language || 'pt_BR'), text: t.name + ' (' + (t.language || 'pt_BR') + ')' }));
@@ -1178,21 +1284,21 @@
 
                 clear(tplWrap);
                 if (!templates.length) {
-                    tplWrap.appendChild(el('p', { class: 'bxw-muted', text: 'Nenhum template salvo. Clique em Sync from Meta ou crie um rascunho.' }));
+                    tplWrap.appendChild(el('p', { class: 'bxw-muted', text: 'Nenhum modelo salvo. Clique em Atualizar modelos ou crie um rascunho.' }));
                 } else {
                     tplWrap.appendChild(el('table', { class: 'bxw-table' }, [
-                        el('thead', {}, [el('tr', {}, [el('th', { text: 'Name' }), el('th', { text: 'Category' }), el('th', { text: 'Lang' }), el('th', { text: 'Status' }), el('th', { text: 'Body' }), el('th', { text: 'Actions' })])]),
+                        el('thead', {}, [el('tr', {}, [el('th', { text: 'Nome' }), el('th', { text: 'Tipo' }), el('th', { text: 'Idioma' }), el('th', { text: 'Situação' }), el('th', { text: 'Mensagem' }), el('th', { text: 'Ações' })])]),
                         el('tbody', {}, templates.map(function (t) {
                             return el('tr', {}, [
                                 el('td', {}, [el('strong', { text: t.name })]),
                                 el('td', { text: t.category || '-' }),
                                 el('td', { text: t.language || 'pt_BR' }),
-                                el('td', {}, [el('span', { class: 'bxw-badge ' + (t.status === 'APPROVED' ? 'bxw-badge-ok' : 'bxw-badge-warn'), text: t.status || 'DRAFT' })]),
+                                el('td', {}, [el('span', { class: 'bxw-badge ' + (t.status === 'APPROVED' ? 'bxw-badge-ok' : 'bxw-badge-warn'), text: tplStatusLabel(t.status) })]),
                                 el('td', { text: (t.body_text || '').slice(0, 70) }),
                                 el('td', {}, [el('button', {
-                                    type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Delete',
+                                    type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Excluir',
                                     onclick: function () {
-                                        if (!window.confirm('Excluir este template?')) return;
+                                        if (!window.confirm('Deseja excluir este modelo?')) return;
                                         ajax('bxw_portal_template_delete', { template_id: t.id }).then(loadAll).catch(function (e) { setFeedback(null, e.message, 'err'); });
                                     }
                                 })])
@@ -1203,20 +1309,20 @@
 
                 clear(bcWrap);
                 if (!bcs.length) {
-                    bcWrap.appendChild(el('p', { class: 'bxw-muted', text: 'Nenhuma campanha disparada ainda.' }));
+                    bcWrap.appendChild(el('p', { class: 'bxw-muted', text: 'Nenhuma campanha enviada ainda.' }));
                 } else {
                     bcWrap.appendChild(el('table', { class: 'bxw-table' }, [
-                        el('thead', {}, [el('tr', {}, [el('th', { text: 'Campaign' }), el('th', { text: 'Template' }), el('th', { text: 'Status' }), el('th', { text: 'Sent / Read / Fail' }), el('th', { text: 'Actions' })])]),
+                        el('thead', {}, [el('tr', {}, [el('th', { text: 'Campanha' }), el('th', { text: 'Modelo' }), el('th', { text: 'Situação' }), el('th', { text: 'Enviadas / Lidas / Falhas' }), el('th', { text: 'Ações' })])]),
                         el('tbody', {}, bcs.map(function (b) {
                             return el('tr', {}, [
                                 el('td', {}, [el('strong', { text: b.name })]),
                                 el('td', { text: b.template_name || '-' }),
-                                el('td', {}, [el('span', { class: 'bxw-badge bxw-badge-info', text: b.status || 'sent' })]),
+                                el('td', {}, [el('span', { class: 'bxw-badge bxw-badge-info', text: b.status === 'sending' ? 'Enviando' : 'Enviada' })]),
                                 el('td', { text: (b.sent_count || 0) + ' / ' + (b.read_count || 0) + ' / ' + (b.failed_count || 0) }),
                                 el('td', {}, [el('button', {
-                                    type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Delete',
+                                    type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Excluir',
                                     onclick: function () {
-                                        if (!window.confirm('Excluir esta campanha?')) return;
+                                        if (!window.confirm('Deseja excluir esta campanha do histórico?')) return;
                                         ajax('bxw_portal_broadcast_delete', { broadcast_id: b.id }).then(loadAll).catch(function (e) { setFeedback(null, e.message, 'err'); });
                                     }
                                 })])
@@ -1228,69 +1334,75 @@
         }
 
         function openNewTemplateModal() {
-            var nInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'ex.: boas_vindas_oferta' });
-            var cSel = el('select', { class: 'bxw-select' }, [el('option', { value: 'UTILITY', text: 'Utility' }), el('option', { value: 'MARKETING', text: 'Marketing' }), el('option', { value: 'AUTHENTICATION', text: 'Authentication' })]);
+            var nInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Ex.: aviso_promocao' });
+            var cSel = el('select', { class: 'bxw-select' }, [
+                el('option', { value: 'UTILITY', text: 'Aviso / Utilidade' }),
+                el('option', { value: 'MARKETING', text: 'Promoção / Novidade' }),
+                el('option', { value: 'AUTHENTICATION', text: 'Código de verificação' })
+            ]);
             var lInp = el('input', { type: 'text', class: 'bxw-input', value: 'pt_BR' });
-            var bInp = el('textarea', { class: 'bxw-textarea', rows: '4', placeholder: 'Olá {{1}}, temos uma novidade!' });
+            var bInp = el('textarea', { class: 'bxw-textarea', rows: '4', placeholder: 'Olá {{1}}, temos uma novidade especial para você!' });
             var fInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Rodapé opcional' });
-            var saveBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Save Draft' });
+            var saveBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Salvar rascunho' });
             saveBtn.onclick = function () {
                 setBtnLoading(saveBtn, true);
                 ajax('bxw_portal_template_create', { name: nInp.value.trim(), category: cSel.value, language: lInp.value.trim(), body_text: bInp.value.trim(), footer_text: fInp.value.trim() }).then(function () {
-                    closeModal(); setFeedback(null, 'Rascunho de template criado!', 'ok'); loadAll();
-                }).catch(function (e) { setBtnLoading(saveBtn, false, 'Save Draft'); setFeedback(null, e.message, 'err'); });
+                    closeModal(); setFeedback(null, 'Rascunho de modelo salvo!', 'ok'); loadAll();
+                }).catch(function (e) { setBtnLoading(saveBtn, false, 'Salvar rascunho'); setFeedback(null, e.message, 'err'); });
             };
             openModal({
-                title: 'New Template Draft',
+                title: 'Novo rascunho de modelo',
                 body: el('div', {}, [
-                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Name (lowercase_underscore)' }), nInp]),
-                    el('div', { class: 'bxw-form-grid' }, [el('div', { class: 'bxw-field' }, [el('label', { text: 'Category' }), cSel]), el('div', { class: 'bxw-field' }, [el('label', { text: 'Language' }), lInp])]),
-                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Body Text' }), bInp]),
-                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Footer (optional)' }), fInp])
+                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Nome do modelo (sem espaços)' }), nInp]),
+                    el('div', { class: 'bxw-form-grid' }, [el('div', { class: 'bxw-field' }, [el('label', { text: 'Tipo' }), cSel]), el('div', { class: 'bxw-field' }, [el('label', { text: 'Idioma' }), lInp])]),
+                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Texto da mensagem' }), bInp]),
+                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Rodapé (opcional)' }), fInp])
                 ]),
-                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancel', onclick: closeModal }), saveBtn]
+                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancelar', onclick: closeModal }), saveBtn]
             });
         }
 
         sendBtn.onclick = function () {
             var val = tplSel.value || '';
             var parts = val.split('|');
-            if (!parts[0]) { setFeedback(null, 'Selecione um template aprovado.', 'err'); return; }
+            if (!parts[0]) { setFeedback(null, 'Escolha um modelo aprovado primeiro.', 'err'); return; }
             setBtnLoading(sendBtn, true);
             ajax('bxw_portal_broadcast_send', { name: nameInp.value.trim(), template_name: parts[0], template_language: parts[1] || 'pt_BR', phones: phonesInp.value }).then(function (d) {
-                nameInp.value = ''; phonesInp.value = '';
-                setFeedback(null, 'Campanha iniciada para ' + (d.total_recipients || 0) + ' destinatários!', 'ok');
+                nameInp.value = ''; phonesInp.value = ''; audienceSel.value = 'manual'; tagPickSel.style.display = 'none';
+                setFeedback(null, 'Campanha iniciada para ' + (d.total_recipients || 0) + ' contatos!', 'ok');
                 loadAll();
-            }).catch(function (e) { setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(sendBtn, false, 'Launch Broadcast'); });
+            }).catch(function (e) { setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(sendBtn, false, 'Enviar campanha'); });
         };
 
         var syncBtn = el('button', {
-            type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Sync from Meta',
+            type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Atualizar modelos',
             onclick: function () {
                 setBtnLoading(syncBtn, true);
                 ajax('bxw_portal_template_sync', {}).then(function (d) {
-                    setFeedback(null, 'Sincronizados ' + (d.total || 0) + ' templates da Meta!', 'ok');
+                    setFeedback(null, (d.total || 0) + ' modelos atualizados do WhatsApp!', 'ok');
                     loadAll();
-                }).catch(function (e) { setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(syncBtn, false, 'Sync from Meta'); });
+                }).catch(function (e) { setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(syncBtn, false, 'Atualizar modelos'); });
             }
         });
 
         clear(mount);
-        mount.appendChild(el('h3', { text: 'Broadcasts & Meta Templates' }));
+        mount.appendChild(el('h3', { text: 'Campanhas e modelos prontos' }));
         mount.appendChild(el('div', { class: 'bxw-subcard' }, [
-            el('h4', { text: 'New Broadcast Campaign' }),
+            el('h4', { text: 'Criar nova campanha' }),
             el('div', { class: 'bxw-form-grid' }, [
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Campaign Name' }), nameInp]),
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Approved Template' }), tplSel])
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Nome da campanha' }), nameInp]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Modelo aprovado' }), tplSel]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Quem vai receber' }), audienceSel])
             ]),
-            el('div', { class: 'bxw-field' }, [el('label', { text: 'Phones (1 per line, with country code)' }), phonesInp]),
+            el('div', { class: 'bxw-field' }, [tagPickSel]),
+            el('div', { class: 'bxw-field' }, [el('label', { text: 'Números de telefone (1 por linha)' }), phonesInp]),
             sendBtn
         ]));
-        mount.appendChild(el('div', { class: 'bxw-subcard' }, [el('h4', { text: 'Campaign History' }), bcWrap]));
+        mount.appendChild(el('div', { class: 'bxw-subcard' }, [el('h4', { text: 'Campanhas enviadas' }), bcWrap]));
         mount.appendChild(el('div', { class: 'bxw-subcard' }, [
             el('div', { class: 'bxw-section-head', style: 'margin-bottom:6px' }, [
-                el('h4', { text: 'WhatsApp Templates' }),
-                el('div', { class: 'bxw-actions-row' }, [syncBtn, el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp bxw-btn-sm', text: '+ New Template', onclick: openNewTemplateModal })])
+                el('h4', { text: 'Modelos de mensagem' }),
+                el('div', { class: 'bxw-actions-row' }, [syncBtn, el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp bxw-btn-sm', text: '+ Novo modelo', onclick: openNewTemplateModal })])
             ]),
             tplWrap
         ]));
@@ -1298,25 +1410,25 @@
     }
 
     /* =====================================================================
-     * 6. AUTOMATIONS (Full CRUD: Create, Edit, Toggle, Delete)
+     * 6. AUTOMAÇÕES (Respostas automáticas 24h)
      * ===================================================================== */
     function renderAutomations() {
         var listWrap = el('div', { class: 'bxw-table-wrap' });
 
         function openAutoModal(auto) {
             var isEdit = Boolean(auto && auto.id);
-            var nInp = el('input', { type: 'text', class: 'bxw-input', value: isEdit ? (auto.name || '') : '', placeholder: 'Ex.: Boas-vindas' });
+            var nInp = el('input', { type: 'text', class: 'bxw-input', value: isEdit ? (auto.name || '') : '', placeholder: 'Ex.: Mensagem de boas-vindas' });
             var tSel = el('select', { class: 'bxw-select' }, [
-                el('option', { value: 'keyword', selected: !isEdit || auto.trigger_type === 'keyword', text: 'Keyword' }),
-                el('option', { value: 'first_message', selected: isEdit && auto.trigger_type === 'first_message', text: 'First Message' }),
-                el('option', { value: 'any_message', selected: isEdit && auto.trigger_type === 'any_message', text: 'Any Message' })
+                el('option', { value: 'keyword', selected: !isEdit || auto.trigger_type === 'keyword', text: 'Quando o cliente digitar uma palavra' }),
+                el('option', { value: 'first_message', selected: isEdit && auto.trigger_type === 'first_message', text: 'Na primeira mensagem do cliente' }),
+                el('option', { value: 'any_message', selected: isEdit && auto.trigger_type === 'any_message', text: 'Em qualquer mensagem' })
             ]);
             var kVal = isEdit && auto.trigger_config && Array.isArray(auto.trigger_config.keywords) ? auto.trigger_config.keywords.join(', ') : '';
-            var kInp = el('input', { type: 'text', class: 'bxw-input', value: kVal, placeholder: 'Ex.: preço, catálogo' });
-            var rInp = el('textarea', { class: 'bxw-textarea', rows: '4', placeholder: 'Mensagem automática de resposta...' });
+            var kInp = el('input', { type: 'text', class: 'bxw-input', value: kVal, placeholder: 'Ex.: preço, horário, entrega' });
+            var rInp = el('textarea', { class: 'bxw-textarea', rows: '4', placeholder: 'Escreva a resposta que será enviada automaticamente...' });
             if (isEdit && auto.reply_text) rInp.value = auto.reply_text;
             var activeChk = el('input', { type: 'checkbox', checked: !isEdit || Boolean(auto.is_active) });
-            var saveBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: isEdit ? 'Save Changes' : 'Create Automation' });
+            var saveBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: isEdit ? 'Salvar alterações' : 'Criar automação' });
 
             saveBtn.onclick = function () {
                 var payload = {
@@ -1330,20 +1442,20 @@
                 setBtnLoading(saveBtn, true);
                 ajax(isEdit ? 'bxw_portal_auto_update' : 'bxw_portal_auto_create', payload).then(function () {
                     closeModal(); setFeedback(null, isEdit ? 'Automação atualizada!' : 'Automação criada!', 'ok'); load();
-                }).catch(function (e) { setBtnLoading(saveBtn, false, isEdit ? 'Save Changes' : 'Create Automation'); setFeedback(null, e.message, 'err'); });
+                }).catch(function (e) { setBtnLoading(saveBtn, false, isEdit ? 'Salvar alterações' : 'Criar automação'); setFeedback(null, e.message, 'err'); });
             };
             openModal({
-                title: isEdit ? 'Edit Automation' : 'New Automation',
+                title: isEdit ? 'Editar automação' : 'Nova automação',
                 body: el('div', {}, [
-                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Name*' }), nInp]),
+                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Nome*' }), nInp]),
                     el('div', { class: 'bxw-form-grid' }, [
-                        el('div', { class: 'bxw-field' }, [el('label', { text: 'Trigger' }), tSel]),
-                        el('div', { class: 'bxw-field' }, [el('label', { text: 'Keyword(s) comma-separated' }), kInp])
+                        el('div', { class: 'bxw-field' }, [el('label', { text: 'Quando disparar' }), tSel]),
+                        el('div', { class: 'bxw-field' }, [el('label', { text: 'Palavras (separadas por vírgula)' }), kInp])
                     ]),
-                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Reply Message*' }), rInp]),
-                    el('label', { class: 'bxw-checkbox-row' }, [activeChk, 'Active immediately'])
+                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Mensagem de resposta*' }), rInp]),
+                    el('label', { class: 'bxw-checkbox-row' }, [activeChk, 'Deixar ligada imediatamente'])
                 ]),
-                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancel', onclick: closeModal }), saveBtn]
+                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancelar', onclick: closeModal }), saveBtn]
             });
         }
 
@@ -1357,24 +1469,24 @@
                     return;
                 }
                 listWrap.appendChild(el('table', { class: 'bxw-table' }, [
-                    el('thead', {}, [el('tr', {}, [el('th', { text: 'Name' }), el('th', { text: 'Trigger' }), el('th', { text: 'Reply Preview' }), el('th', { text: 'Status' }), el('th', { text: 'Actions' })])]),
+                    el('thead', {}, [el('tr', {}, [el('th', { text: 'Nome' }), el('th', { text: 'Quando dispara' }), el('th', { text: 'Resposta' }), el('th', { text: 'Situação' }), el('th', { text: 'Ações' })])]),
                     el('tbody', {}, items.map(function (a) {
                         var kws = a.trigger_config && Array.isArray(a.trigger_config.keywords) ? (' (' + a.trigger_config.keywords.join(', ') + ')') : '';
                         return el('tr', {}, [
                             el('td', {}, [el('strong', { text: a.name })]),
-                            el('td', { text: (a.trigger_type || 'keyword') + kws }),
+                            el('td', { text: triggerLabel(a.trigger_type) + kws }),
                             el('td', { text: (a.reply_text || '-').slice(0, 55) }),
-                            el('td', {}, [el('span', { class: 'bxw-badge ' + (a.is_active ? 'bxw-badge-ok' : 'bxw-badge-warn'), text: a.is_active ? 'Active' : 'Paused' })]),
+                            el('td', {}, [el('span', { class: 'bxw-badge ' + (a.is_active ? 'bxw-badge-ok' : 'bxw-badge-warn'), text: a.is_active ? 'Ligada' : 'Pausada' })]),
                             el('td', {}, [el('div', { class: 'bxw-actions-row' }, [
-                                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Edit', onclick: function () { openAutoModal(a); } }),
+                                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Editar', onclick: function () { openAutoModal(a); } }),
                                 el('button', {
-                                    type: 'button', class: 'bxw-btn bxw-btn-ghost bxw-btn-sm', text: a.is_active ? 'Pause' : 'Activate',
+                                    type: 'button', class: 'bxw-btn bxw-btn-ghost bxw-btn-sm', text: a.is_active ? 'Pausar' : 'Ligar',
                                     onclick: function () { ajax('bxw_portal_auto_toggle', { automation_id: a.id, is_active: a.is_active ? '0' : '1' }).then(load); }
                                 }),
                                 el('button', {
-                                    type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Delete',
+                                    type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Excluir',
                                     onclick: function () {
-                                        if (!window.confirm('Excluir esta automação?')) return;
+                                        if (!window.confirm('Deseja excluir esta automação?')) return;
                                         ajax('bxw_portal_auto_delete', { automation_id: a.id }).then(load);
                                     }
                                 })
@@ -1387,56 +1499,56 @@
 
         clear(mount);
         mount.appendChild(el('div', { class: 'bxw-section-head' }, [
-            el('h3', { text: 'Automations (24/7)' }),
-            el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: '+ New Automation', onclick: function () { openAutoModal(null); } })
+            el('h3', { text: 'Respostas automáticas (24h)' }),
+            el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: '+ Nova automação', onclick: function () { openAutoModal(null); } })
         ]));
         mount.appendChild(listWrap);
         load();
     }
 
     /* =====================================================================
-     * 7. AI AGENTS & KNOWLEDGE BASE (Config + PDF/Word Upload + FAQ CRUD)
+     * 7. ASSISTENTE IA (Configuração + PDF/Word + Perguntas e Respostas)
      * ===================================================================== */
     function renderAi() {
-        var promptInp = el('textarea', { class: 'bxw-textarea', rows: '4', placeholder: 'Instruções do seu agente Gemini...' });
+        var promptInp = el('textarea', { class: 'bxw-textarea', rows: '4', placeholder: 'Explique como o assistente deve falar com seus clientes, horários de atendimento, entregas e formas de pagamento...' });
         var autoChk = el('input', { type: 'checkbox' });
         var maxInp = el('input', { type: 'number', min: '1', max: '100', class: 'bxw-input', style: 'max-width:110px', value: '10' });
-        var saveAiBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Save AI Settings' });
+        var saveAiBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Salvar orientações' });
 
-        var docTitle = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Título opcional' });
+        var docTitle = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Ex.: Tabela de preços 2026' });
         var docFile = el('input', { type: 'file', class: 'bxw-input', accept: '.pdf,.docx,.txt,.md' });
-        var uploadBtn = el('button', { type: 'button', class: 'bxw-btn', text: 'Upload & Index in Gemini' });
+        var uploadBtn = el('button', { type: 'button', class: 'bxw-btn', text: 'Enviar arquivo' });
 
         var kbListWrap = el('div');
 
         function openFaqModal(doc) {
             var isEdit = Boolean(doc && doc.id);
-            var tInp = el('input', { type: 'text', class: 'bxw-input', value: isEdit ? (doc.title || '') : '', placeholder: 'Pergunta ou título' });
-            var cInp = el('textarea', { class: 'bxw-textarea', rows: '4', placeholder: 'Resposta completa para a IA usar...' });
+            var tInp = el('input', { type: 'text', class: 'bxw-input', value: isEdit ? (doc.title || '') : '', placeholder: 'Ex.: Qual o prazo de entrega?' });
+            var cInp = el('textarea', { class: 'bxw-textarea', rows: '4', placeholder: 'Escreva a resposta completa...' });
             if (isEdit && doc.content) cInp.value = doc.content;
-            var sBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: isEdit ? 'Save FAQ' : 'Add FAQ' });
+            var sBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: isEdit ? 'Salvar alterações' : 'Adicionar resposta' });
             sBtn.onclick = function () {
                 var p = { title: tInp.value.trim(), content: cInp.value.trim() };
                 if (isEdit) p.doc_id = doc.id;
                 setBtnLoading(sBtn, true);
                 ajax(isEdit ? 'bxw_portal_kb_update' : 'bxw_portal_kb_save', p).then(function () {
-                    closeModal(); setFeedback(null, 'Base de conhecimento atualizada!', 'ok'); loadKb();
-                }).catch(function (e) { setBtnLoading(sBtn, false, isEdit ? 'Save FAQ' : 'Add FAQ'); setFeedback(null, e.message, 'err'); });
+                    closeModal(); setFeedback(null, 'Conhecimento atualizado!', 'ok'); loadKb();
+                }).catch(function (e) { setBtnLoading(sBtn, false, isEdit ? 'Salvar alterações' : 'Adicionar resposta'); setFeedback(null, e.message, 'err'); });
             };
             openModal({
-                title: isEdit ? 'Edit Knowledge Entry' : 'Add Knowledge FAQ',
-                body: el('div', {}, [el('div', { class: 'bxw-field' }, [el('label', { text: 'Question / Title*' }), tInp]), el('div', { class: 'bxw-field' }, [el('label', { text: 'Answer / Content*' }), cInp])]),
-                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancel', onclick: closeModal }), sBtn]
+                title: isEdit ? 'Editar pergunta e resposta' : 'Nova pergunta e resposta',
+                body: el('div', {}, [el('div', { class: 'bxw-field' }, [el('label', { text: 'Pergunta ou assunto*' }), tInp]), el('div', { class: 'bxw-field' }, [el('label', { text: 'Resposta*' }), cInp])]),
+                footer: [el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Cancelar', onclick: closeModal }), sBtn]
             });
         }
 
         function loadKb() {
-            showLoading(kbListWrap, 'Carregando base de conhecimento...');
+            showLoading(kbListWrap, 'Carregando informações...');
             ajax('bxw_portal_kb_list', {}).then(function (d) {
                 var docs = d.documents || [];
                 clear(kbListWrap);
                 if (!docs.length) {
-                    kbListWrap.appendChild(el('p', { class: 'bxw-muted', text: 'Nenhum documento ou FAQ cadastrado.' }));
+                    kbListWrap.appendChild(el('p', { class: 'bxw-muted', text: 'Nenhum arquivo ou pergunta cadastrada ainda.' }));
                     return;
                 }
                 docs.forEach(function (doc) {
@@ -1446,11 +1558,11 @@
                             el('div', { class: 'bxw-muted', text: (doc.content || '').slice(0, 110) })
                         ]),
                         el('div', { class: 'bxw-actions-row' }, [
-                            el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Edit', onclick: function () { openFaqModal(doc); } }),
+                            el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Editar', onclick: function () { openFaqModal(doc); } }),
                             el('button', {
-                                type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Delete',
+                                type: 'button', class: 'bxw-btn bxw-btn-danger bxw-btn-sm', text: 'Excluir',
                                 onclick: function () {
-                                    if (!window.confirm('Excluir este documento da base IA?')) return;
+                                    if (!window.confirm('Deseja excluir esta informação do assistente?')) return;
                                     ajax('bxw_portal_kb_delete', { doc_id: doc.id }).then(loadKb);
                                 }
                             })
@@ -1463,57 +1575,58 @@
         saveAiBtn.onclick = function () {
             setBtnLoading(saveAiBtn, true);
             ajax('bxw_portal_ai_save', { system_prompt: promptInp.value, auto_reply_enabled: autoChk.checked ? '1' : '0', auto_reply_max_per_conversation: maxInp.value })
-                .then(function () { setFeedback(null, 'Configuração de IA salva!', 'ok'); })
+                .then(function () { setFeedback(null, 'Orientações do assistente salvas!', 'ok'); })
                 .catch(function (e) { setFeedback(null, e.message, 'err'); })
-                .finally(function () { setBtnLoading(saveAiBtn, false, 'Save AI Settings'); });
+                .finally(function () { setBtnLoading(saveAiBtn, false, 'Salvar orientações'); });
         };
 
         uploadBtn.onclick = function () {
-            if (!docFile.files || !docFile.files[0]) { setFeedback(null, 'Selecione um arquivo PDF, Word (.docx), TXT ou MD.', 'err'); return; }
+            if (!docFile.files || !docFile.files[0]) { setFeedback(null, 'Escolha um arquivo PDF, Word (.docx) ou texto.', 'err'); return; }
             var fd = new FormData();
             fd.append('file', docFile.files[0]);
             fd.append('title', docTitle.value.trim());
             setBtnLoading(uploadBtn, true);
             ajaxUpload('bxw_portal_kb_upload', fd).then(function () {
                 docFile.value = ''; docTitle.value = '';
-                setFeedback(null, 'Documento indexado no Gemini com sucesso!', 'ok');
+                setFeedback(null, 'Arquivo enviado e adicionado ao assistente!', 'ok');
                 loadKb();
-            }).catch(function (e) { setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(uploadBtn, false, 'Upload & Index in Gemini'); });
+            }).catch(function (e) { setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(uploadBtn, false, 'Enviar arquivo'); });
         };
 
         clear(mount);
-        mount.appendChild(el('h3', { text: 'AI Agents (Gemini) & Knowledge Base' }));
+        mount.appendChild(el('h3', { text: 'Seu Assistente Virtual (IA)' }));
         mount.appendChild(el('div', { class: 'bxw-subcard' }, [
-            el('h4', { text: 'Agent Configuration' }),
-            el('div', { class: 'bxw-field' }, [el('label', { text: 'System Prompt' }), promptInp]),
+            el('h4', { text: 'Como o assistente deve atender' }),
+            el('div', { class: 'bxw-field' }, [el('label', { text: 'Orientações para o assistente' }), promptInp]),
             el('div', { class: 'bxw-actions-row' }, [
-                el('label', { class: 'bxw-checkbox-row' }, [autoChk, 'Auto-reply enabled']),
-                el('label', { class: 'bxw-checkbox-row' }, ['Max replies/thread:', maxInp]),
+                el('label', { class: 'bxw-checkbox-row' }, [autoChk, 'Responder clientes automaticamente']),
+                el('label', { class: 'bxw-checkbox-row' }, ['Máximo por conversa:', maxInp]),
                 saveAiBtn
             ])
         ]));
         mount.appendChild(el('div', { class: 'bxw-subcard' }, [
-            el('h4', { text: 'Upload PDF / Word (.docx) / TXT to Gemini' }),
+            el('h4', { text: 'Enviar arquivos (PDF, Word ou texto)' }),
+            el('p', { class: 'bxw-muted', text: 'Envie seu catálogo, regras ou perguntas frequentes para o assistente aprender automaticamente.' }),
             el('div', { class: 'bxw-form-grid' }, [
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'Title (optional)' }), docTitle]),
-                el('div', { class: 'bxw-field' }, [el('label', { text: 'File (.pdf, .docx, .txt, .md — max 10 MB)' }), docFile])
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Nome do arquivo (opcional)' }), docTitle]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Arquivo (até 10 MB)' }), docFile])
             ]),
             uploadBtn
         ]));
         mount.appendChild(el('div', { class: 'bxw-subcard' }, [
             el('div', { class: 'bxw-section-head', style: 'margin-bottom:6px' }, [
-                el('h4', { text: 'Knowledge Base & FAQs' }),
-                el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp bxw-btn-sm', text: '+ Add FAQ', onclick: function () { openFaqModal(null); } })
+                el('h4', { text: 'Perguntas e arquivos salvos' }),
+                el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp bxw-btn-sm', text: '+ Adicionar pergunta', onclick: function () { openFaqModal(null); } })
             ]),
             kbListWrap
         ]));
         mount.appendChild(el('div', { class: 'bxw-subcard' }, [
-            el('h4', { text: 'Buy Extra AI Reply Packs (Mercado Pago)' }),
+            el('h4', { text: 'Comprar mais respostas automáticas (Mercado Pago)' }),
             el('div', { class: 'bxw-actions-row' }, [
-                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-mp-checkout', 'data-item-type': 'ai_pack', 'data-credits': '1000', text: '+1.000 AI — R$ 39' }),
-                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-mp-checkout', 'data-item-type': 'ai_pack', 'data-credits': '2000', text: '+2.000 AI — R$ 69' }),
-                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-mp-checkout', 'data-item-type': 'ai_pack', 'data-credits': '3000', text: '+3.000 AI — R$ 99' }),
-                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-mp-checkout', 'data-item-type': 'ai_pack', 'data-credits': '10000', text: '+10.000 AI — R$ 249' })
+                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-mp-checkout', 'data-item-type': 'ai_pack', 'data-credits': '1000', text: '+1.000 respostas — R$ 39' }),
+                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-mp-checkout', 'data-item-type': 'ai_pack', 'data-credits': '2000', text: '+2.000 respostas — R$ 69' }),
+                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-mp-checkout', 'data-item-type': 'ai_pack', 'data-credits': '3000', text: '+3.000 respostas — R$ 99' }),
+                el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-mp-checkout', 'data-item-type': 'ai_pack', 'data-credits': '10000', text: '+10.000 respostas — R$ 249' })
             ])
         ]));
 
@@ -1526,7 +1639,7 @@
     }
 
     /* =====================================================================
-     * 8. SETTINGS (Strict WhatsApp Connected vs Disconnected toggle!)
+     * 8. CONFIGURAÇÕES (Toggle estrito Conectado/Desconectado + Auto-refresh)
      * ===================================================================== */
     function renderSettings() {
         function load() {
@@ -1538,116 +1651,105 @@
                 updateHeroWaBadge(connected);
                 clear(mount);
 
-                mount.appendChild(el('h3', { text: 'Settings & WhatsApp Connection' }));
+                mount.appendChild(el('h3', { text: 'Configurações' }));
 
-                // REQUIREMENT #6: When connected, HIDE ALL connection forms and show Disconnect ONLY!
                 if (connected) {
-                    var discBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-danger', text: 'Disconnect WhatsApp' });
+                    var discBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-danger', text: 'Desconectar WhatsApp' });
                     discBtn.onclick = function () {
-                        if (!window.confirm('Tem certeza que deseja desconectar este número do WhatsApp?')) return;
+                        if (!window.confirm('Tem certeza que deseja desconectar este número?')) return;
                         setBtnLoading(discBtn, true);
                         ajax('bxw_portal_wa_disconnect', {}).then(function () {
                             setFeedback(null, 'WhatsApp desconectado.', 'ok');
                             load();
-                        }).catch(function (e) { setBtnLoading(discBtn, false, 'Disconnect WhatsApp'); setFeedback(null, e.message, 'err'); });
+                        }).catch(function (e) { setBtnLoading(discBtn, false, 'Desconectar WhatsApp'); setFeedback(null, e.message, 'err'); });
                     };
                     mount.appendChild(el('div', { class: 'bxw-subcard' }, [
                         el('div', { class: 'bxw-section-head' }, [
                             el('div', {}, [
-                                el('h4', { text: 'WhatsApp Business Connected' }),
-                                el('span', { class: 'bxw-badge bxw-badge-ok', text: 'Connected' })
+                                el('h4', { text: 'WhatsApp conectado' }),
+                                el('span', { class: 'bxw-badge bxw-badge-ok', text: 'Ativo' })
                             ]),
                             discBtn
                         ]),
-                        el('p', { text: 'Business Name: ' + (wa.verified_name || '—') }),
-                        el('p', { text: 'Phone Number: ' + (wa.display_phone_number || '—') }),
-                        el('p', { class: 'bxw-muted', text: 'Phone Number ID: ' + (wa.phone_number_id || '—') + ' • Method: ' + (wa.connection_method || 'cloud_api') })
+                        el('p', { text: 'Empresa: ' + (wa.verified_name || '—') }),
+                        el('p', { text: 'Número: ' + (wa.display_phone_number || '—') })
                     ]));
                 } else {
-                    var pidInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Ex.: 123456789012345' });
-                    var wabaInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Ex.: 987654321098765' });
-                    var tokInp = el('input', { type: 'password', class: 'bxw-input', placeholder: 'EAA...' });
-                    var connBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Verify & Connect WhatsApp' });
+                    var pidInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Cole o código do número da Meta' });
+                    var wabaInp = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Cole o código da conta comercial da Meta' });
+                    var tokInp = el('input', { type: 'password', class: 'bxw-input', placeholder: 'Cole a chave de acesso da Meta' });
+                    var connBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-whatsapp', text: 'Conectar meu número' });
                     connBtn.onclick = function () {
                         setBtnLoading(connBtn, true);
                         ajax('bxw_portal_wa_direct', { phone_number_id: pidInp.value.trim(), waba_id: wabaInp.value.trim(), access_token: tokInp.value.trim() }).then(function () {
                             setFeedback(null, 'WhatsApp conectado com sucesso!', 'ok');
                             load();
-                        }).catch(function (e) { setBtnLoading(connBtn, false, 'Verify & Connect WhatsApp'); setFeedback(null, e.message, 'err'); });
+                        }).catch(function (e) { setBtnLoading(connBtn, false, 'Conectar meu número'); setFeedback(null, e.message, 'err'); });
                     };
-                    var embBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Open Meta Embedded Signup Popup' });
+                    var embBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Conectar com minha conta Facebook' });
                     embBtn.onclick = function () {
                         setBtnLoading(embBtn, true);
                         ajax('bxw_portal_wa_embedded', { context: root.getAttribute('data-bxw-context') || 'my_account' }).then(function (r) {
-                            if (r.signup_url) window.open(r.signup_url, 'watbot_meta_signup', 'width=640,height=760,scrollbars=yes');
-                        }).catch(function (e) { setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(embBtn, false, 'Open Meta Embedded Signup Popup'); });
+                            if (r.signup_url) {
+                                window.open(r.signup_url, 'watbot_meta_signup', 'width=640,height=760,scrollbars=yes');
+                                window.addEventListener('focus', function onFocus() {
+                                    window.removeEventListener('focus', onFocus);
+                                    window.setTimeout(load, 1500);
+                                });
+                            }
+                        }).catch(function (e) { setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(embBtn, false, 'Conectar com minha conta Facebook'); });
                     };
 
                     mount.appendChild(el('div', { class: 'bxw-subcard' }, [
-                        el('h4', { text: 'Option 1 (Recommended — Full Privacy): Direct Cloud API' }),
-                        el('p', { class: 'bxw-muted', text: 'Zero Facebook popup or shared number dropdown. Numbers are locked exclusively to your workspace.' }),
+                        el('h4', { text: 'Opção 1 (Mais privada): Conectar com dados da sua conta Meta' }),
+                        el('p', { class: 'bxw-muted', text: 'Ideal para quem já tem o WhatsApp Business configurado. Seu número fica exclusivo da sua loja.' }),
                         el('div', { class: 'bxw-form-grid' }, [
-                            el('div', { class: 'bxw-field' }, [el('label', { text: 'Phone Number ID (Meta)' }), pidInp]),
-                            el('div', { class: 'bxw-field' }, [el('label', { text: 'WABA ID (Meta)' }), wabaInp]),
-                            el('div', { class: 'bxw-field' }, [el('label', { text: 'Permanent Access Token' }), tokInp])
+                            el('div', { class: 'bxw-field' }, [el('label', { text: 'Código do número (Meta)' }), pidInp]),
+                            el('div', { class: 'bxw-field' }, [el('label', { text: 'Código da conta comercial (Meta)' }), wabaInp]),
+                            el('div', { class: 'bxw-field' }, [el('label', { text: 'Chave de acesso permanente' }), tokInp])
                         ]),
                         connBtn
                     ]));
                     mount.appendChild(el('div', { class: 'bxw-subcard' }, [
-                        el('h4', { text: 'Option 2: Meta Embedded Signup' }),
-                        el('p', { class: 'bxw-muted', text: 'Opens Meta\'s popup displaying only the logged-in user\'s own Facebook WABA numbers.' }),
+                        el('h4', { text: 'Opção 2 (Passo a passo): Conectar pelo Facebook' }),
+                        el('p', { class: 'bxw-muted', text: 'Abre uma janela segura da Meta para escolher ou cadastrar seu número.' }),
                         embBtn
                     ]));
                 }
 
-                // Workspace Profile Settings
                 var nameInp = el('input', { type: 'text', class: 'bxw-input', value: acct.name || '' });
                 var localeSel = el('select', { class: 'bxw-select' }, [
                     el('option', { value: 'pt', selected: (acct.locale || 'pt') === 'pt', text: 'Português (BR)' }),
-                    el('option', { value: 'en', selected: acct.locale === 'en', text: 'English' }),
-                    el('option', { value: 'es', selected: acct.locale === 'es', text: 'Español' })
+                    el('option', { value: 'en', selected: acct.locale === 'en', text: 'Inglês' }),
+                    el('option', { value: 'es', selected: acct.locale === 'es', text: 'Espanhol' })
                 ]);
                 var mirrorChk = el('input', { type: 'checkbox', checked: d.mirror_inbound_media !== false });
-                var saveBtn = el('button', { type: 'button', class: 'bxw-btn', text: 'Save Workspace Settings' });
+                var saveBtn = el('button', { type: 'button', class: 'bxw-btn', text: 'Salvar dados' });
                 saveBtn.onclick = function () {
                     setBtnLoading(saveBtn, true);
                     ajax('bxw_portal_settings_save', { name: nameInp.value.trim(), locale: localeSel.value, mirror_inbound_media: mirrorChk.checked ? '1' : '0' })
                         .then(function () { setFeedback(null, 'Configurações salvas!', 'ok'); })
                         .catch(function (e) { setFeedback(null, e.message, 'err'); })
-                        .finally(function () { setBtnLoading(saveBtn, false, 'Save Workspace Settings'); });
+                        .finally(function () { setBtnLoading(saveBtn, false, 'Salvar dados'); });
                 };
 
                 mount.appendChild(el('div', { class: 'bxw-subcard' }, [
-                    el('h4', { text: 'Workspace Profile' }),
+                    el('h4', { text: 'Dados da sua loja' }),
                     el('div', { class: 'bxw-form-grid' }, [
-                        el('div', { class: 'bxw-field' }, [el('label', { text: 'Business / Workspace Name' }), nameInp]),
-                        el('div', { class: 'bxw-field' }, [el('label', { text: 'Language' }), localeSel])
+                        el('div', { class: 'bxw-field' }, [el('label', { text: 'Nome da empresa ou loja' }), nameInp]),
+                        el('div', { class: 'bxw-field' }, [el('label', { text: 'Idioma' }), localeSel])
                     ]),
                     el('div', { class: 'bxw-actions-row' }, [
-                        el('label', { class: 'bxw-checkbox-row' }, [mirrorChk, 'Mirror inbound media (preserve attachments >30d)']),
+                        el('label', { class: 'bxw-checkbox-row' }, [mirrorChk, 'Guardar fotos e áudios recebidos por mais de 30 dias']),
                         saveBtn
                     ])
                 ]));
 
-                // Subscription & Data Export
                 mount.appendChild(el('div', { class: 'bxw-subcard' }, [
-                    el('h4', { text: 'Subscription & Data Ownership' }),
-                    el('p', { text: 'Plan: Founder\'s Plan • Status: ' + (acct.partner_status || 'active') + ' • Expires: ' + (cfg.subExpiresAt || '—') }),
-                    el('p', { class: 'bxw-muted', text: 'AI Quota: ' + (acct.ai_monthly_replies_used || 0) + ' / ' + (acct.ai_monthly_reply_limit || 1000) + ' (+' + (acct.ai_extra_credits || 0) + ' extra)' }),
-                    el('button', {
-                        type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Export All Workspace Data (JSON)',
-                        onclick: function (e) {
-                            var b = e.currentTarget;
-                            setBtnLoading(b, true);
-                            ajax('bxw_portal_export', {}).then(function (data) {
-                                var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-                                var url = URL.createObjectURL(blob);
-                                var a = document.createElement('a');
-                                a.href = url; a.download = 'watbot-workspace-export.json'; a.click();
-                                URL.revokeObjectURL(url);
-                            }).catch(function (err) { setFeedback(null, err.message, 'err'); }).finally(function () { setBtnLoading(b, false, 'Export All Workspace Data (JSON)'); });
-                        }
-                    })
+                    el('h4', { text: 'Assinatura e seus dados' }),
+                    el('p', { text: 'Plano mensal ativo • Válido até: ' + (cfg.subExpiresAt || '—') }),
+                    el('p', { class: 'bxw-muted', text: 'Respostas da IA usadas: ' + (acct.ai_monthly_replies_used || 0) + ' de ' + (acct.ai_monthly_reply_limit || 1000) + ' (+' + (acct.ai_extra_credits || 0) + ' extras)' }),
+                    el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Baixar cópia dos meus dados', onclick: function (e) { downloadContactsExport(e.currentTarget); } })
                 ]));
             }).catch(function (err) { clear(mount); setFeedback(null, err.message, 'err'); });
         }

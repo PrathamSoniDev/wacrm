@@ -10,6 +10,27 @@ export interface BallxStoreQueryResult {
   data: unknown
 }
 
+export interface BallxStoreContact {
+  vendor_id?: number
+  product_id?: number
+  order_id?: number
+  store_name: string
+  store_url?: string | null
+  whatsapp: string
+  has_whatsapp_pro?: boolean
+}
+
+/**
+ * Extract an explicit numeric order reference from a customer message
+ * (e.g., "pedido #12345", "pedido 12345", "order #987") for dynamic seller handoff.
+ */
+export function extractOrderId(messageText: string): string | null {
+  if (!messageText) return null
+  const match = messageText.match(/(?:pedido|order|compra)\s*#?\s*(\d{3,10})\b|#(\d{3,10})\b/i)
+  const digits = match?.[1] ?? match?.[2] ?? ''
+  return /^\d{3,10}$/.test(digits) ? digits : null
+}
+
 /**
  * Normalize phone numbers to digits-only so verified WhatsApp sender identity
  * is passed safely to BALLX's read-only Bot API.
@@ -93,14 +114,20 @@ function endpointForIntent(
  * Fetch verified read-only context from the BALLX Store API (`BALLX_BOT_API_BASE_URL`)
  * using ONLY the authenticated inbound WhatsApp sender phone (`contacts.phone`).
  *
- * Security rule: NEVER extract phone numbers from customer message text,
- * preventing prompt-injection queries against other customers' data.
+ * Security rules:
+ *   1. NEVER extract phone numbers from customer message text.
+ *   2. For merchant workspaces (`isInternalBallx !== true`), NEVER fall back to
+ *      the global `BALLX_BOT_API_KEY`; require the merchant's scoped `apiKey`!
  */
 export async function fetchBallxStoreContext(args: {
   verifiedPhone: string | null | undefined
   messageText: string
   baseUrl?: string
   apiKey?: string
+  isInternalBallx?: boolean
+  productId?: number | null
+  orderId?: string | null
+  vendorId?: number | null
 }): Promise<string | null> {
   const intent = detectBallxIntent(args.messageText)
   if (!intent) return null
@@ -110,13 +137,29 @@ export async function fetchBallxStoreContext(args: {
   )
     .trim()
     .replace(/\/+$/, '')
-  const apiKey = (args.apiKey ?? process.env.BALLX_BOT_API_KEY ?? '').trim()
+
+  // Function 1 security lock: only internal_ballx may use the global env key.
+  const allowGlobalFallback = args.isInternalBallx !== false
+  const explicitKey = (args.apiKey ?? '').trim()
+  const apiKey =
+    explicitKey ||
+    (allowGlobalFallback ? (process.env.BALLX_BOT_API_KEY ?? '').trim() : '')
   if (!baseUrl || !apiKey) return null
 
   const cleanPhone = normalizeVerifiedPhone(args.verifiedPhone)
-  const { path, requiresPhone } = endpointForIntent(intent, cleanPhone)
+  const { path: basePath, requiresPhone } = endpointForIntent(intent, cleanPhone)
   if (requiresPhone && !cleanPhone) {
     return null
+  }
+
+  let path = basePath
+  if (intent === 'store_contact') {
+    const qs = new URLSearchParams()
+    if (args.productId && args.productId > 0) qs.set('product_id', String(args.productId))
+    if (args.orderId && /^\d+$/.test(args.orderId)) qs.set('order_id', args.orderId)
+    if (args.vendorId && args.vendorId > 0) qs.set('vendor_id', String(args.vendorId))
+    const extra = qs.toString()
+    if (extra) path = `/store-contact?${extra}`
   }
 
   try {
@@ -157,6 +200,70 @@ export async function fetchBallxStoreContext(args: {
     }
   } catch (err) {
     console.warn('[ballx-store-tools] lookup failed (continuing):', err)
+    return null
+  }
+}
+
+/**
+ * Resolve the responsible Dokan seller contact & WhatsApp number for Function 2
+ * dynamic handoff inside Assistente BALLX.
+ */
+export async function fetchBallxStoreContact(args: {
+  baseUrl?: string
+  apiKey?: string
+  productId?: number | null
+  orderId?: string | null
+  vendorId?: number | null
+}): Promise<BallxStoreContact | null> {
+  const baseUrl = (
+    args.baseUrl ?? process.env.BALLX_BOT_API_BASE_URL ?? ''
+  )
+    .trim()
+    .replace(/\/+$/, '')
+  const apiKey = (args.apiKey ?? process.env.BALLX_BOT_API_KEY ?? '').trim()
+  if (!baseUrl || !apiKey) return null
+
+  const qs = new URLSearchParams()
+  if (args.productId && args.productId > 0) qs.set('product_id', String(args.productId))
+  if (args.orderId && /^\d+$/.test(args.orderId)) qs.set('order_id', args.orderId)
+  if (args.vendorId && args.vendorId > 0) qs.set('vendor_id', String(args.vendorId))
+  const query = qs.toString()
+  if (!query) return null
+
+  try {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 5_000)
+    try {
+      const stagingBasicAuth = process.env.BALLX_STAGING_BASIC_AUTH?.trim() ?? ''
+      const headers: Record<string, string> = {
+        Authorization: stagingBasicAuth
+          ? `Basic ${Buffer.from(stagingBasicAuth).toString('base64')}`
+          : `Bearer ${apiKey}`,
+        'X-Ballx-Bot-Key': apiKey,
+        Accept: 'application/json',
+      }
+      const res = await fetch(`${baseUrl}/store-contact?${query}`, {
+        method: 'GET',
+        headers,
+        signal: controller.signal,
+      })
+      if (!res.ok) return null
+      const json = (await res.json().catch(() => null)) as Partial<BallxStoreContact> | null
+      if (!json || typeof json.store_name !== 'string') return null
+      return {
+        vendor_id: typeof json.vendor_id === 'number' ? json.vendor_id : undefined,
+        product_id: typeof json.product_id === 'number' ? json.product_id : undefined,
+        order_id: typeof json.order_id === 'number' ? json.order_id : undefined,
+        store_name: json.store_name,
+        store_url: typeof json.store_url === 'string' ? json.store_url : null,
+        whatsapp: normalizeVerifiedPhone(json.whatsapp),
+        has_whatsapp_pro: Boolean(json.has_whatsapp_pro),
+      }
+    } finally {
+      clearTimeout(timer)
+    }
+  } catch (err) {
+    console.warn('[ballx-store-tools] store-contact failed:', err)
     return null
   }
 }

@@ -133,28 +133,58 @@ export async function provisionPartnerMerchant(
     .maybeSingle()
 
   if (existing) {
-    // Merge newly supplied identity metadata without overwriting unrelated keys
-    if (Object.keys(identityMeta).length > 0) {
-      const currentCfg =
-        existing.partner_config &&
-        typeof existing.partner_config === 'object' &&
-        !Array.isArray(existing.partner_config)
-          ? (existing.partner_config as Record<string, unknown>)
-          : {}
-      let changed = false
-      const mergedCfg: Record<string, unknown> = { ...currentCfg }
-      for (const [k, v] of Object.entries(identityMeta)) {
-        if (mergedCfg[k] !== v) {
-          mergedCfg[k] = v
-          changed = true
-        }
+    // Merge newly supplied identity metadata, partner_config (e.g. scoped
+    // store_bot_api_key / ballx_vendor_id), and optional plan/limit upgrades.
+    const currentCfg =
+      existing.partner_config &&
+      typeof existing.partner_config === 'object' &&
+      !Array.isArray(existing.partner_config)
+        ? (existing.partner_config as Record<string, unknown>)
+        : {}
+    const incomingCfg =
+      input.partner_config &&
+      typeof input.partner_config === 'object' &&
+      !Array.isArray(input.partner_config)
+        ? input.partner_config
+        : {}
+    const mergedCfg: Record<string, unknown> = { ...currentCfg }
+    let cfgChanged = false
+    for (const [k, v] of Object.entries({ ...incomingCfg, ...identityMeta })) {
+      if (v !== undefined && JSON.stringify(mergedCfg[k]) !== JSON.stringify(v)) {
+        mergedCfg[k] = v
+        cfgChanged = true
       }
-      if (changed) {
-        await db
-          .from('accounts')
-          .update({ partner_config: mergedCfg })
-          .eq('id', existing.id)
+    }
+
+    const updates: Record<string, unknown> = {}
+    if (cfgChanged) {
+      updates.partner_config = mergedCfg
+    }
+
+    let nextPlan = (existing.partner_plan as string | null) ?? null
+    if (typeof input.plan === 'string' && input.plan.trim() && input.plan.trim() !== nextPlan) {
+      nextPlan = input.plan.trim()
+      updates.partner_plan = nextPlan
+    }
+
+    let nextLimit = (existing.ai_monthly_reply_limit as number | null) ?? null
+    if (input.ai_monthly_reply_limit === null && nextLimit !== null) {
+      nextLimit = null
+      updates.ai_monthly_reply_limit = null
+    } else if (
+      typeof input.ai_monthly_reply_limit === 'number' &&
+      Number.isFinite(input.ai_monthly_reply_limit) &&
+      input.ai_monthly_reply_limit >= 0
+    ) {
+      const floored = Math.floor(input.ai_monthly_reply_limit)
+      if (floored !== nextLimit) {
+        nextLimit = floored
+        updates.ai_monthly_reply_limit = floored
       }
+    }
+
+    if (Object.keys(updates).length > 0) {
+      await db.from('accounts').update(updates).eq('id', existing.id)
     }
 
     return {
@@ -166,10 +196,9 @@ export async function provisionPartnerMerchant(
         external_merchant_id: externalMerchantId,
         owner_user_id: existing.owner_user_id as string,
         business_name: existing.name as string,
-        plan: (existing.partner_plan as string | null) ?? null,
+        plan: nextPlan,
         status: existing.partner_status as string,
-        ai_monthly_reply_limit:
-          (existing.ai_monthly_reply_limit as number | null) ?? null,
+        ai_monthly_reply_limit: nextLimit,
         ai_monthly_replies_used: (existing.ai_monthly_replies_used as number) ?? 0,
         ai_extra_credits: (existing.ai_extra_credits as number) ?? 0,
         locale: (existing.locale as string) ?? 'pt',

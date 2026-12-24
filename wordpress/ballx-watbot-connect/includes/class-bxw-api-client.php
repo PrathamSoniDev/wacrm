@@ -95,14 +95,13 @@ class BXW_API_Client {
 
 		if ( 200 > $status || 300 <= $status ) {
 			if ( $is_html && 404 === $status ) {
-				$msg = __( 'Endpoint não encontrado na API WatBot (HTTP 404 HTML). Confirme se a versão mais recente da API foi publicada em produção e se a URL está correta.', 'ballx-watbot-connect' );
+				$msg = __( 'Serviço temporariamente indisponível. Tente novamente em instantes ou avise o suporte.', 'ballx-watbot-connect' );
 			} elseif ( $is_html ) {
-				/* translators: %d: HTTP status code */
-				$msg = sprintf( __( 'Resposta HTML inesperada da API WatBot (HTTP %d). Verifique proxy, deploy ou URL.', 'ballx-watbot-connect' ), $status );
+				$msg = __( 'Não foi possível conectar ao servidor do WatBot agora. Tente novamente em instantes.', 'ballx-watbot-connect' );
 			} elseif ( is_array( $decoded ) && ! empty( $decoded['error'] ) ) {
 				$msg = (string) $decoded['error'];
 			} else {
-				$msg = 'HTTP ' . $status;
+				$msg = __( 'Não foi possível completar sua solicitação agora. Tente novamente.', 'ballx-watbot-connect' );
 			}
 
 			BXW_Logger::write(
@@ -129,7 +128,7 @@ class BXW_API_Client {
 		if ( $is_html ) {
 			return new WP_Error(
 				'bxw_invalid_json',
-				__( 'A API WatBot retornou HTML em vez de JSON. Verifique a URL configurada.', 'ballx-watbot-connect' ),
+				__( 'Não foi possível ler a resposta do servidor. Tente novamente em instantes.', 'ballx-watbot-connect' ),
 				[
 					'status'  => $status,
 					'is_html' => true,
@@ -703,5 +702,40 @@ class BXW_API_Client {
 			self::flush_knowledge_cache( $merchant_id );
 		}
 		return $res;
+	}
+
+	/* Universal send-by-phone hub (`ballx_whatsapp_enviar`) & billing template seeder (v6.0.0) */
+	public static function send_whatsapp_by_phone( $merchant_id, $phone, $message = '', $template = '', $language = 'pt_BR', $params = [], $metadata = [] ) {
+		$payload = [
+			'phone'    => (string) $phone,
+			'message'  => (string) $message,
+			'language' => '' !== trim( (string) $language ) ? trim( (string) $language ) : 'pt_BR',
+		];
+		if ( '' !== trim( (string) $template ) ) {
+			$payload['template'] = trim( (string) $template );
+		}
+		if ( is_array( $params ) && ! empty( $params ) ) {
+			$payload['params'] = array_map( 'strval', array_values( $params ) );
+		}
+		if ( is_array( $metadata ) && ! empty( $metadata ) ) {
+			$payload['metadata'] = $metadata;
+		}
+		return self::request(
+			'POST',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/messages/send-by-phone',
+			$payload,
+			'',
+			25
+		);
+	}
+
+	public static function seed_ballx_billing_templates( $merchant_id ) {
+		return self::request(
+			'POST',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/templates/seed-ballx',
+			[],
+			'',
+			45
+		);
 	}
 }

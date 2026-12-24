@@ -50,25 +50,43 @@ class BXW_Settings {
 			'tracking_meta_key'          => '_ballx_tracking_code',
 
 			// Plan & AI Pack Pricing (config-driven, never hardcoded in views)
-			'plan_founder_price_brl'     => '149',
-			'plan_founder_slots'         => '50',
-			'plan_full_price_brl'        => '499',
-			'plan_min_price_brl'         => '299',
-			'plan_included_ai_replies'   => '1000',
-			'pack_1000_price_brl'        => '39',
-			'pack_2000_price_brl'        => '69',
-			'pack_3000_price_brl'        => '99',
-			'pack_10000_price_brl'       => '249',
-			'max_token_discount_pct'     => '40',
-			'sell_tech_share_pct'        => '35',
-			'grace_days'                 => '5',
+			'platform_vendor_user_id'         => '2',
+			'pilot_business_enabled'          => '1',
+			'pilot_business_slots'            => '5',
+			'pilot_business_price_brl'        => '149',
+			'plan_founder_price_brl'          => '149',
+			'plan_founder_slots'              => '50',
+			'plan_full_price_brl'             => '499',
+			'plan_min_price_brl'              => '299',
+			'plan_included_ai_replies'        => '1000',
+			'plan_business_founder_price_brl' => '249',
+			'plan_business_full_price_brl'    => '599',
+			'plan_business_min_price_brl'     => '399',
+			'plan_business_ai_replies'        => '3000',
+			'pack_1000_price_brl'             => '39',
+			'pack_2000_price_brl'             => '69',
+			'pack_3000_price_brl'             => '99',
+			'pack_10000_price_brl'            => '249',
+			'max_token_discount_pct'          => '40',
+			'sell_tech_share_pct'             => '35',
+			'grace_days'                      => '5',
+			'billing_reminders_enabled'       => '1',
+			'billing_whatsapp_enabled'        => '1',
+
+			// BALLX Bot API Phase 1 (catalog/options/ready-cart)
+			'ballx_catalog_api_base_url'      => '',
+			'ballx_catalog_api_key'           => '',
 
 			// WooCommerce / Mercado Pago Product ID mappings (auto-created if 0)
-			'wc_product_id_plan'         => '0',
-			'wc_product_id_pack_1000'    => '0',
-			'wc_product_id_pack_2000'    => '0',
-			'wc_product_id_pack_3000'    => '0',
-			'wc_product_id_pack_10000'   => '0',
+			'wc_product_id_plan'              => '0',
+			'wc_product_id_plan_pro_card'     => '0',
+			'wc_product_id_plan_pro_pix'      => '0',
+			'wc_product_id_plan_business_card' => '0',
+			'wc_product_id_plan_business_pix' => '0',
+			'wc_product_id_pack_1000'         => '0',
+			'wc_product_id_pack_2000'         => '0',
+			'wc_product_id_pack_3000'         => '0',
+			'wc_product_id_pack_10000'        => '0',
 
 			// Isolated Email Sender Settings
 			'email_from_name'            => 'BALLX WatBot',
@@ -110,7 +128,7 @@ class BXW_Settings {
 		$defaults = self::get_defaults();
 		$next     = $current;
 
-		$secret_keys   = [ 'partner_api_key', 'webhook_secret', 'bot_api_key' ];
+		$secret_keys   = [ 'partner_api_key', 'webhook_secret', 'bot_api_key', 'ballx_catalog_api_key' ];
 		$toggle_keys   = [
 			'auto_register_dokan_menu',
 			'auto_register_account_menu',
@@ -122,6 +140,9 @@ class BXW_Settings {
 			'bot_mod_raffle_result',
 			'bot_mod_partners',
 			'bot_mod_store_contact',
+			'pilot_business_enabled',
+			'billing_reminders_enabled',
+			'billing_whatsapp_enabled',
 		];
 		$textarea_keys = [ 'assistant_greeting' ];
 
@@ -138,9 +159,10 @@ class BXW_Settings {
 				}
 			} elseif ( in_array( $key, $toggle_keys, true ) ) {
 				$next[ $key ] = ( '1' === $val || 1 === $val || true === $val ) ? '1' : '0';
-			} elseif ( 'api_base_url' === $key ) {
+			} elseif ( 'api_base_url' === $key || 'ballx_catalog_api_base_url' === $key ) {
 				$url          = esc_url_raw( trim( (string) $val ) );
-				$next[ $key ] = '' !== $url ? rtrim( $url, '/' ) : $defaults['api_base_url'];
+				$fallback_url = 'api_base_url' === $key ? $defaults['api_base_url'] : '';
+				$next[ $key ] = '' !== $url ? rtrim( $url, '/' ) : $fallback_url;
 			} elseif ( 'environment' === $key ) {
 				$next[ $key ] = ( 'production' === $val ) ? 'production' : 'staging';
 			} elseif ( 'log_level' === $key ) {

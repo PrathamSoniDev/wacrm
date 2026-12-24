@@ -49,15 +49,26 @@
             return bubble;
         }
 
-        function appendHandoffLink(url) {
+        function appendHandoffLink(url, storeName) {
             if (!url || !/^https:\/\/wa\.me\//.test(url)) return;
+            var label = storeName
+                ? 'Falar com ' + String(storeName) + ' no WhatsApp ↗'
+                : 'Continuar no WhatsApp ↗';
+
+            // Function 2: dynamically update the persistent bottom WhatsApp bar too
+            var bottomLink = root.querySelector('.bxw-assistant-wa-link');
+            if (bottomLink) {
+                bottomLink.href = url;
+                bottomLink.textContent = label;
+            }
+
             var wrap = document.createElement('div');
             wrap.className = 'bxw-msg bxw-msg-bot bxw-msg-handoff';
             var link = document.createElement('a');
             link.href = url;
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
-            link.textContent = 'Continuar no WhatsApp ↗';
+            link.textContent = label;
             wrap.appendChild(link);
             msgList.appendChild(wrap);
             msgList.scrollTop = msgList.scrollHeight;
@@ -156,7 +167,8 @@
                 message: text,
                 history: history.slice(-10),
                 page_url: cfg.pageUrl || window.location.href,
-                product_id: cfg.productId || 0
+                product_id: cfg.productId || 0,
+                vendor_id: cfg.vendorId || 0
             };
 
             postViaRest(payload)
@@ -175,7 +187,10 @@
                     history.push({ role: 'assistant', content: String(res.data.reply) });
                     if (history.length > 16) history = history.slice(-16);
                     if (res.data.whatsapp_handoff_url) {
-                        appendHandoffLink(String(res.data.whatsapp_handoff_url));
+                        appendHandoffLink(
+                            String(res.data.whatsapp_handoff_url),
+                            res.data.handoff_store_name ? String(res.data.handoff_store_name) : ''
+                        );
                     }
                     msgList.scrollTop = msgList.scrollHeight;
                 })

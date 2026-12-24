@@ -78,6 +78,27 @@ export interface GenerateResult {
   usage: AiUsage | null
 }
 
+/** Minimal JSON-schema declaration passed to Gemini function calling. */
+export interface GeminiFunctionDeclaration {
+  name: string
+  description: string
+  parameters?: {
+    type: 'OBJECT'
+    properties: Record<string, unknown>
+    required?: string[]
+  }
+}
+
+/** Runtime bridge enabling optional multi-hop tool calls in Gemini. */
+export interface GeminiToolRuntime {
+  declarations: GeminiFunctionDeclaration[]
+  execute: (
+    name: string,
+    args: Record<string, unknown>,
+  ) => Promise<Record<string, unknown>>
+  maxHops?: number
+}
+
 /**
  * Typed error for every AI failure mode. `status` maps cleanly to an
  * HTTP response in the draft route; `code` lets the UI/tests branch

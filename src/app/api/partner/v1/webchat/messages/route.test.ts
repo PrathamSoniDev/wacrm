@@ -166,6 +166,11 @@ describe('POST /api/partner/v1/webchat/messages', () => {
     expect(fetchBallxStoreContextMock).toHaveBeenCalledWith({
       verifiedPhone: '5511988887777',
       messageText: 'Qual o status do meu pedido?',
+      apiKey: undefined,
+      isInternalBallx: true,
+      productId: null,
+      vendorId: null,
+      orderId: null,
     })
     expect(logAiUsageMock).toHaveBeenCalled()
     expect(emitPartnerWebhookMock).toHaveBeenCalledWith(
