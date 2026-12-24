@@ -308,7 +308,7 @@ export async function POST(request: Request) {
     knowledge,
   })
   systemPrompt +=
-    '\n\nChannel context: external_web (chat embedado no site próprio do lojista). Responda em português brasileiro de forma clara, objetiva e prestativa.'
+    '\n\nChannel context: external_web (chat embedado no site próprio do lojista). Responda em português brasileiro de forma clara, objetiva e prestativa. Todo o catálogo, carrinho passo a passo e link de checkout funcionam exclusivamente pela loja do lojista na BALLX (ballx.store).'
 
   const pageUrl = typeof body?.page_url === 'string' ? body.page_url.trim().slice(0, 300) : ''
   if (pageUrl) {

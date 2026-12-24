@@ -1,6 +1,13 @@
 import type { GeminiFunctionDeclaration } from '@/lib/ai/types'
 import { decrypt } from '@/lib/whatsapp/encryption'
 
+/**
+ * Centralized feature flag (Thiago decision, Dec 24, 2026):
+ * External WooCommerce connector is kept OFF in v7.0.0 so all cart & checkout
+ * stays strictly on BALLX. Flip to `true` when ready to re-enable.
+ */
+export const EXTERNAL_WOO_CONNECTOR_ENABLED = false
+
 export interface ExternalWooConfig {
   baseUrl: string
   consumerKey: string
@@ -39,6 +46,7 @@ export function normalizeSafeWooUrl(rawUrl: string): string | null {
 export function resolveExternalWooConfig(
   partnerCfg?: Record<string, unknown> | null,
 ): ExternalWooConfig | null {
+  if (!EXTERNAL_WOO_CONNECTOR_ENABLED) return null
   if (!partnerCfg) return null
   const rawUrl =
     typeof partnerCfg.external_wc_url === 'string' ? partnerCfg.external_wc_url : ''

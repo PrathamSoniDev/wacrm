@@ -515,11 +515,14 @@ check( 'Function 2: store-contact resolves order_id=10 to vendor 77', 77 === $co
 check( 'Function 2: store-contact prefers active WhatsApp Pro number', '5519999990077' === $contact_res->data['whatsapp'] && true === $contact_res->data['has_whatsapp_pro'] );
 check( 'Function 2: store-contact includes store_url', 'https://teste.ballx.store/loja/77/' === $contact_res->data['store_url'] );
 
-// 8. v6.1.0: External widget API client methods & portal AJAX registration
-check( 'v6.1.0: BXW_API_Client exposes external widget helpers', method_exists( 'BXW_API_Client', 'get_external_widget_config' ) && method_exists( 'BXW_API_Client', 'save_external_widget_config' ) && method_exists( 'BXW_API_Client', 'rotate_external_widget_key' ) && method_exists( 'BXW_API_Client', 'test_external_woo' ) );
-check( 'v6.1.0: BXW_Portal exposes widget AJAX handlers', method_exists( 'BXW_Portal', 'ajax_widget_get' ) && method_exists( 'BXW_Portal', 'ajax_widget_save' ) && method_exists( 'BXW_Portal', 'ajax_widget_rotate' ) && method_exists( 'BXW_Portal', 'ajax_widget_test_woo' ) );
+// 8. v7.0.0: External widget enabled + External WooCommerce connector disabled
+check( 'v7.0.0: BXW_API_Client exposes external widget helpers', method_exists( 'BXW_API_Client', 'get_external_widget_config' ) && method_exists( 'BXW_API_Client', 'save_external_widget_config' ) && method_exists( 'BXW_API_Client', 'rotate_external_widget_key' ) && method_exists( 'BXW_API_Client', 'test_external_woo' ) );
+check( 'v7.0.0: BXW_Portal exposes widget AJAX handlers', method_exists( 'BXW_Portal', 'ajax_widget_get' ) && method_exists( 'BXW_Portal', 'ajax_widget_save' ) && method_exists( 'BXW_Portal', 'ajax_widget_rotate' ) && method_exists( 'BXW_Portal', 'ajax_widget_test_woo' ) );
+check( 'v7.0.0: BXW_Portal::ENABLE_EXTERNAL_WOO_CONNECTOR is false', defined( 'BXW_Portal::ENABLE_EXTERNAL_WOO_CONNECTOR' ) && false === BXW_Portal::ENABLE_EXTERNAL_WOO_CONNECTOR );
 $plugin_hdr = file_get_contents( BXW_FILE );
-check( 'v6.1.0: Plugin version constant bumped to 6.1.0', false !== strpos( $plugin_hdr, "Version:           6.1.0" ) && false !== strpos( $plugin_hdr, "define( 'BXW_VERSION', '6.1.0' );" ) );
+check( 'v7.0.0: Plugin version constant bumped to 7.0.0', false !== strpos( $plugin_hdr, "Version:           7.0.0" ) && false !== strpos( $plugin_hdr, "define( 'BXW_VERSION', '7.0.0' );" ) );
+$dokan_js = file_get_contents( BXW_PATH . 'assets/js/bxw-dokan.js' );
+check( 'v7.0.0: External WooCommerce inputs removed from portal JS', false === strpos( $dokan_js, 'bxw_portal_widget_test_woo' ) && false === strpos( $dokan_js, 'Conectar loja WooCommerce externa' ) );
 
 echo "\nTOTAL: {$pass} PASSED, {$fail} FAILED\n";
 exit( $fail > 0 ? 1 : 0 );

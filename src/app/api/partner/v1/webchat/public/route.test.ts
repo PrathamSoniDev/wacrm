@@ -28,6 +28,10 @@ vi.mock('@/lib/ai/usage', () => ({ logAiUsage: (...args: unknown[]) => logAiUsag
 vi.mock('@/lib/partner/webhooks', () => ({ emitPartnerWebhook: vi.fn() }))
 
 import { GET, isOriginAllowed, POST } from './route'
+import {
+  EXTERNAL_WOO_CONNECTOR_ENABLED,
+  resolveExternalWooConfig,
+} from '@/lib/partner/external-woo-tools'
 
 describe('Function 3: /api/partner/v1/webchat/public', () => {
   beforeEach(() => {
@@ -125,5 +129,42 @@ describe('Function 3: /api/partner/v1/webchat/public', () => {
     const json = await res.json()
     expect(json.reply).toBe('Temos bolas oficiais em estoque!')
     expect(json.branding.text).toBe('Powered by WatBot • Sell Tech')
+  })
+
+  it('keeps external WooCommerce connector disabled in v7.0.0', async () => {
+    expect(EXTERNAL_WOO_CONNECTOR_ENABLED).toBe(false)
+    expect(
+      resolveExternalWooConfig({
+        external_wc_url: 'https://alpha-bolas.com.br',
+        external_wc_ck_enc: 'aa:bb:cc',
+        external_wc_cs_enc: 'dd:ee:ff',
+      }),
+    ).toBeNull()
+
+    mockAccount = {
+      ...mockAccount!,
+      partner_config: {
+        ...(mockAccount!.partner_config as Record<string, unknown>),
+        external_wc_url: 'https://alpha-bolas.com.br',
+        external_wc_ck_enc: 'aa:bb:cc',
+        external_wc_cs_enc: 'dd:ee:ff',
+      },
+    }
+
+    const res = await POST(
+      new Request('https://watbot.test/api/partner/v1/webchat/public', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://alpha-bolas.com.br',
+          'X-WatBot-Widget-Key': 'bxw_pub_1234567890abcdef1234567890abcdef',
+        },
+        body: JSON.stringify({ session_id: 's-no-woo', message: 'Buscar produto' }),
+      }),
+    )
+    expect(res.status).toBe(200)
+    const passedArgs = generateReplyMock.mock.calls[0]?.[0] as { tools?: { declarations?: Array<{ name: string }> } }
+    const declNames = (passedArgs?.tools?.declarations ?? []).map((d) => d.name)
+    expect(declNames.some((n) => n.startsWith('external_woo_'))).toBe(false)
   })
 })

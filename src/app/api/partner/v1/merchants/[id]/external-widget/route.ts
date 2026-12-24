@@ -7,7 +7,11 @@ import {
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
 import { isBusinessCatalogPlan } from '@/lib/partner/ballx-catalog-api'
-import { normalizeSafeWooUrl, testExternalWooConnection } from '@/lib/partner/external-woo-tools'
+import {
+  EXTERNAL_WOO_CONNECTOR_ENABLED,
+  normalizeSafeWooUrl,
+  testExternalWooConnection,
+} from '@/lib/partner/external-woo-tools'
 import { decrypt, encrypt } from '@/lib/whatsapp/encryption'
 
 type Params = { params: Promise<{ id: string }> }
@@ -56,8 +60,9 @@ function formatWidgetResponse(
     greeting: typeof cfg.external_widget_greeting === 'string' ? cfg.external_widget_greeting : 'Olá! Como posso ajudar você hoje?',
     accent_color: typeof cfg.external_widget_accent === 'string' ? cfg.external_widget_accent : '#00C875',
     position: cfg.external_widget_position === 'left' ? 'left' : 'right',
-    external_wc_url: typeof cfg.external_wc_url === 'string' ? cfg.external_wc_url : '',
-    external_wc_configured: Boolean(cfg.external_wc_url && cfg.external_wc_ck_enc && cfg.external_wc_cs_enc),
+    external_wc_enabled: EXTERNAL_WOO_CONNECTOR_ENABLED,
+    external_wc_url: EXTERNAL_WOO_CONNECTOR_ENABLED && typeof cfg.external_wc_url === 'string' ? cfg.external_wc_url : '',
+    external_wc_configured: EXTERNAL_WOO_CONNECTOR_ENABLED && Boolean(cfg.external_wc_url && cfg.external_wc_ck_enc && cfg.external_wc_cs_enc),
   }
 }
 
@@ -146,34 +151,36 @@ export async function PATCH(request: Request, { params }: Params) {
     currentCfg.external_widget_position = body.position
   }
 
-  if (typeof body.external_wc_url === 'string') {
-    const trimmed = body.external_wc_url.trim()
-    if (!trimmed) {
-      currentCfg.external_wc_url = ''
-      delete currentCfg.external_wc_ck_enc
-      delete currentCfg.external_wc_cs_enc
-    } else {
-      const safe = normalizeSafeWooUrl(trimmed)
-      if (!safe) {
-        return NextResponse.json(
-          { error: 'URL da loja WooCommerce inválida. Use HTTPS público.' },
-          { status: 400 },
-        )
+  if (EXTERNAL_WOO_CONNECTOR_ENABLED) {
+    if (typeof body.external_wc_url === 'string') {
+      const trimmed = body.external_wc_url.trim()
+      if (!trimmed) {
+        currentCfg.external_wc_url = ''
+        delete currentCfg.external_wc_ck_enc
+        delete currentCfg.external_wc_cs_enc
+      } else {
+        const safe = normalizeSafeWooUrl(trimmed)
+        if (!safe) {
+          return NextResponse.json(
+            { error: 'URL da loja WooCommerce inválida. Use HTTPS público.' },
+            { status: 400 },
+          )
+        }
+        currentCfg.external_wc_url = safe
       }
-      currentCfg.external_wc_url = safe
     }
-  }
 
-  if (typeof body.external_wc_ck === 'string') {
-    const ck = body.external_wc_ck.trim()
-    if (ck && !ck.includes('***')) {
-      currentCfg.external_wc_ck_enc = encrypt(ck)
+    if (typeof body.external_wc_ck === 'string') {
+      const ck = body.external_wc_ck.trim()
+      if (ck && !ck.includes('***')) {
+        currentCfg.external_wc_ck_enc = encrypt(ck)
+      }
     }
-  }
-  if (typeof body.external_wc_cs === 'string') {
-    const cs = body.external_wc_cs.trim()
-    if (cs && !cs.includes('***')) {
-      currentCfg.external_wc_cs_enc = encrypt(cs)
+    if (typeof body.external_wc_cs === 'string') {
+      const cs = body.external_wc_cs.trim()
+      if (cs && !cs.includes('***')) {
+        currentCfg.external_wc_cs_enc = encrypt(cs)
+      }
     }
   }
 
@@ -233,6 +240,17 @@ export async function POST(request: Request, { params }: Params) {
   }
 
   if (action === 'test_woo') {
+    if (!EXTERNAL_WOO_CONNECTOR_ENABLED) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: 'external_woo_disabled',
+          error:
+            'Conector WooCommerce externo desativado nesta versão. Todo o carrinho e checkout acontecem na BALLX.',
+        },
+        { status: 403 },
+      )
+    }
     const url =
       typeof body?.external_wc_url === 'string' && body.external_wc_url.trim()
         ? body.external_wc_url.trim()

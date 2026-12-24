@@ -21,9 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class BXW_Portal {
 
-	const DEFAULT_ENDPOINT = 'whatsapp-pro';
-	const OPT_REWRITE      = 'bxw_portal_rewrite_ver';
-	const NONCE_ACTION     = 'bxw_connect_watbot';
+	const DEFAULT_ENDPOINT                = 'whatsapp-pro';
+	const OPT_REWRITE                     = 'bxw_portal_rewrite_ver';
+	const NONCE_ACTION                    = 'bxw_connect_watbot';
+	/** Thiago decision (Dec 24, 2026): External WooCommerce connector kept OFF in v7.0.0. */
+	const ENABLE_EXTERNAL_WOO_CONNECTOR = false;
 
 	public static function get_endpoint() {
 		$ep = (string) apply_filters( 'ballx_watbot_portal_endpoint', self::DEFAULT_ENDPOINT );
@@ -999,20 +1001,22 @@ class BXW_Portal {
 		$domains          = array_values( array_filter( array_map( 'trim', preg_split( '/[\r\n,;]+/', $domains_raw ) ) ) );
 
 		$payload = [
-			'enabled'         => isset( $_POST['enabled'] ) && '1' === sanitize_key( wp_unslash( $_POST['enabled'] ) ),
-			'domains'         => $domains,
-			'title'           => isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '',
-			'subtitle'        => isset( $_POST['subtitle'] ) ? sanitize_text_field( wp_unslash( $_POST['subtitle'] ) ) : '',
-			'greeting'        => isset( $_POST['greeting'] ) ? sanitize_textarea_field( wp_unslash( $_POST['greeting'] ) ) : '',
-			'accent_color'    => isset( $_POST['accent_color'] ) ? sanitize_hex_color( wp_unslash( $_POST['accent_color'] ) ) : '#00C875',
-			'position'        => ( isset( $_POST['position'] ) && 'left' === sanitize_key( wp_unslash( $_POST['position'] ) ) ) ? 'left' : 'right',
-			'external_wc_url' => isset( $_POST['external_wc_url'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['external_wc_url'] ) ) ) : '',
+			'enabled'      => isset( $_POST['enabled'] ) && '1' === sanitize_key( wp_unslash( $_POST['enabled'] ) ),
+			'domains'      => $domains,
+			'title'        => isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '',
+			'subtitle'     => isset( $_POST['subtitle'] ) ? sanitize_text_field( wp_unslash( $_POST['subtitle'] ) ) : '',
+			'greeting'     => isset( $_POST['greeting'] ) ? sanitize_textarea_field( wp_unslash( $_POST['greeting'] ) ) : '',
+			'accent_color' => isset( $_POST['accent_color'] ) ? sanitize_hex_color( wp_unslash( $_POST['accent_color'] ) ) : '#00C875',
+			'position'     => ( isset( $_POST['position'] ) && 'left' === sanitize_key( wp_unslash( $_POST['position'] ) ) ) ? 'left' : 'right',
 		];
-		if ( isset( $_POST['external_wc_ck'] ) ) {
-			$payload['external_wc_ck'] = trim( (string) wp_unslash( $_POST['external_wc_ck'] ) );
-		}
-		if ( isset( $_POST['external_wc_cs'] ) ) {
-			$payload['external_wc_cs'] = trim( (string) wp_unslash( $_POST['external_wc_cs'] ) );
+		if ( self::ENABLE_EXTERNAL_WOO_CONNECTOR ) {
+			$payload['external_wc_url'] = isset( $_POST['external_wc_url'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['external_wc_url'] ) ) ) : '';
+			if ( isset( $_POST['external_wc_ck'] ) ) {
+				$payload['external_wc_ck'] = trim( (string) wp_unslash( $_POST['external_wc_ck'] ) );
+			}
+			if ( isset( $_POST['external_wc_cs'] ) ) {
+				$payload['external_wc_cs'] = trim( (string) wp_unslash( $_POST['external_wc_cs'] ) );
+			}
 		}
 		self::respond( BXW_API_Client::save_external_widget_config( $ext_id, $payload ) );
 	}
@@ -1024,7 +1028,16 @@ class BXW_Portal {
 
 	public static function ajax_widget_test_woo() {
 		list( , $ext_id ) = self::require_subscribed_merchant();
-		$payload          = [
+		if ( ! self::ENABLE_EXTERNAL_WOO_CONNECTOR ) {
+			wp_send_json_error(
+				[
+					'message' => __( 'Conector WooCommerce externo desativado nesta versão. Carrinho e checkout funcionam exclusivamente na BALLX.', 'ballx-watbot-connect' ),
+					'code'    => 'external_woo_disabled',
+				],
+				403
+			);
+		}
+		$payload = [
 			'external_wc_url' => isset( $_POST['external_wc_url'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['external_wc_url'] ) ) ) : '',
 			'external_wc_ck'  => isset( $_POST['external_wc_ck'] ) ? trim( (string) wp_unslash( $_POST['external_wc_ck'] ) ) : '',
 			'external_wc_cs'  => isset( $_POST['external_wc_cs'] ) ? trim( (string) wp_unslash( $_POST['external_wc_cs'] ) ) : '',
