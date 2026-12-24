@@ -1,0 +1,129 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+let mockAccount: Record<string, unknown> | null = null
+const generateReplyMock = vi.fn()
+const loadAiConfigMock = vi.fn()
+const retrieveKnowledgeMock = vi.fn()
+const logAiUsageMock = vi.fn()
+const rpcMock = vi.fn()
+
+const fakeDb = {
+  from: () => ({
+    select: () => ({
+      eq: () => ({
+        filter: () => ({
+          maybeSingle: async () => ({ data: mockAccount, error: null }),
+        }),
+      }),
+    }),
+  }),
+  rpc: (...args: unknown[]) => rpcMock(...args),
+}
+
+vi.mock('@/lib/ai/admin-client', () => ({ supabaseAdmin: () => fakeDb }))
+vi.mock('@/lib/ai/config', () => ({ loadAiConfig: (...args: unknown[]) => loadAiConfigMock(...args) }))
+vi.mock('@/lib/ai/knowledge', () => ({ retrieveKnowledge: (...args: unknown[]) => retrieveKnowledgeMock(...args) }))
+vi.mock('@/lib/ai/generate', () => ({ generateReply: (...args: unknown[]) => generateReplyMock(...args) }))
+vi.mock('@/lib/ai/usage', () => ({ logAiUsage: (...args: unknown[]) => logAiUsageMock(...args) }))
+vi.mock('@/lib/partner/webhooks', () => ({ emitPartnerWebhook: vi.fn() }))
+
+import { GET, isOriginAllowed, POST } from './route'
+
+describe('Function 3: /api/partner/v1/webchat/public', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockAccount = {
+      id: 'acct-biz',
+      name: 'Alpha Bolas',
+      partner_source: 'ballx',
+      external_merchant_id: 'wp-87',
+      partner_plan: 'business',
+      partner_status: 'active',
+      ai_monthly_reply_limit: 3000,
+      locale: 'pt',
+      partner_config: {
+        external_widget_enabled: true,
+        external_widget_key: 'bxw_pub_1234567890abcdef1234567890abcdef',
+        external_widget_domains: ['alpha-bolas.com.br', '*.lojaalpha.com.br'],
+        external_widget_title: 'Alpha Bolas IA',
+        ballx_phone: '5519999990087',
+      },
+    }
+    loadAiConfigMock.mockResolvedValue({
+      provider: 'gemini',
+      model: 'gemini-2.5-flash-lite',
+      apiKey: 'k',
+      systemPrompt: 'Seja educado.',
+    })
+    retrieveKnowledgeMock.mockResolvedValue([])
+    rpcMock.mockResolvedValue({ data: [{ allowed: true, used: 10, total_limit: 3000 }], error: null })
+    generateReplyMock.mockResolvedValue({ text: 'Temos bolas oficiais em estoque!', handoff: false, usage: { promptTokens: 10, completionTokens: 10, totalTokens: 20 } })
+  })
+
+  it('matches exact and wildcard allowlisted domains only', () => {
+    expect(isOriginAllowed('https://alpha-bolas.com.br', ['alpha-bolas.com.br'])).toBe(true)
+    expect(isOriginAllowed('https://shop.lojaalpha.com.br', ['*.lojaalpha.com.br'])).toBe(true)
+    expect(isOriginAllowed('https://evil.com', ['alpha-bolas.com.br'])).toBe(false)
+    expect(isOriginAllowed(null, ['alpha-bolas.com.br'])).toBe(false)
+  })
+
+  it('rejects unlisted origins with 403 origin_not_allowed', async () => {
+    const res = await GET(
+      new Request('https://watbot.test/api/partner/v1/webchat/public?key=bxw_pub_1234567890abcdef1234567890abcdef', {
+        headers: { Origin: 'https://evil.example' },
+      }),
+    )
+    expect(res.status).toBe(403)
+    const json = await res.json()
+    expect(json.code).toBe('origin_not_allowed')
+  })
+
+  it('returns default WatBot • Sell Tech branding on valid GET', async () => {
+    const res = await GET(
+      new Request('https://watbot.test/api/partner/v1/webchat/public?key=bxw_pub_1234567890abcdef1234567890abcdef', {
+        headers: { Origin: 'https://alpha-bolas.com.br' },
+      }),
+    )
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://alpha-bolas.com.br')
+    const json = await res.json()
+    expect(json.branding.text).toBe('Powered by WatBot • Sell Tech')
+  })
+
+  it('blocks Pro plans with 403 plan_upgrade_required', async () => {
+    mockAccount = { ...mockAccount!, partner_plan: 'pro' }
+    const res = await POST(
+      new Request('https://watbot.test/api/partner/v1/webchat/public', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://alpha-bolas.com.br',
+          'X-WatBot-Widget-Key': 'bxw_pub_1234567890abcdef1234567890abcdef',
+        },
+        body: JSON.stringify({ session_id: 's1', message: 'Oi' }),
+      }),
+    )
+    expect(res.status).toBe(403)
+    const json = await res.json()
+    expect(json.code).toBe('plan_upgrade_required')
+  })
+
+  it('consumes shared monthly quota and returns AI reply on valid POST', async () => {
+    const res = await POST(
+      new Request('https://watbot.test/api/partner/v1/webchat/public', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://alpha-bolas.com.br',
+          'X-WatBot-Widget-Key': 'bxw_pub_1234567890abcdef1234567890abcdef',
+        },
+        body: JSON.stringify({ session_id: 's-ok', message: 'Vocês têm bola de futebol?' }),
+      }),
+    )
+    expect(res.status).toBe(200)
+    expect(rpcMock).toHaveBeenCalledWith('consume_partner_ai_reply', { p_account_id: 'acct-biz' })
+    const json = await res.json()
+    expect(json.reply).toBe('Temos bolas oficiais em estoque!')
+    expect(json.branding.text).toBe('Powered by WatBot • Sell Tech')
+  })
+})

@@ -1,0 +1,410 @@
+import { NextResponse } from 'next/server'
+import { supabaseAdmin } from '@/lib/ai/admin-client'
+import { loadAiConfig } from '@/lib/ai/config'
+import { retrieveKnowledge } from '@/lib/ai/knowledge'
+import { generateReply } from '@/lib/ai/generate'
+import { buildSystemPrompt } from '@/lib/ai/defaults'
+import { logAiUsage } from '@/lib/ai/usage'
+import type { ChatMessage, GeminiToolRuntime } from '@/lib/ai/types'
+import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
+import { getCanonicalUrl } from '@/lib/brand'
+import {
+  buildBallxSalesSystemInstruction,
+  createBallxCatalogToolRuntime,
+  isBusinessCatalogPlan,
+  resolveCatalogConfig,
+} from '@/lib/partner/ballx-catalog-api'
+import {
+  buildExternalWooSystemInstruction,
+  executeExternalWooTool,
+  EXTERNAL_WOO_TOOL_DECLARATIONS,
+  resolveExternalWooConfig,
+} from '@/lib/partner/external-woo-tools'
+import { normalizeVerifiedPhone } from '@/lib/partner/ballx-store-tools'
+import { emitPartnerWebhook } from '@/lib/partner/webhooks'
+
+const BRANDING = {
+  text: 'Powered by WatBot • Sell Tech',
+  url: getCanonicalUrl('/'),
+}
+
+function corsHeaders(origin: string | null): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-WatBot-Widget-Key',
+    'Access-Control-Max-Age': '600',
+    Vary: 'Origin',
+  }
+  if (origin) {
+    headers['Access-Control-Allow-Origin'] = origin
+  }
+  return headers
+}
+
+export function isOriginAllowed(
+  originHeader: string | null,
+  allowedDomains: string[],
+): boolean {
+  if (!originHeader || !allowedDomains.length) return false
+  let hostname = ''
+  try {
+    hostname = new URL(originHeader).hostname.toLowerCase()
+  } catch {
+    return false
+  }
+  if (!hostname) return false
+
+  return allowedDomains.some((entry) => {
+    const clean = entry.trim().toLowerCase()
+    if (!clean) return false
+    if (clean.startsWith('*.')) {
+      const base = clean.slice(2)
+      return hostname === base || hostname.endsWith(`.${base}`)
+    }
+    return hostname === clean
+  })
+}
+
+async function resolveAccountByWidgetKey(widgetKey: string) {
+  if (!widgetKey || !widgetKey.startsWith('bxw_pub_')) return null
+  const db = supabaseAdmin()
+  const { data } = await db
+    .from('accounts')
+    .select(
+      'id, name, owner_user_id, partner_source, external_merchant_id, partner_plan, partner_status, ai_monthly_reply_limit, locale, partner_config',
+    )
+    .eq('partner_source', 'ballx')
+    .filter('partner_config->>external_widget_key', 'eq', widgetKey)
+    .maybeSingle()
+
+  return data ?? null
+}
+
+function buildHandoffUrl(partnerCfg: Record<string, unknown>): string | null {
+  const raw =
+    typeof partnerCfg.whatsapp_handoff_number === 'string'
+      ? partnerCfg.whatsapp_handoff_number
+      : typeof partnerCfg.ballx_phone === 'string'
+        ? partnerCfg.ballx_phone
+        : ''
+  const digits = normalizeVerifiedPhone(raw)
+  return digits.length >= 8 ? `https://wa.me/${digits}` : null
+}
+
+export async function OPTIONS(request: Request) {
+  const origin = request.headers.get('origin')
+  return new NextResponse(null, { status: 204, headers: corsHeaders(origin) })
+}
+
+/**
+ * GET /api/partner/v1/webchat/public?key=bxw_pub_...
+ * Returns public safe styling & greeting metadata for the embedded widget.
+ */
+export async function GET(request: Request) {
+  const origin = request.headers.get('origin')
+  const key = new URL(request.url).searchParams.get('key')?.trim() ?? ''
+  if (!key) {
+    return NextResponse.json(
+      { error: 'Widget key required.' },
+      { status: 400, headers: corsHeaders(null) },
+    )
+  }
+
+  const account = await resolveAccountByWidgetKey(key)
+  if (!account) {
+    return NextResponse.json(
+      { error: 'Invalid widget key.' },
+      { status: 404, headers: corsHeaders(null) },
+    )
+  }
+
+  const cfg = (account.partner_config ?? {}) as Record<string, unknown>
+  const domains = Array.isArray(cfg.external_widget_domains)
+    ? cfg.external_widget_domains.filter((d): d is string => typeof d === 'string')
+    : []
+
+  if (!isOriginAllowed(origin, domains)) {
+    return NextResponse.json(
+      { error: 'Origin not allowed.', code: 'origin_not_allowed' },
+      { status: 403, headers: corsHeaders(null) },
+    )
+  }
+
+  if (!isBusinessCatalogPlan(account.partner_plan)) {
+    return NextResponse.json(
+      { error: 'Business plan required.', code: 'plan_upgrade_required' },
+      { status: 403, headers: corsHeaders(origin) },
+    )
+  }
+
+  if (!cfg.external_widget_enabled || account.partner_status === 'suspended' || account.partner_status === 'canceled') {
+    return NextResponse.json(
+      { enabled: false },
+      { status: 200, headers: corsHeaders(origin) },
+    )
+  }
+
+  return NextResponse.json(
+    {
+      enabled: true,
+      title: typeof cfg.external_widget_title === 'string' ? cfg.external_widget_title : 'Atendimento Online',
+      subtitle: typeof cfg.external_widget_subtitle === 'string' ? cfg.external_widget_subtitle : 'Respostas rápidas em tempo real',
+      greeting: typeof cfg.external_widget_greeting === 'string' ? cfg.external_widget_greeting : 'Olá! Como posso ajudar você hoje?',
+      accent_color: typeof cfg.external_widget_accent === 'string' ? cfg.external_widget_accent : '#00C875',
+      position: cfg.external_widget_position === 'left' ? 'left' : 'right',
+      whatsapp_handoff_url: buildHandoffUrl(cfg),
+      branding: BRANDING,
+    },
+    { status: 200, headers: corsHeaders(origin) },
+  )
+}
+
+/**
+ * POST /api/partner/v1/webchat/public
+ * Function 3: Unified external website chat for Business merchants.
+ * Shares the merchant's monthly AI reply quota, Knowledge Base, BALLX
+ * catalog/cart tools (step-by-step!), and optional external WooCommerce tools.
+ */
+export async function POST(request: Request) {
+  const origin = request.headers.get('origin')
+  const body = (await request.json().catch(() => null)) as {
+    widget_key?: unknown
+    session_id?: unknown
+    message?: unknown
+    history?: unknown
+    page_url?: unknown
+  } | null
+
+  const headerKey = request.headers.get('x-watbot-widget-key')?.trim() ?? ''
+  const widgetKey =
+    headerKey || (typeof body?.widget_key === 'string' ? body.widget_key.trim() : '')
+  const sessionId =
+    typeof body?.session_id === 'string' ? body.session_id.trim().slice(0, 128) : ''
+  const message =
+    typeof body?.message === 'string' ? body.message.trim().slice(0, 2000) : ''
+
+  if (!widgetKey || !sessionId || !message) {
+    return NextResponse.json(
+      { error: 'widget_key, session_id, and message are required.' },
+      { status: 400, headers: corsHeaders(null) },
+    )
+  }
+
+  const account = await resolveAccountByWidgetKey(widgetKey)
+  if (!account) {
+    return NextResponse.json(
+      { error: 'Invalid widget key.' },
+      { status: 401, headers: corsHeaders(null) },
+    )
+  }
+
+  const cfg = (account.partner_config ?? {}) as Record<string, unknown>
+  const domains = Array.isArray(cfg.external_widget_domains)
+    ? cfg.external_widget_domains.filter((d): d is string => typeof d === 'string')
+    : []
+
+  if (!isOriginAllowed(origin, domains)) {
+    return NextResponse.json(
+      { error: 'Origin not allowed.', code: 'origin_not_allowed' },
+      { status: 403, headers: corsHeaders(null) },
+    )
+  }
+
+  if (!isBusinessCatalogPlan(account.partner_plan)) {
+    return NextResponse.json(
+      { error: 'Business plan required.', code: 'plan_upgrade_required' },
+      { status: 403, headers: corsHeaders(origin) },
+    )
+  }
+
+  if (account.partner_status === 'suspended' || account.partner_status === 'canceled') {
+    return NextResponse.json(
+      { error: 'Atendimento temporariamente indisponível.', code: 'workspace_inactive' },
+      { status: 403, headers: corsHeaders(origin) },
+    )
+  }
+
+  if (!cfg.external_widget_enabled) {
+    return NextResponse.json(
+      { error: 'Chat externo desativado pelo lojista.', code: 'widget_disabled' },
+      { status: 403, headers: corsHeaders(origin) },
+    )
+  }
+
+  const rl = checkRateLimit(
+    `ext-webchat:${account.id}:${sessionId}`,
+    RATE_LIMITS.aiAutoReplyAccount,
+  )
+  if (!rl.success) {
+    return NextResponse.json(
+      { error: 'Muitas mensagens seguidas. Aguarde alguns segundos.' },
+      { status: 429, headers: corsHeaders(origin) },
+    )
+  }
+
+  const db = supabaseAdmin()
+  const aiConfig = await loadAiConfig(db, account.id)
+  if (!aiConfig) {
+    return NextResponse.json(
+      { error: 'Assistente ainda não configurado para esta loja.' },
+      { status: 503, headers: corsHeaders(origin) },
+    )
+  }
+
+  // Consume shared monthly AI quota (same RPC as WhatsApp & Assistente BALLX!)
+  if (typeof account.ai_monthly_reply_limit === 'number') {
+    const { data: quotaRows, error: quotaErr } = await db.rpc(
+      'consume_partner_ai_reply',
+      { p_account_id: account.id },
+    )
+    if (quotaErr) {
+      return NextResponse.json(
+        { error: 'Erro ao validar cota de respostas.' },
+        { status: 500, headers: corsHeaders(origin) },
+      )
+    }
+    const quota = Array.isArray(quotaRows) ? quotaRows[0] : quotaRows
+    if (quota?.crossed_90 && account.partner_source) {
+      await emitPartnerWebhook(db, {
+        partnerSource: account.partner_source,
+        accountId: account.id,
+        eventType: 'usage.threshold_90',
+        data: {
+          external_merchant_id: account.external_merchant_id,
+          used: quota.used,
+          limit: quota.total_limit,
+          channel: 'external_web',
+        },
+      })
+    }
+    if (quota?.just_exhausted && account.partner_source) {
+      await emitPartnerWebhook(db, {
+        partnerSource: account.partner_source,
+        accountId: account.id,
+        eventType: 'usage.exhausted',
+        data: {
+          external_merchant_id: account.external_merchant_id,
+          used: quota.used,
+          limit: quota.total_limit,
+          channel: 'external_web',
+        },
+      })
+    }
+    if (!quota?.allowed) {
+      return NextResponse.json(
+        {
+          error: 'Limite mensal de respostas automáticas atingido.',
+          code: 'quota_exhausted',
+        },
+        { status: 429, headers: corsHeaders(origin) },
+      )
+    }
+  }
+
+  const knowledge = await retrieveKnowledge(db, account.id, aiConfig, message)
+  let systemPrompt = buildSystemPrompt({
+    userPrompt: aiConfig.systemPrompt,
+    mode: 'auto_reply',
+    knowledge,
+  })
+  systemPrompt +=
+    '\n\nChannel context: external_web (chat embedado no site próprio do lojista). Responda em português brasileiro de forma clara, objetiva e prestativa.'
+
+  const pageUrl = typeof body?.page_url === 'string' ? body.page_url.trim().slice(0, 300) : ''
+  if (pageUrl) {
+    systemPrompt += `\nPágina atual do visitante (referência apenas): ${pageUrl}`
+  }
+
+  // Merge BALLX catalog + step-by-step cart tools AND optional External WooCommerce tools
+  const runtimes: GeminiToolRuntime[] = []
+  const merchantVendorId =
+    typeof cfg.ballx_vendor_id === 'number' && cfg.ballx_vendor_id > 0
+      ? Math.floor(cfg.ballx_vendor_id)
+      : typeof cfg.ballx_vendor_id === 'string' && /^\d+$/.test(cfg.ballx_vendor_id)
+        ? parseInt(cfg.ballx_vendor_id, 10)
+        : 0
+  const catalogCfg = resolveCatalogConfig(cfg)
+  if (merchantVendorId > 0 && catalogCfg) {
+    runtimes.push(
+      createBallxCatalogToolRuntime({
+        cfg: catalogCfg,
+        vendorId: merchantVendorId,
+        plan: account.partner_plan,
+        cartSession: { db, accountId: account.id, sessionKey: `ext:${sessionId}` },
+      }),
+    )
+    systemPrompt += `\n\n${buildBallxSalesSystemInstruction(account.partner_plan)}`
+  }
+
+  const wooCfg = resolveExternalWooConfig(cfg)
+  if (wooCfg) {
+    runtimes.push({
+      declarations: EXTERNAL_WOO_TOOL_DECLARATIONS,
+      maxHops: 4,
+      execute: (name, args) => executeExternalWooTool(name, args, wooCfg),
+    })
+    systemPrompt += `\n\n${buildExternalWooSystemInstruction()}`
+  }
+
+  const combinedTools: GeminiToolRuntime | undefined =
+    runtimes.length === 0
+      ? undefined
+      : runtimes.length === 1
+        ? runtimes[0]
+        : {
+            declarations: runtimes.flatMap((r) => r.declarations),
+            maxHops: 4,
+            execute: async (name, args) => {
+              const target = runtimes.find((r) =>
+                r.declarations.some((d) => d.name === name),
+              )
+              if (!target) return { ok: false, error: 'unknown_tool' }
+              return target.execute(name, args)
+            },
+          }
+
+  const rawHistory = Array.isArray(body?.history) ? body.history : []
+  const history: ChatMessage[] = []
+  for (const item of rawHistory.slice(-12)) {
+    if (!item || typeof item !== 'object') continue
+    const rec = item as { role?: unknown; content?: unknown }
+    const role = rec.role === 'assistant' ? 'assistant' : rec.role === 'user' ? 'user' : null
+    const content = typeof rec.content === 'string' ? rec.content.trim().slice(0, 1500) : ''
+    if (role && content) history.push({ role, content })
+  }
+
+  try {
+    const result = await generateReply({
+      config: aiConfig,
+      systemPrompt,
+      messages: [...history, { role: 'user', content: message }],
+      ...(combinedTools ? { tools: combinedTools } : {}),
+    })
+
+    void logAiUsage(db, {
+      accountId: account.id,
+      conversationId: null,
+      mode: 'auto_reply',
+      provider: aiConfig.provider,
+      model: aiConfig.model,
+      usage: result.usage,
+    })
+
+    const fallback = 'Posso direcionar você para nossa equipe no WhatsApp para ajudar melhor.'
+    return NextResponse.json(
+      {
+        reply: result.handoff || !result.text ? fallback : result.text,
+        handoff: Boolean(result.handoff || !result.text),
+        whatsapp_handoff_url: buildHandoffUrl(cfg),
+        branding: BRANDING,
+      },
+      { status: 200, headers: corsHeaders(origin) },
+    )
+  } catch (err) {
+    console.error('[external webchat public] failed:', err)
+    return NextResponse.json(
+      { error: 'Não foi possível responder agora. Tente novamente em instantes.' },
+      { status: 502, headers: corsHeaders(origin) },
+    )
+  }
+}

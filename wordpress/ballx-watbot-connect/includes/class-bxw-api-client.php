@@ -738,4 +738,46 @@ class BXW_API_Client {
 			45
 		);
 	}
+
+	/* Function 3 — External Merchant Website Chat Widget (v6.1.0, Business plan only) */
+	public static function get_external_widget_config( $merchant_id ) {
+		return self::request(
+			'GET',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/external-widget',
+			null,
+			'',
+			15
+		);
+	}
+
+	public static function save_external_widget_config( $merchant_id, array $payload ) {
+		return self::request(
+			'PATCH',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/external-widget',
+			$payload,
+			'',
+			20
+		);
+	}
+
+	public static function rotate_external_widget_key( $merchant_id ) {
+		return self::request(
+			'POST',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/external-widget',
+			[ 'action' => 'rotate_key' ],
+			'',
+			15
+		);
+	}
+
+	public static function test_external_woo( $merchant_id, array $payload ) {
+		$payload['action'] = 'test_woo';
+		return self::request(
+			'POST',
+			'/api/partner/v1/merchants/' . rawurlencode( (string) $merchant_id ) . '/external-widget',
+			$payload,
+			'',
+			20
+		);
+	}
 }

@@ -326,6 +326,11 @@ export async function POST(request: Request) {
           cfg: catalogCfg,
           vendorId: activeVendorId,
           plan: account.partner_plan,
+          cartSession: {
+            db,
+            accountId: account.id,
+            sessionKey: `web:${sessionId}`,
+          },
         })
       : undefined
   if (catalogTools) {

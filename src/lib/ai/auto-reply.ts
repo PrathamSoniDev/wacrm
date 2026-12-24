@@ -214,6 +214,11 @@ export async function dispatchInboundToAiReply(
             cfg: catalogCfg,
             vendorId: merchantVendorId,
             plan: partnerAcct.partner_plan,
+            cartSession: {
+              db,
+              accountId,
+              sessionKey: `conv:${conversationId}`,
+            },
           })
         : undefined
     if (catalogTools) {

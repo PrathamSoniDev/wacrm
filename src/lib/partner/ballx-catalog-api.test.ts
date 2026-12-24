@@ -78,7 +78,7 @@ describe('ballx-catalog-api (Function 4)', () => {
     })
   })
 
-  it('includes all 9 motivo codes in Business sales instructions', () => {
+  it('includes all 9 motivo codes + 4 cart codes + exact tem/valores fields in Business instructions', () => {
     const text = buildBallxSalesSystemInstruction('business_pilot')
     for (const code of [
       'estoque_insuficiente',
@@ -90,9 +90,85 @@ describe('ballx-catalog-api (Function 4)', () => {
       'produto_indisponivel',
       'produto_variavel_nao_suportado',
       'nenhum_item_disponivel',
+      'carrinho_nao_encontrado',
+      'carrinho_vazio',
+      'item_nao_encontrado',
+      'carrinho_cheio',
+      '`tem`',
+      '`valores`',
+      'ballx_cart_add',
+      'ballx_cart_remove',
+      'ballx_cart_view',
+      'ballx_cart_finalize',
     ]) {
       expect(text).toContain(code)
     }
+  })
+
+  it('persists cart code across step-by-step add/view/remove/finalize and auto-recovers expired carts', async () => {
+    let savedCode = ''
+    const fakeCartDb = {
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            eq: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({
+                  data: savedCode
+                    ? { cart_code: savedCode, expires_at: new Date(Date.now() + 3600_000).toISOString() }
+                    : null,
+                  error: null,
+                }),
+              }),
+            }),
+          }),
+        }),
+        upsert: async (row: { cart_code: string }) => {
+          savedCode = row.cart_code
+          return { error: null }
+        },
+        delete: () => ({
+          eq: () => ({
+            eq: () => ({
+              eq: async () => {
+                savedCode = ''
+                return { error: null }
+              },
+            }),
+          }),
+        }),
+      }),
+    }
+
+    const spy = vi.spyOn(globalThis, 'fetch')
+      // 1st add creates cart CODE-1
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true, carrinho: 'CODE-1', itens: [] }), { status: 200 }),
+      )
+      // 2nd add hits expired cart -> carrinho_nao_encontrado
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: false, motivo: 'carrinho_nao_encontrado' }), { status: 200 }),
+      )
+      // Auto-retry creates fresh cart CODE-2
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true, carrinho: 'CODE-2', itens: [] }), { status: 200 }),
+      )
+      // Finalize succeeds and clears stored code
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true, link: 'https://teste.ballx.store/?ballx_carrinho=CODE-2' }), { status: 200 }),
+      )
+
+    const cartSession = { db: fakeCartDb as never, accountId: 'acct-1', sessionKey: 'conv:1' }
+    await executeBallxCatalogTool('ballx_cart_add', { produto: 24194, qtd: 1, opcoes: { cores: 'Branco' } }, { cfg, vendorId: 87, plan: 'business', cartSession })
+    expect(savedCode).toBe('CODE-1')
+
+    await executeBallxCatalogTool('ballx_cart_add', { produto: 24194, qtd: 1 }, { cfg, vendorId: 87, plan: 'business', cartSession })
+    expect(savedCode).toBe('CODE-2')
+    expect(JSON.parse(String(spy.mock.calls[2][1]?.body)).carrinho).toBe('')
+
+    const fin = await executeBallxCatalogTool('ballx_cart_finalize', {}, { cfg, vendorId: 87, plan: 'business', cartSession })
+    expect(fin.ok).toBe(true)
+    expect(savedCode).toBe('')
   })
 
   it('never falls back to global BALLX_BOT_API_KEY for non-internal merchant (Function 1)', async () => {

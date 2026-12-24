@@ -1620,6 +1620,128 @@
             ]),
             kbListWrap
         ]));
+        /* Function 3 — Chat para Site Externo (Unificação — Plano Business, v6.1.0) */
+        var extCard = el('div', { class: 'bxw-subcard' }, [
+            el('h4', { text: 'Chat para seu Site Externo (Unificação)' })
+        ]);
+        if (cfg.isBusiness) {
+            var wEnabled = el('input', { type: 'checkbox' });
+            var wTitle = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Atendimento Online' });
+            var wSub = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Respostas rápidas em tempo real' });
+            var wGreet = el('input', { type: 'text', class: 'bxw-input', placeholder: 'Olá! Como posso ajudar você hoje?' });
+            var wAccent = el('input', { type: 'color', value: '#00C875', style: 'width:52px;height:38px;padding:2px;border-radius:8px;' });
+            var wPos = el('select', { class: 'bxw-select' }, [
+                el('option', { value: 'right', text: 'Canto inferior direito' }),
+                el('option', { value: 'left', text: 'Canto inferior esquerdo' })
+            ]);
+            var wDomains = el('textarea', { class: 'bxw-textarea', rows: '3', placeholder: 'sualoja.com.br\nwww.sualoja.com.br' });
+            var wSnippet = el('textarea', { class: 'bxw-textarea', rows: '2', readonly: true, placeholder: 'Salve para gerar o código de instalação' });
+            var wWcUrl = el('input', { type: 'url', class: 'bxw-input', placeholder: 'https://sualoja.com.br' });
+            var wWcCk = el('input', { type: 'password', class: 'bxw-input', placeholder: 'Consumer Key (somente leitura)' });
+            var wWcCs = el('input', { type: 'password', class: 'bxw-input', placeholder: 'Consumer Secret (somente leitura)' });
+            var wStatus = el('p', { class: 'bxw-feedback', 'aria-live': 'polite' });
+
+            var copyBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Copiar código' });
+            copyBtn.onclick = function () {
+                if (!wSnippet.value) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(wSnippet.value).then(function () { setFeedback(wStatus, 'Código copiado!', 'ok'); });
+                } else {
+                    wSnippet.select();
+                    document.execCommand('copy');
+                    setFeedback(wStatus, 'Código copiado!', 'ok');
+                }
+            };
+
+            var rotBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Gerar nova chave' });
+            rotBtn.onclick = function () {
+                if (!window.confirm('Gerar uma nova chave desativa o código antigo imediatamente. Continuar?')) return;
+                setBtnLoading(rotBtn, true);
+                ajax('bxw_portal_widget_rotate', {}).then(function (r) {
+                    wSnippet.value = r.embed_snippet || '';
+                    setFeedback(wStatus, 'Nova chave gerada! Atualize o código no seu site.', 'ok');
+                }).catch(function (e) { setFeedback(wStatus, e.message, 'err'); }).finally(function () { setBtnLoading(rotBtn, false, 'Gerar nova chave'); });
+            };
+
+            var testWooBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary bxw-btn-sm', text: 'Testar loja externa' });
+            testWooBtn.onclick = function () {
+                setBtnLoading(testWooBtn, true);
+                ajax('bxw_portal_widget_test_woo', {
+                    external_wc_url: wWcUrl.value.trim(),
+                    external_wc_ck: wWcCk.value.trim(),
+                    external_wc_cs: wWcCs.value.trim()
+                }).then(function () {
+                    setFeedback(wStatus, 'Conexão WooCommerce externa OK!', 'ok');
+                }).catch(function (e) { setFeedback(wStatus, e.message, 'err'); }).finally(function () { setBtnLoading(testWooBtn, false, 'Testar loja externa'); });
+            };
+
+            var saveWidgetBtn = el('button', { type: 'button', class: 'bxw-btn', text: 'Salvar chat externo' });
+            saveWidgetBtn.onclick = function () {
+                setBtnLoading(saveWidgetBtn, true);
+                ajax('bxw_portal_widget_save', {
+                    enabled: wEnabled.checked ? '1' : '0',
+                    domains: wDomains.value,
+                    title: wTitle.value.trim(),
+                    subtitle: wSub.value.trim(),
+                    greeting: wGreet.value.trim(),
+                    accent_color: wAccent.value,
+                    position: wPos.value,
+                    external_wc_url: wWcUrl.value.trim(),
+                    external_wc_ck: wWcCk.value.trim(),
+                    external_wc_cs: wWcCs.value.trim()
+                }).then(function (r) {
+                    wSnippet.value = r.embed_snippet || '';
+                    wWcCk.value = '';
+                    wWcCs.value = '';
+                    setFeedback(wStatus, 'Configurações do chat externo salvas!', 'ok');
+                }).catch(function (e) { setFeedback(wStatus, e.message, 'err'); }).finally(function () { setBtnLoading(saveWidgetBtn, false, 'Salvar chat externo'); });
+            };
+
+            extCard.appendChild(el('p', { class: 'bxw-muted', text: 'Use o mesmo assistente (e a mesma cota mensal de respostas) no WhatsApp, na BALLX e no seu próprio site.' }));
+            extCard.appendChild(el('label', { class: 'bxw-checkbox-row', style: 'margin-bottom:10px;display:flex;' }, [wEnabled, 'Ativar chat no meu site externo']));
+            extCard.appendChild(el('div', { class: 'bxw-form-grid' }, [
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Título do chat' }), wTitle]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Subtítulo' }), wSub]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Saudação inicial' }), wGreet]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Posição na tela' }), wPos]),
+                el('div', { class: 'bxw-field' }, [el('label', { text: 'Cor principal' }), wAccent])
+            ]));
+            extCard.appendChild(el('div', { class: 'bxw-field' }, [el('label', { text: 'Domínios autorizados (um por linha, ex.: sualoja.com.br)' }), wDomains]));
+            extCard.appendChild(el('div', { class: 'bxw-field' }, [el('label', { text: 'Código para colar antes de </body> no seu site' }), wSnippet]));
+            extCard.appendChild(el('div', { class: 'bxw-actions-row' }, [copyBtn, rotBtn]));
+            extCard.appendChild(el('div', { style: 'margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);' }, [
+                el('strong', { text: 'Conectar loja WooCommerce externa (opcional)' }),
+                el('p', { class: 'bxw-muted', text: 'Permite consultar produtos e pedidos da sua própria loja fora da BALLX (chaves criptografadas, somente leitura).' }),
+                el('div', { class: 'bxw-form-grid' }, [
+                    el('div', { class: 'bxw-field' }, [el('label', { text: 'URL da loja externa' }), wWcUrl]),
+                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Consumer Key' }), wWcCk]),
+                    el('div', { class: 'bxw-field' }, [el('label', { text: 'Consumer Secret' }), wWcCs])
+                ]),
+                el('div', { class: 'bxw-actions-row' }, [testWooBtn, saveWidgetBtn])
+            ]));
+            extCard.appendChild(wStatus);
+
+            ajax('bxw_portal_widget_get', {}).then(function (r) {
+                wEnabled.checked = Boolean(r.enabled);
+                wTitle.value = r.title || 'Atendimento Online';
+                wSub.value = r.subtitle || '';
+                wGreet.value = r.greeting || '';
+                wAccent.value = r.accent_color || '#00C875';
+                wPos.value = r.position === 'left' ? 'left' : 'right';
+                wDomains.value = Array.isArray(r.domains) ? r.domains.join('\n') : '';
+                wSnippet.value = r.embed_snippet || '';
+                wWcUrl.value = r.external_wc_url || '';
+                if (r.external_wc_configured) {
+                    wWcCk.placeholder = 'Chave salva (deixe vazio para manter)';
+                    wWcCs.placeholder = 'Chave salva (deixe vazio para manter)';
+                }
+            }).catch(function () {});
+        } else {
+            extCard.appendChild(el('p', { class: 'bxw-muted', text: 'Recurso exclusivo do plano Business: unifique seu assistente com carrinho passo a passo no WhatsApp e chat em seu próprio site externo usando uma única cota mensal.' }));
+            extCard.appendChild(el('button', { type: 'button', class: 'bxw-btn bxw-mp-checkout', 'data-item-type': 'plan', 'data-plan-tier': 'business', text: 'Fazer upgrade para Business' }));
+        }
+        mount.appendChild(extCard);
+
         mount.appendChild(el('div', { class: 'bxw-subcard' }, [
             el('h4', { text: 'Comprar mais respostas automáticas (Mercado Pago)' }),
             el('div', { class: 'bxw-actions-row' }, [

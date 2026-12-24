@@ -95,6 +95,10 @@ class BXW_Portal {
 			'bxw_portal_kb_update'          => 'ajax_kb_update',
 			'bxw_portal_kb_delete'          => 'ajax_kb_delete',
 			'bxw_portal_kb_upload'          => 'ajax_kb_upload',
+			'bxw_portal_widget_get'         => 'ajax_widget_get',
+			'bxw_portal_widget_save'        => 'ajax_widget_save',
+			'bxw_portal_widget_rotate'      => 'ajax_widget_rotate',
+			'bxw_portal_widget_test_woo'    => 'ajax_widget_test_woo',
 			'bxw_portal_settings_get'       => 'ajax_settings_get',
 			'bxw_portal_settings_save'      => 'ajax_settings_save',
 		];
@@ -285,6 +289,7 @@ class BXW_Portal {
 				'subscribed'   => BXW_Subscription::has_active_subscription( $user_id ),
 				'subExpiresAt' => $sub_exp,
 				'subPlan'      => $sub_plan,
+				'isBusiness'   => in_array( $sub_plan, [ 'business', 'business_pilot' ], true ),
 				'userName'     => is_user_logged_in() ? wp_get_current_user()->display_name : '',
 				'userEmail'    => is_user_logged_in() ? wp_get_current_user()->user_email : '',
 			]
@@ -980,6 +985,51 @@ class BXW_Portal {
 		}
 		$title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
 		self::respond( BXW_API_Client::upload_knowledge_document( $merchant_id, $filename, $binary, $title ) );
+	}
+
+	/* Function 3 — External Website Chat Widget (Business plan only, v6.1.0) */
+	public static function ajax_widget_get() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		self::respond( BXW_API_Client::get_external_widget_config( $ext_id ) );
+	}
+
+	public static function ajax_widget_save() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$domains_raw      = isset( $_POST['domains'] ) ? sanitize_textarea_field( wp_unslash( $_POST['domains'] ) ) : '';
+		$domains          = array_values( array_filter( array_map( 'trim', preg_split( '/[\r\n,;]+/', $domains_raw ) ) ) );
+
+		$payload = [
+			'enabled'         => isset( $_POST['enabled'] ) && '1' === sanitize_key( wp_unslash( $_POST['enabled'] ) ),
+			'domains'         => $domains,
+			'title'           => isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '',
+			'subtitle'        => isset( $_POST['subtitle'] ) ? sanitize_text_field( wp_unslash( $_POST['subtitle'] ) ) : '',
+			'greeting'        => isset( $_POST['greeting'] ) ? sanitize_textarea_field( wp_unslash( $_POST['greeting'] ) ) : '',
+			'accent_color'    => isset( $_POST['accent_color'] ) ? sanitize_hex_color( wp_unslash( $_POST['accent_color'] ) ) : '#00C875',
+			'position'        => ( isset( $_POST['position'] ) && 'left' === sanitize_key( wp_unslash( $_POST['position'] ) ) ) ? 'left' : 'right',
+			'external_wc_url' => isset( $_POST['external_wc_url'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['external_wc_url'] ) ) ) : '',
+		];
+		if ( isset( $_POST['external_wc_ck'] ) ) {
+			$payload['external_wc_ck'] = trim( (string) wp_unslash( $_POST['external_wc_ck'] ) );
+		}
+		if ( isset( $_POST['external_wc_cs'] ) ) {
+			$payload['external_wc_cs'] = trim( (string) wp_unslash( $_POST['external_wc_cs'] ) );
+		}
+		self::respond( BXW_API_Client::save_external_widget_config( $ext_id, $payload ) );
+	}
+
+	public static function ajax_widget_rotate() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		self::respond( BXW_API_Client::rotate_external_widget_key( $ext_id ) );
+	}
+
+	public static function ajax_widget_test_woo() {
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$payload          = [
+			'external_wc_url' => isset( $_POST['external_wc_url'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['external_wc_url'] ) ) ) : '',
+			'external_wc_ck'  => isset( $_POST['external_wc_ck'] ) ? trim( (string) wp_unslash( $_POST['external_wc_ck'] ) ) : '',
+			'external_wc_cs'  => isset( $_POST['external_wc_cs'] ) ? trim( (string) wp_unslash( $_POST['external_wc_cs'] ) ) : '',
+		];
+		self::respond( BXW_API_Client::test_external_woo( $ext_id, $payload ) );
 	}
 
 	/* Settings */

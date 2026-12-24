@@ -3,7 +3,7 @@
  * Plugin Name:       BALLX WatBot Connect
  * Plugin URI:        https://watbot.selltechindproductions.in/
  * Description:       Integração oficial entre ballx.store e WatBot by Sell Tech IND. Productions. Painel completo de WhatsApp, atendimento, contatos, vendas, campanhas, automações e assistente virtual direto dentro do painel BALLX, com pagamento mensal via Mercado Pago.
- * Version:           6.0.0
+ * Version:           6.1.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Sell Tech IND. Productions × BALLX
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /* =====================================================================
  * INÍCIO BLOCO 1 — CONSTANTES (START BLOCK 1 — CONSTANTS)
  * ===================================================================== */
-define( 'BXW_VERSION', '6.0.0' );
+define( 'BXW_VERSION', '6.1.0' );
 define( 'BXW_FILE', __FILE__ );
 define( 'BXW_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BXW_URL', plugin_dir_url( __FILE__ ) );

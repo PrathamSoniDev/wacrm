@@ -145,7 +145,14 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "no-store" }],
       },
       {
-        source: "/:path((?!_next/static|_next/image|api).*)",
+        source: "/embed/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=300" },
+          { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+        ],
+      },
+      {
+        source: "/:path((?!_next/static|_next/image|api|embed).*)",
         headers: [
           {
             key: "Cache-Control",
