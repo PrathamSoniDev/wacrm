@@ -136,6 +136,7 @@ class BXW_Admin {
 			],
 			'plans'     => [
 				'pilot_business_enabled',
+				'card_auto_enabled', // BALLX 6.0.1
 			],
 		];
 		if ( isset( $tab_toggles[ $tab ] ) ) {
@@ -658,7 +659,7 @@ class BXW_Admin {
 
 	private static function render_plans_tab( $s ) {
 		$pilot_sold      = BXW_Subscription::get_pilot_business_sold_count();
-		$pilot_slots     = max( 1, (int) $s['pilot_business_slots'] );
+		$pilot_slots     = max( 0, (int) $s['pilot_business_slots'] ); // BALLX 6.0.1: 0 = sem piloto
 		$pilot_remaining = max( 0, $pilot_slots - $pilot_sold );
 		$synced_rows     = [
 			'Pro (Cartão Automático)'      => (int) $s['wc_product_id_plan_pro_card'],
@@ -685,6 +686,24 @@ class BXW_Admin {
 						<span class="description">Conta dona dos produtos dos planos no WooCommerce/Dokan (staging: <code>2</code> — Thiago Henrique). Nunca fica <code>0</code>.</span>
 					</td>
 				</tr>
+				<!-- ===== INÍCIO BLOCO BALLX 6.0.1 — CARTÃO AUTOMÁTICO LIBERADO? ===== -->
+				<tr>
+					<th scope="row">Cartão de crédito automático</th>
+					<td>
+						<label><input type="checkbox" name="bxw[card_auto_enabled]" value="1" <?php checked( $s['card_auto_enabled'] ?? '0', '1' ); ?> /> Liberar a opção <strong>Cartão de crédito (renovação automática)</strong> na tela de assinatura</label><br/>
+						<span class="description">Deixe desmarcado até o Mercado Pago liberar a cobrança recorrente no cartão. Desmarcado, o lojista só vê o <strong>Pix</strong> e qualquer pedido de cartão vira Pix.</span>
+					</td>
+				</tr>
+				<!-- ===== FIM BLOCO BALLX 6.0.1 ===== -->
+				<!-- ===== INÍCIO BLOCO BALLX 6.0.1 — SALDO MÍNIMO PARA O PREÇO COM BALLX ===== -->
+				<tr>
+					<th scope="row"><label for="bxw_ballx_min_balance">Saldo mínimo de BALLX (preço "Mín. c/ BALLX")</label></th>
+					<td>
+						<input id="bxw_ballx_min_balance" type="number" min="0" name="bxw[ballx_min_balance]" value="<?php echo esc_attr( $s['ballx_min_balance'] ?? '1000' ); ?>" class="small-text" /> BALLX na carteira
+						<p class="description">Quem mantém pelo menos esse saldo na carteira salva paga o "Mín. c/ BALLX" de cada plano (o BALLX Pay lê o saldo). Não vale no preço Fundador nem no Piloto. 0 = desligado.</p>
+					</td>
+				</tr>
+				<!-- ===== FIM BLOCO BALLX 6.0.1 ===== -->
 				<tr>
 					<th scope="row">Oferta Piloto Business (1 ano)</th>
 					<td>

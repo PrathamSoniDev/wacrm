@@ -123,18 +123,19 @@
       waLink.href = cfg.whatsapp_handoff_url;
       waLink.target = '_blank';
       waLink.rel = 'noopener noreferrer';
-      waLink.textContent = 'Continuar no WhatsApp ↗';
+      waLink.textContent = cfg.handoff_label || 'Continuar no WhatsApp ↗';
       waStrip.appendChild(waLink);
       panel.appendChild(waStrip);
     }
 
+    var isWhatsAppOnly = cfg.mode === 'whatsapp_only';
     var form = document.createElement('form');
     form.className = 'wb-form';
     var input = document.createElement('input');
     input.className = 'wb-inp';
     input.type = 'text';
     input.maxLength = 2000;
-    input.placeholder = 'Escreva sua dúvida...';
+    input.placeholder = cfg.placeholder || 'Escreva sua dúvida...';
     var sendBtn = document.createElement('button');
     sendBtn.className = 'wb-send';
     sendBtn.type = 'submit';
@@ -142,7 +143,9 @@
     sendBtn.textContent = '➤';
     form.appendChild(input);
     form.appendChild(sendBtn);
-    panel.appendChild(form);
+    if (!isWhatsAppOnly) {
+      panel.appendChild(form);
+    }
 
     var brandBar = document.createElement('div');
     brandBar.className = 'wb-brand';
@@ -157,7 +160,7 @@
     var launcher = document.createElement('button');
     launcher.className = 'wb-launcher';
     launcher.type = 'button';
-    launcher.textContent = '💬 ' + (cfg.title || 'Chat');
+    launcher.textContent = '💬 ' + (cfg.launcher_label || cfg.title || 'Chat');
 
     wrap.appendChild(panel);
     wrap.appendChild(launcher);
@@ -203,7 +206,7 @@
       sendBtn.disabled = true;
       input.value = '';
       addBubble('user', text, false);
-      var pending = addBubble('assistant', 'Pensando...', false);
+      var pending = addBubble('assistant', cfg.thinking_label || 'Pensando...', false);
 
       fetch(apiBase, {
         method: 'POST',

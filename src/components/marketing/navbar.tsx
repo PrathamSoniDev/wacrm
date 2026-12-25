@@ -3,18 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { buttonVariants } from "@/components/ui/button";
 import { ModeToggle } from "@/components/layout/mode-toggle";
+import { LanguageToggle } from "@/components/layout/language-toggle";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { href: "/#home", label: "Home" },
-  { href: "/#features", label: "Features" },
-  { href: "/#how-it-works", label: "How It Works" },
-  { href: "/#solutions", label: "Solutions" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/#contact", label: "Contact" },
+  { href: "/#home", key: "home" },
+  { href: "/#features", key: "features" },
+  { href: "/#how-it-works", key: "howItWorks" },
+  { href: "/#solutions", key: "solutions" },
+  { href: "/#pricing", key: "pricing" },
+  { href: "/#contact", key: "contact" },
 ] as const;
 
 export function MarketingNavbar({
@@ -22,6 +24,7 @@ export function MarketingNavbar({
 }: {
   isAuthenticated?: boolean;
 }) {
+  const t = useTranslations("Marketing.nav");
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -55,7 +58,7 @@ export function MarketingNavbar({
         {/* Desktop navigation */}
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-6 md:flex"
+          className="hidden items-center gap-5 md:flex lg:gap-6"
         >
           {NAV_LINKS.map((item) => (
             <Link
@@ -63,20 +66,21 @@ export function MarketingNavbar({
               href={item.href}
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              {item.label}
+              {t(item.key)}
             </Link>
           ))}
         </nav>
 
         {/* Right actions */}
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
+          <LanguageToggle />
           <ModeToggle />
           {isAuthenticated ? (
             <Link
               href="/dashboard"
               className={cn(buttonVariants({ variant: "default", size: "lg" }))}
             >
-              Open Dashboard
+              {t("openDashboard")}
             </Link>
           ) : (
             <>
@@ -84,13 +88,13 @@ export function MarketingNavbar({
                 href="/login"
                 className={cn(buttonVariants({ variant: "ghost", size: "lg" }))}
               >
-                Login
+                {t("login")}
               </Link>
               <Link
                 href="/signup"
                 className={cn(buttonVariants({ variant: "default", size: "lg" }))}
               >
-                Get Started
+                {t("getStarted")}
               </Link>
             </>
           )}
@@ -98,12 +102,15 @@ export function MarketingNavbar({
 
         {/* Mobile controls */}
         <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+          <LanguageToggle />
           <ModeToggle />
           <button
             ref={toggleBtnRef}
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={
+              mobileOpen ? "Close navigation menu" : "Open navigation menu"
+            }
             aria-expanded={mobileOpen}
             aria-controls="wb-mobile-nav-drawer"
             className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -142,7 +149,7 @@ export function MarketingNavbar({
                   onClick={() => setMobileOpen(false)}
                   className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
-                  {item.label}
+                  {t(item.key)}
                 </Link>
               ))}
             </nav>
@@ -156,7 +163,7 @@ export function MarketingNavbar({
                     "min-h-11 w-full",
                   )}
                 >
-                  Open Dashboard
+                  {t("openDashboard")}
                 </Link>
               ) : (
                 <>
@@ -168,7 +175,7 @@ export function MarketingNavbar({
                       "min-h-11 w-full",
                     )}
                   >
-                    Login
+                    {t("login")}
                   </Link>
                   <Link
                     href="/signup"
@@ -178,7 +185,7 @@ export function MarketingNavbar({
                       "min-h-11 w-full",
                     )}
                   >
-                    Get Started
+                    {t("getStarted")}
                   </Link>
                 </>
               )}

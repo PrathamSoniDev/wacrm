@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { Globe, Mail, MessageCircle, Phone } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { BRAND, getWhatsAppSupportUrl } from "@/lib/brand";
 import { BrandLogo } from "@/components/brand/brand-logo";
 
-export function MarketingFooter() {
+export async function MarketingFooter() {
+  const t = await getTranslations("Marketing.footer");
+
   return (
     <footer
       data-wb-footer
@@ -12,47 +15,45 @@ export function MarketingFooter() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand column */}
-          <div className="space-y-4 min-w-0">
+          <div className="min-w-0 space-y-4">
             <BrandLogo size="md" variant="full" />
             <p className="text-sm leading-relaxed text-muted-foreground">
-              {BRAND.category}. Built on the official WhatsApp Business Cloud
-              API to unify customer conversations, sales pipelines, broadcasts,
-              and automation.
+              {BRAND.category}. {t("tagline")}
             </p>
             <p className="text-xs font-medium text-foreground">
-              Company: {BRAND.companyName} · Serving teams in India, Brazil, and globally
+              {t("companyLine", { company: BRAND.companyName })}
             </p>
           </div>
 
           {/* Product links */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-              Product
+              {t("product")}
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
               <li>
                 <Link href="/#features" className="hover:text-foreground">
-                  Features
+                  {t("features")}
                 </Link>
               </li>
               <li>
                 <Link href="/#how-it-works" className="hover:text-foreground">
-                  How It Works
+                  {t("howItWorks")}
                 </Link>
               </li>
               <li>
                 <Link href="/#solutions" className="hover:text-foreground">
-                  Business Solutions
+                  {t("solutions")}
                 </Link>
               </li>
               <li>
                 <Link href="/#security" className="hover:text-foreground">
-                  Security
+                  {t("security")}
                 </Link>
               </li>
               <li>
                 <Link href="/#faq" className="hover:text-foreground">
-                  FAQ
+                  {t("faq")}
                 </Link>
               </li>
             </ul>
@@ -61,32 +62,32 @@ export function MarketingFooter() {
           {/* Company & Legal */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-              Company &amp; Legal
+              {t("companyLegal")}
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
               <li>
                 <Link href="/about" className="hover:text-foreground">
-                  About WatBot
+                  {t("about")}
                 </Link>
               </li>
               <li>
                 <Link href="/support" className="hover:text-foreground">
-                  Customer Support
+                  {t("support")}
                 </Link>
               </li>
               <li>
                 <Link href="/privacy" className="hover:text-foreground">
-                  Privacy Policy
+                  {t("privacy")}
                 </Link>
               </li>
               <li>
                 <Link href="/terms" className="hover:text-foreground">
-                  Terms of Service
+                  {t("terms")}
                 </Link>
               </li>
               <li>
                 <Link href="/login" className="hover:text-foreground">
-                  Sign In
+                  {t("signIn")}
                 </Link>
               </li>
             </ul>
@@ -95,7 +96,7 @@ export function MarketingFooter() {
           {/* Official Contact */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-              Developer &amp; Support
+              {t("developerSupport")}
             </h3>
             <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
               <li>
@@ -135,7 +136,7 @@ export function MarketingFooter() {
                   className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
                 >
                   <MessageCircle className="size-4 shrink-0" />
-                  <span>WhatsApp Support Chat</span>
+                  <span>{t("whatsappSupport")}</span>
                 </a>
               </li>
             </ul>
@@ -145,7 +146,7 @@ export function MarketingFooter() {
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
           <p>{BRAND.copyright}</p>
           <p>
-            Official Website:{" "}
+            {t("officialWebsite")}{" "}
             <a
               href={BRAND.website}
               target="_blank"

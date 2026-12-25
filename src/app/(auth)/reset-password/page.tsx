@@ -1,26 +1,11 @@
 "use client";
 
-// ============================================================
-// /reset-password — the form the password-reset email leads to.
-//
-// The emailed link lands on /auth/callback, which exchanges it for a
-// session and 303s here. So on arrival the visitor either has a
-// recovery session (show the form) or doesn't (the link was spent,
-// expired, or opened in a browser without the PKCE verifier cookie —
-// say so, with a way to request a new one). Bouncing to /login with
-// no explanation was the locked-out experience issue #592 describes.
-//
-// Not gated by the middleware on purpose: the "expired" state must be
-// reachable signed-out, and a signed-in visitor must not be redirected
-// away from the very page they need.
-// ============================================================
-
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import {
   Card,
@@ -30,8 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { CheckCircle, KeyRound, Loader2, MailX } from "lucide-react";
-import { BrandLogo } from "@/components/brand/brand-logo";
-import { BrandSupportFooter } from "@/components/brand/auth-brand-footer";
+import { AuthSplitShell } from "@/components/auth/auth-split-shell";
 
 type Status = "checking" | "ready" | "expired" | "done";
 
@@ -47,8 +31,6 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     let cancelled = false;
-    // The callback wrote the session cookies server-side; the browser
-    // client reads them here. No user → the link didn't yield a session.
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!cancelled) setStatus(user ? "ready" : "expired");
     });
@@ -65,7 +47,6 @@ export default function ResetPasswordPage() {
       setError(t("passwordsMismatch"));
       return;
     }
-    // Same floor as /signup.
     if (password.length < 6) {
       setError(t("passwordTooShort"));
       return;
@@ -84,22 +65,21 @@ export default function ResetPasswordPage() {
 
   if (status === "checking") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          {t("checking")}
-        </div>
-      </div>
+      <AuthSplitShell>
+        <Card className="w-full border-border bg-card">
+          <CardContent className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {t("checking")}
+          </CardContent>
+        </Card>
+      </AuthSplitShell>
     );
   }
 
   if (status === "expired") {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
-        <Link href="/" className="mb-6">
-          <BrandLogo size="md" variant="full" />
-        </Link>
-        <Card className="w-full max-w-md border-border bg-card">
+      <AuthSplitShell>
+        <Card className="w-full border-border bg-card">
           <CardHeader className="items-center text-center">
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10">
               <MailX className="h-6 w-6 text-amber-400" />
@@ -127,18 +107,14 @@ export default function ResetPasswordPage() {
             </Link>
           </CardContent>
         </Card>
-        <BrandSupportFooter />
-      </div>
+      </AuthSplitShell>
     );
   }
 
   if (status === "done") {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
-        <Link href="/" className="mb-6">
-          <BrandLogo size="md" variant="full" />
-        </Link>
-        <Card className="w-full max-w-md border-border bg-card">
+      <AuthSplitShell>
+        <Card className="w-full border-border bg-card">
           <CardHeader className="items-center text-center">
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <CheckCircle className="h-6 w-6 text-primary" />
@@ -154,11 +130,7 @@ export default function ResetPasswordPage() {
             <Button
               className="h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={() => {
-                // Full-page navigation, like /login: the middleware
-                // gating /dashboard must see the session cookies on a
-                // fresh top-level request, which a soft router.push
-                // can race (issue #365).
-                // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate full reload so the auth cookies reach the middleware
+                // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate full reload so auth cookies reach middleware
                 window.location.href = "/dashboard";
               }}
             >
@@ -166,17 +138,13 @@ export default function ResetPasswordPage() {
             </Button>
           </CardContent>
         </Card>
-        <BrandSupportFooter />
-      </div>
+      </AuthSplitShell>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
-      <Link href="/" className="mb-6">
-        <BrandLogo size="md" variant="full" />
-      </Link>
-      <Card className="w-full max-w-md border-border bg-card">
+    <AuthSplitShell>
+      <Card className="w-full border-border bg-card">
         <CardHeader className="items-center text-center">
           <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
             <KeyRound className="h-6 w-6 text-primary" />
@@ -198,9 +166,8 @@ export default function ResetPasswordPage() {
               <Label htmlFor="password" className="text-muted-foreground">
                 {t("passwordLabel")}
               </Label>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
                 autoComplete="new-password"
                 placeholder={t("passwordPlaceholder")}
                 value={password}
@@ -214,9 +181,8 @@ export default function ResetPasswordPage() {
               <Label htmlFor="confirmPassword" className="text-muted-foreground">
                 {t("confirmPasswordLabel")}
               </Label>
-              <Input
+              <PasswordInput
                 id="confirmPassword"
-                type="password"
                 autoComplete="new-password"
                 placeholder={t("confirmPasswordPlaceholder")}
                 value={confirmPassword}
@@ -236,7 +202,6 @@ export default function ResetPasswordPage() {
           </form>
         </CardContent>
       </Card>
-      <BrandSupportFooter />
-    </div>
+    </AuthSplitShell>
   );
 }

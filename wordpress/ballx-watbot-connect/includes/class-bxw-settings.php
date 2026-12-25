@@ -52,6 +52,8 @@ class BXW_Settings {
 			// Plan & AI Pack Pricing (config-driven, never hardcoded in views)
 			'platform_vendor_user_id'         => '2',
 			'pilot_business_enabled'          => '1',
+			'card_auto_enabled'               => '0', // BALLX 6.0.1: cartão automático só depois da liberação do Mercado Pago
+			'ballx_min_balance'               => '1000', // BALLX 6.0.1: saldo mínimo de BALLX na carteira para o preço "Mín. c/ BALLX" (0 = desligado)
 			'pilot_business_slots'            => '5',
 			'pilot_business_price_brl'        => '149',
 			'plan_founder_price_brl'          => '149',
@@ -143,6 +145,7 @@ class BXW_Settings {
 			'pilot_business_enabled',
 			'billing_reminders_enabled',
 			'billing_whatsapp_enabled',
+			'card_auto_enabled', // BALLX 6.0.1
 		];
 		$textarea_keys = [ 'assistant_greeting' ];
 

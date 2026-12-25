@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { BRAND, getCanonicalUrl, getSiteUrl } from '@/lib/brand';
 
+export const GOOGLE_SITE_VERIFICATION =
+  'hbBFpEdmsNewp_nd6wGWpyIutgAYbdW4ObJ9W9gkQa4';
+
 /**
  * Unverified Local / Entity SEO fields guarded by `isVerifiedValue()`.
  * Replace each `TODO_VERIFY_*` constant once confirmed with Sell Tech IND. Productions;
@@ -80,7 +83,7 @@ export const HOME_FAQS = [
   {
     question: 'How does WatBot work?',
     answer:
-      'After activating your annual workspace subscription on signup, you connect your official WhatsApp Business API credentials inside WatBot Settings. Inbound customer messages arrive via secure webhooks into your shared team inbox, where agents, automations, flows, or your AI assistant can respond, tag contacts, and update pipeline deals.',
+      'Start with a 7-day free trial (no card required), then connect your official WhatsApp Business API credentials inside WatBot Settings. Inbound customer messages arrive via secure webhooks into your shared team inbox, where agents, automations, flows, your embeddable website chat widget, or your AI assistant can respond, tag contacts, and update pipeline deals.',
   },
   {
     question: 'Do I need a WhatsApp Business Account?',
@@ -90,7 +93,7 @@ export const HOME_FAQS = [
   {
     question: 'How does WatBot pricing and subscription work?',
     answer:
-      'WatBot offers a straightforward Annual Plan at ₹14,999/year (INR) billed once per year via Razorpay during workspace signup, giving your business full access to the shared inbox, pipelines, broadcasts, workflows, AI replies, and monthly reports.',
+      'Every new workspace starts with a 7-day free trial with full platform access. After 7 days, continue on the Annual Plan at ₹14,999/year (INR) billed once per year via Razorpay, giving your business full access to the shared inbox, pipelines, broadcasts, workflows, AI replies, embeddable website chat widget, and monthly reports.',
   },
   {
     question: 'Can multiple team members manage conversations?',
@@ -110,7 +113,7 @@ export const HOME_FAQS = [
   {
     question: 'Does WatBot support AI-powered replies?',
     answer:
-      'Yes. WatBot lets you connect your own OpenAI, Anthropic, or OpenAI-compatible API key to draft replies in the inbox, run a knowledge-base-grounded auto-reply bot with per-conversation reply caps, and hand off conversations to human agents with an automatic summary.',
+      'Yes. WatBot lets you connect your own Google Gemini, OpenAI, Anthropic, or OpenAI-compatible API key to draft replies in the inbox, run a knowledge-base-grounded auto-reply bot on WhatsApp and your embeddable website chat widget with per-conversation reply caps, and hand off conversations to human agents with an automatic summary.',
   },
   {
     question: 'How can I contact customer support?',

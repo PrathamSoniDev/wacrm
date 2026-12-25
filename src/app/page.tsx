@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import {
   ArrowRight,
   BarChart3,
@@ -34,10 +35,7 @@ import {
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
-import {
-  BRAND,
-  getWhatsAppSupportUrl,
-} from "@/lib/brand";
+import { BRAND, getWhatsAppSupportUrl } from "@/lib/brand";
 import {
   HOME_FAQS,
   HOME_HOW_IT_WORKS,
@@ -61,71 +59,19 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = buildRouteMetadata("home");
 
-const FEATURES = [
-  {
-    icon: MessageSquare,
-    title: "WhatsApp Shared Team Inbox",
-    description:
-      "Collaborate on one official WhatsApp Business number with live conversation statuses, agent assignment, media sharing, and reply-window indicators.",
-  },
-  {
-    icon: Users,
-    title: "Customer and Contact Management",
-    description:
-      "Organize leads and customers with deduplicated phone/BSUID profiles, custom fields, color-coded tags, internal notes, and CSV bulk imports.",
-  },
-  {
-    icon: GitBranch,
-    title: "Sales Pipeline and Deal Management",
-    description:
-      "Track opportunities across customizable Kanban pipeline stages, assign deal owners, configure workspace currencies, and monitor won/lost outcomes.",
-  },
-  {
-    icon: Radio,
-    title: "WhatsApp Broadcast Campaigns",
-    description:
-      "Send approved WhatsApp template campaigns to segmented audiences with per-recipient variable substitution and live sent, delivered, read, and reply tracking.",
-  },
-  {
-    icon: Workflow,
-    title: "Workflow Automation & Visual Flows",
-    description:
-      "Build event-driven automations and interactive node-based flows with keyword matching, conditional branches, delays, tags, and deal creation.",
-  },
-  {
-    icon: Bot,
-    title: "AI-Powered Customer Support",
-    description:
-      "Connect your OpenAI, Anthropic, or OpenAI-compatible API key for one-click AI reply drafts, bounded auto-reply bots, and seamless human handoffs.",
-  },
-  {
-    icon: BookOpen,
-    title: "Knowledge Base Management",
-    description:
-      "Upload FAQs, policies, and product guides so the AI assistant grounds answers in your real business knowledge using full-text and semantic retrieval.",
-  },
-  {
-    icon: UsersRound,
-    title: "Team Collaboration",
-    description:
-      "Invite teammates via secure one-time links with four role tiers (Owner, Admin, Agent, Viewer), presence tracking, and assignment notifications.",
-  },
-  {
-    icon: Code2,
-    title: "API and Webhook Integration",
-    description:
-      "Automate external systems using scoped REST API keys (/api/v1) and HMAC-SHA256 signed outbound webhooks for real-time CRM events.",
-  },
-  {
-    icon: BarChart3,
-    title: "Business Analytics and Reporting",
-    description:
-      "Monitor response times, hourly message volume, pipeline velocity, broadcast read rates, and receive automated monthly email reports via Resend.",
-  },
+const FEATURE_ICONS = [
+  MessageSquare,
+  Users,
+  GitBranch,
+  Radio,
+  Workflow,
+  Bot,
+  Code2,
+  BookOpen,
+  UsersRound,
+  Code2,
+  BarChart3,
 ] as const;
-
-// Steps and FAQs are sourced from @/config/seo.config (HOME_HOW_IT_WORKS, HOME_FAQS)
-// so visible content and HowTo / FAQPage JSON-LD always remain in exact 1:1 sync.
 
 const SOLUTIONS = [
   {
@@ -211,7 +157,10 @@ const SECURITY_PILLARS = [
   },
 ] as const;
 
-// FAQ data imported from @/config/seo.config (HOME_FAQS)
+interface TranslatedFeature {
+  title: string;
+  description: string;
+}
 
 export default async function HomePage() {
   let isAuthenticated = false;
@@ -225,619 +174,633 @@ export default async function HomePage() {
     isAuthenticated = false;
   }
 
+  const t = await getTranslations("Marketing");
+  const featureItems = (t.raw("features.items") as TranslatedFeature[]) ?? [];
+  const aiBullets = (t.raw("ai.bullets") as string[]) ?? [];
+  const pricingFeatures = (t.raw("pricing.features") as string[]) ?? [];
+
   const jsonLd = buildHomeSchemaGraph();
 
   return (
     <MarketingMotionShell>
       <div id="home" className="flex min-h-dvh-safe flex-col text-foreground">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
 
-      <MarketingNavbar isAuthenticated={isAuthenticated} />
+        <MarketingNavbar isAuthenticated={isAuthenticated} />
 
-      <main className="flex-1">
-        {/* Hero */}
-        <section
-          data-wb-section
-          className="border-b border-border/50 bg-transparent"
-        >
-          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-            <div className="mx-auto max-w-3xl text-center">
-              <div data-wb-hero-badge className="mb-5 flex justify-center">
-                <BrandLogo size="lg" variant="full" />
-              </div>
-              <div
-                data-wb-hero-badge
-                className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary backdrop-blur-sm"
-              >
-                <span className="size-2 rounded-full bg-primary" />
-                {BRAND.fullName}
-              </div>
-
-              <h1
-                data-wb-hero-title
-                className="mt-6 text-[clamp(2rem,5vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-foreground"
-              >
-                Turn WhatsApp Conversations Into Business Growth.
-              </h1>
-
-              <p
-                data-wb-hero-sub
-                data-speakable="true"
-                className="wb-prose-measure mx-auto mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg"
-              >
-                Manage customer conversations, automate workflows, organize your
-                sales pipeline, and build stronger customer relationships — all
-                from one powerful WhatsApp CRM platform.
-              </p>
-
-              <div
-                data-wb-hero-cta
-                className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
-              >
-                <Link
-                  href={isAuthenticated ? "/dashboard" : "/signup"}
-                  className={cn(
-                    buttonVariants({ variant: "default", size: "lg" }),
-                    "h-11 w-full px-6 text-sm font-semibold sm:w-auto",
-                  )}
-                >
-                  {isAuthenticated ? "Open Dashboard" : "Get Started"}
-                  <ArrowRight className="size-4" />
-                </Link>
-                <Link
-                  href="#features"
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "lg" }),
-                    "h-11 w-full px-6 text-sm font-semibold backdrop-blur-sm sm:w-auto",
-                  )}
-                >
-                  Explore Features
-                </Link>
-              </div>
-            </div>
-
-            <div data-wb-hero-preview className="mt-12 sm:mt-16">
-              <DashboardPreview />
-            </div>
-          </div>
-        </section>
-
-        {/* Features */}
-        <section id="features" data-wb-section className="scroll-mt-20 py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="wb-reveal mx-auto max-w-2xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Platform Capabilities
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Everything your team needs on WhatsApp
-              </h2>
-              <p
-                data-speakable="true"
-                className="wb-prose-measure mx-auto mt-3 text-base text-muted-foreground"
-              >
-                WatBot unifies the official WhatsApp Business Cloud API with a
-                multi-agent shared inbox, Kanban sales pipelines, segmented
-                template broadcasts, visual flows, and BYOK AI reply automation inside
-                one isolated multi-tenant workspace.
-              </p>
-            </div>
-
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map((feature) => (
-                <article
-                  key={feature.title}
-                  className="wb-glass-card wb-reveal flex flex-col rounded-xl border p-6"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <feature.icon className="size-5" />
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold text-foreground">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {feature.description}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* How It Works */}
-        <section
-          id="how-it-works"
-          data-wb-section
-          className="scroll-mt-20 border-y border-border/50 bg-card/15 py-16 sm:py-24"
-        >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="wb-reveal mx-auto max-w-2xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                How It Works
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                From Meta setup to automated growth in four steps
-              </h2>
-              <p
-                data-speakable="true"
-                className="wb-prose-measure mx-auto mt-3 text-base text-muted-foreground"
-              >
-                Activate your workspace, connect an official WhatsApp Business
-                number, assign inbound threads to teammates and pipelines, and
-                turn on interactive flows, AI replies, and automated monthly
-                reporting.
-              </p>
-            </div>
-
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {HOME_HOW_IT_WORKS.map((item) => (
-                <div
-                  key={item.step}
-                  className="wb-glass-card wb-reveal relative flex flex-col rounded-xl border p-6"
-                >
-                  <span className="inline-flex w-fit rounded-md bg-primary/10 px-2.5 py-1 font-mono text-xs font-bold text-primary">
-                    Step {item.step}
-                  </span>
-                  <h3 className="mt-4 text-base font-semibold text-foreground">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {item.description}
-                  </p>
+        <main className="flex-1">
+          {/* Hero */}
+          <section
+            data-wb-section
+            className="border-b border-border/50 bg-transparent"
+          >
+            <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+              <div className="mx-auto max-w-3xl text-center">
+                <div data-wb-hero-badge className="mb-5 flex justify-center">
+                  <BrandLogo size="lg" variant="full" />
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Business Solutions */}
-        <section id="solutions" data-wb-section className="scroll-mt-20 py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="wb-reveal mx-auto max-w-2xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Business Solutions
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Built for teams across industries
-              </h2>
-              <p className="mt-3 text-base text-muted-foreground">
-                Adapt pipelines, tags, custom fields, templates, and workflows to
-                match how your organization communicates with customers.
-              </p>
-            </div>
-
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {SOLUTIONS.map((item) => (
                 <div
-                  key={item.industry}
-                  className="wb-glass-card wb-reveal rounded-xl border p-5"
+                  data-wb-hero-badge
+                  className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary backdrop-blur-sm"
                 >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <item.icon className="size-4" />
+                  <span className="size-2 rounded-full bg-primary" />
+                  {BRAND.fullName}
+                </div>
+
+                <h1
+                  data-wb-hero-title
+                  className="mt-6 text-[clamp(2rem,5vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-foreground"
+                >
+                  {t("hero.title")}
+                </h1>
+
+                <p
+                  data-wb-hero-sub
+                  data-speakable="true"
+                  className="wb-prose-measure mx-auto mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg"
+                >
+                  {t("hero.subtitle")}
+                </p>
+
+                <div
+                  data-wb-hero-cta
+                  className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
+                >
+                  <Link
+                    href={isAuthenticated ? "/dashboard" : "/signup"}
+                    className={cn(
+                      buttonVariants({ variant: "default", size: "lg" }),
+                      "h-11 w-full px-6 text-sm font-semibold sm:w-auto",
+                    )}
+                  >
+                    {isAuthenticated
+                      ? t("hero.openDashboard")
+                      : t("hero.primaryCta")}
+                    <ArrowRight className="size-4" />
+                  </Link>
+                  <Link
+                    href="#features"
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "lg" }),
+                      "h-11 w-full px-6 text-sm font-semibold backdrop-blur-sm sm:w-auto",
+                    )}
+                  >
+                    {t("hero.secondaryCta")}
+                  </Link>
+                </div>
+
+                <p className="mt-4 text-xs font-medium text-muted-foreground">
+                  {t("hero.trialNote")}
+                </p>
+              </div>
+
+              <div data-wb-hero-preview className="mt-12 sm:mt-16">
+                <DashboardPreview />
+              </div>
+            </div>
+          </section>
+
+          {/* Features */}
+          <section
+            id="features"
+            data-wb-section
+            className="scroll-mt-20 py-16 sm:py-24"
+          >
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="wb-reveal mx-auto max-w-2xl text-center">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  {t("features.eyebrow")}
+                </p>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  {t("features.title")}
+                </h2>
+                <p
+                  data-speakable="true"
+                  className="wb-prose-measure mx-auto mt-3 text-base text-muted-foreground"
+                >
+                  {t("features.subtitle")}
+                </p>
+              </div>
+
+              <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {featureItems.map((feature, idx) => {
+                  const Icon = FEATURE_ICONS[idx % FEATURE_ICONS.length];
+                  return (
+                    <article
+                      key={feature.title}
+                      className="wb-glass-card wb-reveal flex flex-col rounded-xl border p-6"
+                    >
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <Icon className="size-5" />
+                      </div>
+                      <h3 className="mt-4 text-base font-semibold text-foreground">
+                        {feature.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                        {feature.description}
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* How It Works */}
+          <section
+            id="how-it-works"
+            data-wb-section
+            className="scroll-mt-20 border-y border-border/50 bg-card/15 py-16 sm:py-24"
+          >
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="wb-reveal mx-auto max-w-2xl text-center">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  {t("howItWorks.eyebrow")}
+                </p>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  {t("howItWorks.title")}
+                </h2>
+                <p
+                  data-speakable="true"
+                  className="wb-prose-measure mx-auto mt-3 text-base text-muted-foreground"
+                >
+                  {t("howItWorks.subtitle")}
+                </p>
+              </div>
+
+              <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {HOME_HOW_IT_WORKS.map((item) => (
+                  <div
+                    key={item.step}
+                    className="wb-glass-card wb-reveal relative flex flex-col rounded-xl border p-6"
+                  >
+                    <span className="inline-flex w-fit rounded-md bg-primary/10 px-2.5 py-1 font-mono text-xs font-bold text-primary">
+                      Step {item.step}
+                    </span>
+                    <h3 className="mt-4 text-base font-semibold text-foreground">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      {item.description}
+                    </p>
                   </div>
-                  <h3 className="mt-3.5 text-sm font-semibold text-foreground">
-                    {item.industry}
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Business Solutions */}
+          <section
+            id="solutions"
+            data-wb-section
+            className="scroll-mt-20 py-16 sm:py-24"
+          >
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="wb-reveal mx-auto max-w-2xl text-center">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  {t("solutions.eyebrow")}
+                </p>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  {t("solutions.title")}
+                </h2>
+                <p className="mt-3 text-base text-muted-foreground">
+                  {t("solutions.subtitle")}
+                </p>
+              </div>
+
+              <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {SOLUTIONS.map((item) => (
+                  <div
+                    key={item.industry}
+                    className="wb-glass-card wb-reveal rounded-xl border p-5"
+                  >
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <item.icon className="size-4" />
+                    </div>
+                    <h3 className="mt-3.5 text-sm font-semibold text-foreground">
+                      {item.industry}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                      {item.benefit}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* AI & Automation */}
+          <section
+            data-wb-section
+            className="border-y border-border/50 bg-card/15 py-16 sm:py-24"
+          >
+            <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+              <div className="wb-reveal">
+                <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                  <Bot className="size-3.5" />
+                  {t("ai.badge")}
+                </div>
+                <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  {t("ai.title")}
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+                  {t("ai.subtitle")}
+                </p>
+
+                <ul className="mt-6 space-y-3 text-sm text-foreground">
+                  {aiBullets.map((point) => (
+                    <li key={point} className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="wb-glass-card wb-reveal rounded-xl border p-5">
+                  <Sparkles className="size-5 text-primary" />
+                  <h3 className="mt-3 text-sm font-semibold text-foreground">
+                    AI Reply Drafts &amp; Playground
                   </h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                    {item.benefit}
+                    Test prompts against your knowledge base in the Playground
+                    before enabling live inbox drafts or bounded auto-replies.
                   </p>
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* AI & Automation */}
-        <section
-          data-wb-section
-          className="border-y border-border/50 bg-card/15 py-16 sm:py-24"
-        >
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-            <div className="wb-reveal">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                <Bot className="size-3.5" />
-                AI &amp; Automation Engine
+                <div className="wb-glass-card wb-reveal rounded-xl border p-5">
+                  <BookOpen className="size-5 text-primary" />
+                  <h3 className="mt-3 text-sm font-semibold text-foreground">
+                    Knowledge Base Grounding
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                    Store FAQs, return policies, PDFs, and product docs per
+                    workspace with instant re-indexing and usage tracking.
+                  </p>
+                </div>
+                <div className="wb-glass-card wb-reveal rounded-xl border p-5">
+                  <Zap className="size-5 text-primary" />
+                  <h3 className="mt-3 text-sm font-semibold text-foreground">
+                    Multi-Step Automations
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                    Branch on contact fields, tags, or time of day, wait for
+                    customer replies, send templates, or trigger webhooks.
+                  </p>
+                </div>
+                <div className="wb-glass-card wb-reveal rounded-xl border p-5">
+                  <Layers className="size-5 text-primary" />
+                  <h3 className="mt-3 text-sm font-semibold text-foreground">
+                    Visual Flow Builder
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                    Design interactive button and list menus on a visual canvas
+                    with per-run execution logs.
+                  </p>
+                </div>
               </div>
-              <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Smart replies grounded in your business knowledge
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-                Bring your own OpenAI, Anthropic, or OpenAI-compatible key with
-                zero per-seat AI markups. Pair AI assistance with deterministic
-                workflow rules and interactive visual flows.
-              </p>
+            </div>
+          </section>
 
-              <ul className="mt-6 space-y-3 text-sm text-foreground">
-                {[
-                  "AI-assisted reply drafts directly inside the Shared Inbox composer",
-                  "Knowledge-base-powered answers using Postgres full-text and pgvector retrieval",
-                  "Automated customer workflows triggered by inbound messages, keywords, tags, or schedules",
-                  "Clean human handoff that pauses the bot and writes an internal summary for agents",
-                  "Lead management automation to tag contacts, assign agents, and create pipeline deals",
-                ].map((point) => (
-                  <li key={point} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
-                    <span>{point}</span>
-                  </li>
+          {/* Security */}
+          <section
+            id="security"
+            data-wb-section
+            className="scroll-mt-20 py-16 sm:py-24"
+          >
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="wb-reveal mx-auto max-w-2xl text-center">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  {t("security.eyebrow")}
+                </p>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  {t("security.title")}
+                </h2>
+                <p className="mt-3 text-base text-muted-foreground">
+                  {t("security.subtitle")}
+                </p>
+              </div>
+
+              <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {SECURITY_PILLARS.map((item) => (
+                  <div
+                    key={item.title}
+                    className="wb-glass-card wb-reveal rounded-xl border p-6"
+                  >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <item.icon className="size-5" />
+                    </div>
+                    <h3 className="mt-4 text-base font-semibold text-foreground">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      {item.description}
+                    </p>
+                  </div>
                 ))}
-              </ul>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="wb-glass-card wb-reveal rounded-xl border p-5">
-                <Sparkles className="size-5 text-primary" />
-                <h3 className="mt-3 text-sm font-semibold text-foreground">
-                  AI Reply Drafts &amp; Playground
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                  Test prompts against your knowledge base in the Playground
-                  before enabling live inbox drafts or bounded auto-replies.
-                </p>
-              </div>
-              <div className="wb-glass-card wb-reveal rounded-xl border p-5">
-                <BookOpen className="size-5 text-primary" />
-                <h3 className="mt-3 text-sm font-semibold text-foreground">
-                  Knowledge Base Grounding
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                  Store FAQs, return policies, and product docs per workspace
-                  with instant re-indexing and usage tracking.
-                </p>
-              </div>
-              <div className="wb-glass-card wb-reveal rounded-xl border p-5">
-                <Zap className="size-5 text-primary" />
-                <h3 className="mt-3 text-sm font-semibold text-foreground">
-                  Multi-Step Automations
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                  Branch on contact fields, tags, or time of day, wait for
-                  customer replies, send templates, or trigger webhooks.
-                </p>
-              </div>
-              <div className="wb-glass-card wb-reveal rounded-xl border p-5">
-                <Layers className="size-5 text-primary" />
-                <h3 className="mt-3 text-sm font-semibold text-foreground">
-                  Visual Flow Builder
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                  Design interactive button and list menus on a visual canvas
-                  with per-run execution logs.
-                </p>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Security */}
-        <section id="security" data-wb-section className="scroll-mt-20 py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="wb-reveal mx-auto max-w-2xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Platform Security
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Built with multi-tenant isolation from the database up
-              </h2>
-              <p className="mt-3 text-base text-muted-foreground">
-                Every workspace is isolated at both the server and PostgreSQL
-                Row-Level Security layers.
-              </p>
-            </div>
-
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {SECURITY_PILLARS.map((item) => (
-                <div
-                  key={item.title}
-                  className="wb-glass-card wb-reveal rounded-xl border p-6"
+          {/* Platform Comparison */}
+          <section
+            id="comparison"
+            data-wb-section
+            className="scroll-mt-20 border-t border-border/50 py-16 sm:py-24"
+          >
+            <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+              <div className="wb-reveal mx-auto max-w-2xl text-center">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  {t("comparison.eyebrow")}
+                </p>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  {t("comparison.title")}
+                </h2>
+                <p
+                  data-speakable="true"
+                  className="wb-prose-measure mx-auto mt-3 text-base text-muted-foreground"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <item.icon className="size-5" />
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold text-foreground">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+                  {t("comparison.subtitle")}
+                </p>
+              </div>
 
-        {/* Platform Comparison (AEO / GEO Structured Table) */}
-        <section
-          id="comparison"
-          data-wb-section
-          className="scroll-mt-20 border-t border-border/50 py-16 sm:py-24"
-        >
-          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <div className="wb-reveal mx-auto max-w-2xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                CRM Comparison
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                WatBot vs Standard WhatsApp Business App
-              </h2>
-              <p
-                data-speakable="true"
-                className="wb-prose-measure mx-auto mt-3 text-base text-muted-foreground"
-              >
-                Built for growing businesses that have outgrown single-phone
-                messaging and need multi-agent routing, structured sales deals,
-                and verified API automations.
-              </p>
-            </div>
-
-            <div className="wb-glass-card wb-reveal mt-10 overflow-hidden rounded-2xl border">
-              <div className="wb-table-scroll">
-                <table className="w-full min-w-[600px] border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-border bg-muted/40">
-                      <th scope="col" className="px-5 py-3.5 font-semibold text-foreground">
-                        Capability
-                      </th>
-                      <th scope="col" className="px-5 py-3.5 font-semibold text-primary">
-                        WatBot Platform
-                      </th>
-                      <th scope="col" className="px-5 py-3.5 font-semibold text-muted-foreground">
-                        Standard Business App
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/70">
-                    {WHATSAPP_CAPABILITIES_COMPARISON.map((row) => (
-                      <tr key={row.capability} className="align-top">
+              <div className="wb-glass-card wb-reveal mt-10 overflow-hidden rounded-2xl border">
+                <div className="wb-table-scroll">
+                  <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-border bg-muted/40">
                         <th
-                          scope="row"
-                          className="px-5 py-4 font-semibold text-foreground"
+                          scope="col"
+                          className="px-5 py-3.5 font-semibold text-foreground"
                         >
-                          {row.capability}
+                          {t("comparison.colCapability")}
                         </th>
-                        <td className="px-5 py-4 text-foreground">{row.watbot}</td>
-                        <td className="px-5 py-4 text-muted-foreground">
-                          {row.standardApp}
-                        </td>
+                        <th
+                          scope="col"
+                          className="px-5 py-3.5 font-semibold text-primary"
+                        >
+                          {t("comparison.colWatbot")}
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-5 py-3.5 font-semibold text-muted-foreground"
+                        >
+                          {t("comparison.colStandard")}
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-border/70">
+                      {WHATSAPP_CAPABILITIES_COMPARISON.map((row) => (
+                        <tr key={row.capability} className="align-top">
+                          <th
+                            scope="row"
+                            className="px-5 py-4 font-semibold text-foreground"
+                          >
+                            {row.capability}
+                          </th>
+                          <td className="px-5 py-4 text-foreground">
+                            {row.watbot}
+                          </td>
+                          <td className="px-5 py-4 text-muted-foreground">
+                            {row.standardApp}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Pricing */}
-        <section
-          id="pricing"
-          data-wb-section
-          className="scroll-mt-20 border-t border-border/50 py-16 sm:py-24"
-        >
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <div className="wb-reveal mx-auto max-w-2xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Simple Annual Pricing
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                One plan. Everything your WhatsApp team needs.
+          {/* Pricing */}
+          <section
+            id="pricing"
+            data-wb-section
+            className="scroll-mt-20 border-t border-border/50 py-16 sm:py-24"
+          >
+            <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+              <div className="wb-reveal mx-auto max-w-2xl text-center">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  {t("pricing.eyebrow")}
+                </p>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  {t("pricing.title")}
+                </h2>
+                <p className="mt-3 text-base text-muted-foreground">
+                  {t("pricing.subtitle")}
+                </p>
+              </div>
+
+              <div className="wb-glass-card wb-reveal mx-auto mt-10 max-w-xl rounded-2xl border p-8">
+                <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-border pb-6">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                        {t("pricing.badge")}
+                      </span>
+                      <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                        {t("pricing.trialPill")}
+                      </span>
+                    </div>
+                    <h3 className="mt-2 text-xl font-bold text-foreground">
+                      {t("pricing.planTitle")}
+                    </h3>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-3xl font-bold tracking-tight text-foreground">
+                      {t("pricing.price")}
+                    </div>
+                    <div className="text-xs font-medium text-muted-foreground">
+                      {t("pricing.period")}
+                    </div>
+                  </div>
+                </div>
+
+                <ul className="mt-6 grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
+                  {pricingFeatures.map((feature) => (
+                    <li key={feature} className="flex items-center gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-primary" />
+                      <span className="text-foreground">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <Link
+                    href={isAuthenticated ? "/dashboard" : "/signup"}
+                    className={cn(
+                      buttonVariants({ variant: "default", size: "lg" }),
+                      "h-11 px-6 text-sm font-semibold",
+                    )}
+                  >
+                    {isAuthenticated
+                      ? t("pricing.ctaDashboard")
+                      : t("pricing.ctaTrial")}
+                    <ArrowRight className="size-4" />
+                  </Link>
+                  <span className="text-xs text-muted-foreground">
+                    {t("pricing.note")}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* FAQ */}
+          <section
+            id="faq"
+            data-wb-section
+            className="scroll-mt-20 border-y border-border/50 bg-card/15 py-16 sm:py-24"
+          >
+            <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+              <div className="wb-reveal text-center">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  {t("faq.eyebrow")}
+                </p>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  {t("faq.title")}
+                </h2>
+              </div>
+
+              <div className="wb-glass-card wb-reveal mt-10 rounded-xl border px-6 py-2">
+                <Accordion>
+                  {HOME_FAQS.map((faq, idx) => (
+                    <AccordionItem key={faq.question} value={`faq-${idx}`}>
+                      <AccordionTrigger className="py-4 text-left text-sm font-semibold text-foreground sm:text-base">
+                        {faq.question}
+                      </AccordionTrigger>
+                      <AccordionContent className="pb-4 text-sm leading-relaxed text-muted-foreground">
+                        {faq.answer}
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+              </div>
+            </div>
+          </section>
+
+          {/* Contact & Official Developer Info */}
+          <section
+            id="contact"
+            data-wb-section
+            className="scroll-mt-20 py-16 sm:py-24"
+          >
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="wb-reveal mx-auto max-w-2xl text-center">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  {t("contact.eyebrow")}
+                </p>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  {t("contact.title", { company: BRAND.companyName })}
+                </h2>
+                <p className="mt-3 text-base text-muted-foreground">
+                  {t("contact.subtitle")}
+                </p>
+              </div>
+
+              <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <a
+                  href={BRAND.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="wb-glass-card wb-reveal flex flex-col rounded-xl border p-5"
+                >
+                  <Globe className="size-5 text-primary" />
+                  <span className="mt-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    {t("contact.website")}
+                  </span>
+                  <span className="mt-1 text-sm font-semibold text-foreground">
+                    selltechindproductions.in
+                  </span>
+                </a>
+
+                <a
+                  href={BRAND.emailHref}
+                  className="wb-glass-card wb-reveal flex flex-col rounded-xl border p-5"
+                >
+                  <Mail className="size-5 text-primary" />
+                  <span className="mt-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    {t("contact.email")}
+                  </span>
+                  <span className="mt-1 break-all text-sm font-semibold text-foreground">
+                    {BRAND.email}
+                  </span>
+                </a>
+
+                <a
+                  href={BRAND.phoneHref}
+                  className="wb-glass-card wb-reveal flex flex-col rounded-xl border p-5"
+                >
+                  <Phone className="size-5 text-primary" />
+                  <span className="mt-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    {t("contact.phone")}
+                  </span>
+                  <span className="mt-1 text-sm font-semibold text-foreground">
+                    {BRAND.phoneDisplay}
+                  </span>
+                </a>
+
+                <a
+                  href={getWhatsAppSupportUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="wb-glass-card wb-reveal flex flex-col rounded-xl border border-emerald-500/30 p-5"
+                >
+                  <MessageCircle className="size-5 text-emerald-500" />
+                  <span className="mt-3 text-xs font-medium uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    {t("contact.whatsapp")}
+                  </span>
+                  <span className="mt-1 text-sm font-semibold text-foreground">
+                    {t("contact.chatCta")}
+                  </span>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* Final CTA */}
+          <section
+            data-wb-section
+            data-wb-end
+            className="border-t border-border/50 bg-primary/5 py-16 backdrop-blur-xs sm:py-20"
+          >
+            <div className="wb-reveal mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+              <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                {t("cta.title")}
               </h2>
               <p className="mt-3 text-base text-muted-foreground">
-                Transparent annual billing powered by Razorpay with instant
-                workspace activation on signup.
+                {t("cta.subtitle")}
               </p>
-            </div>
-
-            <div className="wb-glass-card wb-reveal mx-auto mt-10 max-w-xl rounded-2xl border p-8">
-              <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-border pb-6">
-                <div>
-                  <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                    WatBot Annual Plan
-                  </span>
-                  <h3 className="mt-2 text-xl font-bold text-foreground">
-                    Full CRM &amp; Automation Suite
-                  </h3>
-                </div>
-                <div className="text-right">
-                  <div className="text-3xl font-bold tracking-tight text-foreground">
-                    ₹14,999
-                  </div>
-                  <div className="text-xs font-medium text-muted-foreground">
-                    per year (INR · billed annually)
-                  </div>
-                </div>
-              </div>
-
-              <ul className="mt-6 grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
-                {[
-                  "Shared WhatsApp Team Inbox",
-                  "Contacts, Tags & Custom Fields",
-                  "Kanban Sales Pipelines",
-                  "Approved Template Broadcasts",
-                  "Workflow Automations & Flows",
-                  "AI Replies & Knowledge Base",
-                  "REST API Keys & Webhooks",
-                  "Monthly Automated Email Reports",
-                ].map((feature) => (
-                  <li key={feature} className="flex items-center gap-2">
-                    <CheckCircle2 className="size-4 shrink-0 text-primary" />
-                    <span className="text-foreground">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
                   href={isAuthenticated ? "/dashboard" : "/signup"}
                   className={cn(
                     buttonVariants({ variant: "default", size: "lg" }),
-                    "h-11 px-6 text-sm font-semibold",
+                    "h-11 px-7 text-sm font-semibold",
                   )}
                 >
-                  {isAuthenticated
-                    ? "Open Dashboard"
-                    : "Subscribe & Create Account"}
+                  {t("cta.primary")}
                   <ArrowRight className="size-4" />
                 </Link>
-                <span className="text-xs text-muted-foreground">
-                  UPI, Cards &amp; Netbanking via Razorpay
-                </span>
+                <Link
+                  href="/support"
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "lg" }),
+                    "h-11 px-6 text-sm font-semibold backdrop-blur-sm",
+                  )}
+                >
+                  {t("cta.secondary")}
+                </Link>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </main>
 
-        {/* FAQ */}
-        <section
-          id="faq"
-          data-wb-section
-          className="scroll-mt-20 border-y border-border/50 bg-card/15 py-16 sm:py-24"
-        >
-          <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-            <div className="wb-reveal text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Frequently Asked Questions
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Answers about WatBot
-              </h2>
-            </div>
-
-            <div className="wb-glass-card wb-reveal mt-10 rounded-xl border px-6 py-2">
-              <Accordion>
-                {HOME_FAQS.map((faq, idx) => (
-                  <AccordionItem key={faq.question} value={`faq-${idx}`}>
-                    <AccordionTrigger className="py-4 text-left text-sm font-semibold text-foreground sm:text-base">
-                      {faq.question}
-                    </AccordionTrigger>
-                    <AccordionContent className="pb-4 text-sm leading-relaxed text-muted-foreground">
-                      {faq.answer}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </div>
-          </div>
-        </section>
-
-        {/* Contact & Official Developer Info */}
-        <section id="contact" data-wb-section className="scroll-mt-20 py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="wb-reveal mx-auto max-w-2xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Contact &amp; Support
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Connect with {BRAND.companyName}
-              </h2>
-              <p className="mt-3 text-base text-muted-foreground">
-                Have questions about onboarding, WhatsApp Business setup, or
-                enterprise workspaces? Reach our official support team directly.
-              </p>
-            </div>
-
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <a
-                href={BRAND.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="wb-glass-card wb-reveal flex flex-col rounded-xl border p-5"
-              >
-                <Globe className="size-5 text-primary" />
-                <span className="mt-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Official Website
-                </span>
-                <span className="mt-1 text-sm font-semibold text-foreground">
-                  selltechindproductions.in
-                </span>
-              </a>
-
-              <a
-                href={BRAND.emailHref}
-                className="wb-glass-card wb-reveal flex flex-col rounded-xl border p-5"
-              >
-                <Mail className="size-5 text-primary" />
-                <span className="mt-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Support Email
-                </span>
-                <span className="mt-1 break-all text-sm font-semibold text-foreground">
-                  {BRAND.email}
-                </span>
-              </a>
-
-              <a
-                href={BRAND.phoneHref}
-                className="wb-glass-card wb-reveal flex flex-col rounded-xl border p-5"
-              >
-                <Phone className="size-5 text-primary" />
-                <span className="mt-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Phone Number
-                </span>
-                <span className="mt-1 text-sm font-semibold text-foreground">
-                  {BRAND.phoneDisplay}
-                </span>
-              </a>
-
-              <a
-                href={getWhatsAppSupportUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="wb-glass-card wb-reveal flex flex-col rounded-xl border border-emerald-500/30 p-5"
-              >
-                <MessageCircle className="size-5 text-emerald-500" />
-                <span className="mt-3 text-xs font-medium uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                  WhatsApp Support
-                </span>
-                <span className="mt-1 text-sm font-semibold text-foreground">
-                  Chat on WhatsApp →
-                </span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* Final CTA */}
-        <section
-          data-wb-section
-          data-wb-end
-          className="border-t border-border/50 bg-primary/5 py-16 backdrop-blur-xs sm:py-20"
-        >
-          <div className="wb-reveal mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Ready to Make Your WhatsApp Communication Smarter?
-            </h2>
-            <p className="mt-3 text-base text-muted-foreground">
-              Bring your customer conversations, team collaboration, and
-              business automation together with WatBot.
-            </p>
-            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link
-                href={isAuthenticated ? "/dashboard" : "/signup"}
-                className={cn(
-                  buttonVariants({ variant: "default", size: "lg" }),
-                  "h-11 px-7 text-sm font-semibold",
-                )}
-              >
-                Start Using WatBot
-                <ArrowRight className="size-4" />
-              </Link>
-              <Link
-                href="/support"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "lg" }),
-                  "h-11 px-6 text-sm font-semibold backdrop-blur-sm",
-                )}
-              >
-                Visit Customer Support
-              </Link>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <MarketingFooter />
+        <MarketingFooter />
       </div>
     </MarketingMotionShell>
   );

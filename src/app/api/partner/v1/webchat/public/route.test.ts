@@ -15,6 +15,11 @@ const fakeDb = {
           maybeSingle: async () => ({ data: mockAccount, error: null }),
         }),
       }),
+      is: () => ({
+        filter: () => ({
+          maybeSingle: async () => ({ data: mockAccount, error: null }),
+        }),
+      }),
     }),
   }),
   rpc: (...args: unknown[]) => rpcMock(...args),
@@ -166,5 +171,102 @@ describe('Function 3: /api/partner/v1/webchat/public', () => {
     const passedArgs = generateReplyMock.mock.calls[0]?.[0] as { tools?: { declarations?: Array<{ name: string }> } }
     const declNames = (passedArgs?.tools?.declarations ?? []).map((d) => d.name)
     expect(declNames.some((n) => n.startsWith('external_woo_'))).toBe(false)
+  })
+
+  it('supports core WatBot wb_pub_ widget keys on wildcard * domains during active trial', async () => {
+    mockAccount = {
+      id: 'acct-core-1',
+      name: 'Sell Tech Demo',
+      status: 'active',
+      partner_source: null,
+      subscription_plan: 'trial',
+      subscription_status: 'trialing',
+      subscription_ends_at: new Date(Date.now() + 5 * 86_400_000).toISOString(),
+      partner_config: {
+        external_widget_enabled: true,
+        external_widget_key: 'wb_pub_1234567890abcdef1234567890abcdef',
+        external_widget_domains: ['*'],
+        external_widget_title: 'Sell Tech Help',
+        whatsapp_handoff_number: '918107734889',
+      },
+    }
+
+    const res = await GET(
+      new Request('https://watbot.test/api/partner/v1/webchat/public?key=wb_pub_1234567890abcdef1234567890abcdef', {
+        headers: { Origin: 'https://any-customer-site.com' },
+      }),
+    )
+    expect(res.status).toBe(200)
+    const json = await res.json()
+    expect(json.enabled).toBe(true)
+    expect(json.title).toBe('Sell Tech Help')
+    expect(json.branding.text).toBe('Powered by WatBot • Sell Tech')
+  })
+
+  it('pauses core WatBot widget POST when 7-day trial is expired', async () => {
+    mockAccount = {
+      id: 'acct-core-exp',
+      name: 'Expired Trial Co',
+      status: 'active',
+      partner_source: null,
+      subscription_plan: 'trial',
+      subscription_status: 'trialing',
+      subscription_ends_at: new Date(Date.now() - 86_400_000).toISOString(),
+      partner_config: {
+        external_widget_enabled: true,
+        external_widget_key: 'wb_pub_expired1234567890abcdef1234567890',
+        external_widget_domains: ['*'],
+      },
+    }
+
+    const res = await POST(
+      new Request('https://watbot.test/api/partner/v1/webchat/public', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://customer-site.com',
+          'X-WatBot-Widget-Key': 'wb_pub_expired1234567890abcdef1234567890',
+        },
+        body: JSON.stringify({ session_id: 's-exp', message: 'Hello?' }),
+      }),
+    )
+    expect(res.status).toBe(403)
+    const json = await res.json()
+    expect(json.code).toBe('trial_expired')
+  })
+
+  it('falls back gracefully to WhatsApp handoff when core account has no AI key', async () => {
+    loadAiConfigMock.mockResolvedValueOnce(null)
+    mockAccount = {
+      id: 'acct-core-noai',
+      name: 'No AI Co',
+      status: 'active',
+      partner_source: null,
+      subscription_plan: 'annual',
+      subscription_status: 'active',
+      subscription_ends_at: new Date(Date.now() + 180 * 86_400_000).toISOString(),
+      partner_config: {
+        external_widget_enabled: true,
+        external_widget_key: 'wb_pub_noai1234567890abcdef1234567890ab',
+        external_widget_domains: ['*'],
+        whatsapp_handoff_number: '918107734889',
+      },
+    }
+
+    const res = await POST(
+      new Request('https://watbot.test/api/partner/v1/webchat/public', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://customer-site.com',
+          'X-WatBot-Widget-Key': 'wb_pub_noai1234567890abcdef1234567890ab',
+        },
+        body: JSON.stringify({ session_id: 's-noai', message: 'Hello?' }),
+      }),
+    )
+    expect(res.status).toBe(200)
+    const json = await res.json()
+    expect(json.handoff).toBe(true)
+    expect(json.whatsapp_handoff_url).toBe('https://wa.me/918107734889')
   })
 })

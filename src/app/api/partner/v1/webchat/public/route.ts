@@ -8,6 +8,7 @@ import { logAiUsage } from '@/lib/ai/usage'
 import type { ChatMessage, GeminiToolRuntime } from '@/lib/ai/types'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
 import { getCanonicalUrl } from '@/lib/brand'
+import { evaluateAccountAccess } from '@/lib/billing/subscription'
 import {
   buildBallxSalesSystemInstruction,
   createBallxCatalogToolRuntime,
@@ -45,7 +46,9 @@ export function isOriginAllowed(
   originHeader: string | null,
   allowedDomains: string[],
 ): boolean {
-  if (!originHeader || !allowedDomains.length) return false
+  if (!allowedDomains.length) return false
+  if (allowedDomains.some((d) => d.trim() === '*')) return true
+  if (!originHeader) return false
   let hostname = ''
   try {
     hostname = new URL(originHeader).hostname.toLowerCase()
@@ -65,19 +68,56 @@ export function isOriginAllowed(
   })
 }
 
-async function resolveAccountByWidgetKey(widgetKey: string) {
-  if (!widgetKey || !widgetKey.startsWith('bxw_pub_')) return null
-  const db = supabaseAdmin()
-  const { data } = await db
-    .from('accounts')
-    .select(
-      'id, name, owner_user_id, partner_source, external_merchant_id, partner_plan, partner_status, ai_monthly_reply_limit, locale, partner_config',
-    )
-    .eq('partner_source', 'ballx')
-    .filter('partner_config->>external_widget_key', 'eq', widgetKey)
-    .maybeSingle()
+interface WidgetAccountRow {
+  id: string
+  name: string
+  owner_user_id?: string | null
+  status?: string | null
+  partner_source: string | null
+  external_merchant_id?: string | null
+  partner_plan?: string | null
+  partner_status?: string | null
+  subscription_plan?: string | null
+  subscription_status?: string | null
+  subscription_ends_at?: string | null
+  ai_monthly_reply_limit?: number | null
+  locale?: string | null
+  partner_config: Record<string, unknown> | null
+}
 
-  return data ?? null
+async function resolveAccountByWidgetKey(
+  widgetKey: string,
+): Promise<WidgetAccountRow | null> {
+  if (!widgetKey) return null
+  const db = supabaseAdmin()
+
+  if (widgetKey.startsWith('bxw_pub_')) {
+    const { data } = await db
+      .from('accounts')
+      .select(
+        'id, name, owner_user_id, partner_source, external_merchant_id, partner_plan, partner_status, ai_monthly_reply_limit, locale, partner_config',
+      )
+      .eq('partner_source', 'ballx')
+      .filter('partner_config->>external_widget_key', 'eq', widgetKey)
+      .maybeSingle()
+
+    return (data as WidgetAccountRow | null) ?? null
+  }
+
+  if (widgetKey.startsWith('wb_pub_')) {
+    const { data } = await db
+      .from('accounts')
+      .select(
+        'id, name, owner_user_id, status, partner_source, subscription_plan, subscription_status, subscription_ends_at, locale, partner_config',
+      )
+      .is('partner_source', null)
+      .filter('partner_config->>external_widget_key', 'eq', widgetKey)
+      .maybeSingle()
+
+    return (data as WidgetAccountRow | null) ?? null
+  }
+
+  return null
 }
 
 function buildHandoffUrl(partnerCfg: Record<string, unknown>): string | null {
@@ -97,7 +137,7 @@ export async function OPTIONS(request: Request) {
 }
 
 /**
- * GET /api/partner/v1/webchat/public?key=bxw_pub_...
+ * GET /api/partner/v1/webchat/public?key=bxw_pub_...|wb_pub_...
  * Returns public safe styling & greeting metadata for the embedded widget.
  */
 export async function GET(request: Request) {
@@ -130,28 +170,84 @@ export async function GET(request: Request) {
     )
   }
 
-  if (!isBusinessCatalogPlan(account.partner_plan)) {
-    return NextResponse.json(
-      { error: 'Business plan required.', code: 'plan_upgrade_required' },
-      { status: 403, headers: corsHeaders(origin) },
-    )
+  const isCore = account.partner_source == null
+
+  if (!isCore) {
+    if (!isBusinessCatalogPlan(account.partner_plan)) {
+      return NextResponse.json(
+        { error: 'Business plan required.', code: 'plan_upgrade_required' },
+        { status: 403, headers: corsHeaders(origin) },
+      )
+    }
+    if (
+      !cfg.external_widget_enabled ||
+      account.partner_status === 'suspended' ||
+      account.partner_status === 'canceled'
+    ) {
+      return NextResponse.json(
+        { enabled: false },
+        { status: 200, headers: corsHeaders(origin) },
+      )
+    }
+  } else {
+    const access = evaluateAccountAccess(account)
+    if (
+      !cfg.external_widget_enabled ||
+      account.status === 'suspended' ||
+      access.blocked
+    ) {
+      return NextResponse.json(
+        { enabled: false },
+        { status: 200, headers: corsHeaders(origin) },
+      )
+    }
   }
 
-  if (!cfg.external_widget_enabled || account.partner_status === 'suspended' || account.partner_status === 'canceled') {
-    return NextResponse.json(
-      { enabled: false },
-      { status: 200, headers: corsHeaders(origin) },
-    )
-  }
+  const defaultTitle = isCore ? `${account.name} Support` : 'Atendimento Online'
+  const defaultSubtitle = isCore ? 'Instant AI & WhatsApp help' : 'Respostas rápidas em tempo real'
+  const defaultGreeting = isCore
+    ? 'Hi! How can we help you today?'
+    : 'Olá! Como posso ajudar você hoje?'
 
   return NextResponse.json(
     {
       enabled: true,
-      title: typeof cfg.external_widget_title === 'string' ? cfg.external_widget_title : 'Atendimento Online',
-      subtitle: typeof cfg.external_widget_subtitle === 'string' ? cfg.external_widget_subtitle : 'Respostas rápidas em tempo real',
-      greeting: typeof cfg.external_widget_greeting === 'string' ? cfg.external_widget_greeting : 'Olá! Como posso ajudar você hoje?',
-      accent_color: typeof cfg.external_widget_accent === 'string' ? cfg.external_widget_accent : '#00C875',
+      mode: cfg.external_widget_mode === 'whatsapp_only' ? 'whatsapp_only' : 'ai_chat',
+      title:
+        typeof cfg.external_widget_title === 'string' && cfg.external_widget_title.trim()
+          ? cfg.external_widget_title
+          : defaultTitle,
+      subtitle:
+        typeof cfg.external_widget_subtitle === 'string' && cfg.external_widget_subtitle.trim()
+          ? cfg.external_widget_subtitle
+          : defaultSubtitle,
+      greeting:
+        typeof cfg.external_widget_greeting === 'string' && cfg.external_widget_greeting.trim()
+          ? cfg.external_widget_greeting
+          : defaultGreeting,
+      accent_color:
+        typeof cfg.external_widget_accent === 'string'
+          ? cfg.external_widget_accent
+          : '#00C875',
       position: cfg.external_widget_position === 'left' ? 'left' : 'right',
+      ...(typeof cfg.external_widget_launcher === 'string' && cfg.external_widget_launcher.trim()
+        ? { launcher_label: cfg.external_widget_launcher.trim() }
+        : isCore
+          ? { launcher_label: 'Chat with us' }
+          : {}),
+      ...(typeof cfg.external_widget_placeholder === 'string' &&
+      cfg.external_widget_placeholder.trim()
+        ? { placeholder: cfg.external_widget_placeholder.trim() }
+        : isCore
+          ? { placeholder: 'Type your message...' }
+          : {}),
+      ...(typeof cfg.external_widget_handoff_label === 'string' &&
+      cfg.external_widget_handoff_label.trim()
+        ? { handoff_label: cfg.external_widget_handoff_label.trim() }
+        : isCore
+          ? { handoff_label: 'Continue on WhatsApp ↗' }
+          : {}),
+      ...(isCore ? { thinking_label: 'Thinking...' } : {}),
       whatsapp_handoff_url: buildHandoffUrl(cfg),
       branding: BRANDING,
     },
@@ -161,9 +257,8 @@ export async function GET(request: Request) {
 
 /**
  * POST /api/partner/v1/webchat/public
- * Function 3: Unified external website chat for Business merchants.
- * Shares the merchant's monthly AI reply quota, Knowledge Base, BALLX
- * catalog/cart tools (step-by-step!), and optional external WooCommerce tools.
+ * Unified external website chat for BOTH BALLX Business merchants (`bxw_pub_`)
+ * and Core WatBot SaaS workspaces (`wb_pub_`).
  */
 export async function POST(request: Request) {
   const origin = request.headers.get('origin')
@@ -210,23 +305,40 @@ export async function POST(request: Request) {
     )
   }
 
-  if (!isBusinessCatalogPlan(account.partner_plan)) {
-    return NextResponse.json(
-      { error: 'Business plan required.', code: 'plan_upgrade_required' },
-      { status: 403, headers: corsHeaders(origin) },
-    )
-  }
+  const isCore = account.partner_source == null
 
-  if (account.partner_status === 'suspended' || account.partner_status === 'canceled') {
-    return NextResponse.json(
-      { error: 'Atendimento temporariamente indisponível.', code: 'workspace_inactive' },
-      { status: 403, headers: corsHeaders(origin) },
-    )
+  if (!isCore) {
+    if (!isBusinessCatalogPlan(account.partner_plan)) {
+      return NextResponse.json(
+        { error: 'Business plan required.', code: 'plan_upgrade_required' },
+        { status: 403, headers: corsHeaders(origin) },
+      )
+    }
+    if (account.partner_status === 'suspended' || account.partner_status === 'canceled') {
+      return NextResponse.json(
+        { error: 'Atendimento temporariamente indisponível.', code: 'workspace_inactive' },
+        { status: 403, headers: corsHeaders(origin) },
+      )
+    }
+  } else {
+    const access = evaluateAccountAccess(account)
+    if (account.status === 'suspended' || access.blocked) {
+      return NextResponse.json(
+        {
+          error: 'Chat widget paused until the workspace subscription is renewed.',
+          code: access.status === 'trial_expired' ? 'trial_expired' : 'workspace_inactive',
+        },
+        { status: 403, headers: corsHeaders(origin) },
+      )
+    }
   }
 
   if (!cfg.external_widget_enabled) {
     return NextResponse.json(
-      { error: 'Chat externo desativado pelo lojista.', code: 'widget_disabled' },
+      {
+        error: isCore ? 'Website widget is disabled.' : 'Chat externo desativado pelo lojista.',
+        code: 'widget_disabled',
+      },
       { status: 403, headers: corsHeaders(origin) },
     )
   }
@@ -237,7 +349,11 @@ export async function POST(request: Request) {
   )
   if (!rl.success) {
     return NextResponse.json(
-      { error: 'Muitas mensagens seguidas. Aguarde alguns segundos.' },
+      {
+        error: isCore
+          ? 'Too many messages. Please wait a few seconds.'
+          : 'Muitas mensagens seguidas. Aguarde alguns segundos.',
+      },
       { status: 429, headers: corsHeaders(origin) },
     )
   }
@@ -245,14 +361,26 @@ export async function POST(request: Request) {
   const db = supabaseAdmin()
   const aiConfig = await loadAiConfig(db, account.id)
   if (!aiConfig) {
+    if (isCore) {
+      return NextResponse.json(
+        {
+          reply:
+            'Our automated assistant is getting ready. Please click the WhatsApp button below to chat directly with our team.',
+          handoff: true,
+          whatsapp_handoff_url: buildHandoffUrl(cfg),
+          branding: BRANDING,
+        },
+        { status: 200, headers: corsHeaders(origin) },
+      )
+    }
     return NextResponse.json(
       { error: 'Assistente ainda não configurado para esta loja.' },
       { status: 503, headers: corsHeaders(origin) },
     )
   }
 
-  // Consume shared monthly AI quota (same RPC as WhatsApp & Assistente BALLX!)
-  if (typeof account.ai_monthly_reply_limit === 'number') {
+  // Consume shared monthly AI quota for partner-managed accounts
+  if (!isCore && typeof account.ai_monthly_reply_limit === 'number') {
     const { data: quotaRows, error: quotaErr } = await db.rpc(
       'consume_partner_ai_reply',
       { p_account_id: account.id },
@@ -307,43 +435,50 @@ export async function POST(request: Request) {
     mode: 'auto_reply',
     knowledge,
   })
-  systemPrompt +=
-    '\n\nChannel context: external_web (chat embedado no site próprio do lojista). Responda em português brasileiro de forma clara, objetiva e prestativa. Todo o catálogo, carrinho passo a passo e link de checkout funcionam exclusivamente pela loja do lojista na BALLX (ballx.store).'
+  if (isCore) {
+    systemPrompt +=
+      `\n\nChannel context: external_web (embedded chat widget on the website of ${account.name}). Answer concisely, helpfully, and in the visitor's language.`
+  } else {
+    systemPrompt +=
+      '\n\nChannel context: external_web (chat embedado no site próprio do lojista). Responda em português brasileiro de forma clara, objetiva e prestativa. Todo o catálogo, carrinho passo a passo e link de checkout funcionam exclusivamente pela loja do lojista na BALLX (ballx.store).'
+  }
 
   const pageUrl = typeof body?.page_url === 'string' ? body.page_url.trim().slice(0, 300) : ''
   if (pageUrl) {
-    systemPrompt += `\nPágina atual do visitante (referência apenas): ${pageUrl}`
+    systemPrompt += `\nVisitor current page URL (reference only): ${pageUrl}`
   }
 
-  // Merge BALLX catalog + step-by-step cart tools AND optional External WooCommerce tools
+  // Partner-only catalog/cart/woo runtimes
   const runtimes: GeminiToolRuntime[] = []
-  const merchantVendorId =
-    typeof cfg.ballx_vendor_id === 'number' && cfg.ballx_vendor_id > 0
-      ? Math.floor(cfg.ballx_vendor_id)
-      : typeof cfg.ballx_vendor_id === 'string' && /^\d+$/.test(cfg.ballx_vendor_id)
-        ? parseInt(cfg.ballx_vendor_id, 10)
-        : 0
-  const catalogCfg = resolveCatalogConfig(cfg)
-  if (merchantVendorId > 0 && catalogCfg) {
-    runtimes.push(
-      createBallxCatalogToolRuntime({
-        cfg: catalogCfg,
-        vendorId: merchantVendorId,
-        plan: account.partner_plan,
-        cartSession: { db, accountId: account.id, sessionKey: `ext:${sessionId}` },
-      }),
-    )
-    systemPrompt += `\n\n${buildBallxSalesSystemInstruction(account.partner_plan)}`
-  }
+  if (!isCore) {
+    const merchantVendorId =
+      typeof cfg.ballx_vendor_id === 'number' && cfg.ballx_vendor_id > 0
+        ? Math.floor(cfg.ballx_vendor_id)
+        : typeof cfg.ballx_vendor_id === 'string' && /^\d+$/.test(cfg.ballx_vendor_id)
+          ? parseInt(cfg.ballx_vendor_id, 10)
+          : 0
+    const catalogCfg = resolveCatalogConfig(cfg)
+    if (merchantVendorId > 0 && catalogCfg) {
+      runtimes.push(
+        createBallxCatalogToolRuntime({
+          cfg: catalogCfg,
+          vendorId: merchantVendorId,
+          plan: account.partner_plan,
+          cartSession: { db, accountId: account.id, sessionKey: `ext:${sessionId}` },
+        }),
+      )
+      systemPrompt += `\n\n${buildBallxSalesSystemInstruction(account.partner_plan)}`
+    }
 
-  const wooCfg = resolveExternalWooConfig(cfg)
-  if (wooCfg) {
-    runtimes.push({
-      declarations: EXTERNAL_WOO_TOOL_DECLARATIONS,
-      maxHops: 4,
-      execute: (name, args) => executeExternalWooTool(name, args, wooCfg),
-    })
-    systemPrompt += `\n\n${buildExternalWooSystemInstruction()}`
+    const wooCfg = resolveExternalWooConfig(cfg)
+    if (wooCfg) {
+      runtimes.push({
+        declarations: EXTERNAL_WOO_TOOL_DECLARATIONS,
+        maxHops: 4,
+        execute: (name, args) => executeExternalWooTool(name, args, wooCfg),
+      })
+      systemPrompt += `\n\n${buildExternalWooSystemInstruction()}`
+    }
   }
 
   const combinedTools: GeminiToolRuntime | undefined =
@@ -390,7 +525,9 @@ export async function POST(request: Request) {
       usage: result.usage,
     })
 
-    const fallback = 'Posso direcionar você para nossa equipe no WhatsApp para ajudar melhor.'
+    const fallback = isCore
+      ? 'I can connect you with our team on WhatsApp to help you faster.'
+      : 'Posso direcionar você para nossa equipe no WhatsApp para ajudar melhor.'
     return NextResponse.json(
       {
         reply: result.handoff || !result.text ? fallback : result.text,
@@ -403,7 +540,11 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error('[external webchat public] failed:', err)
     return NextResponse.json(
-      { error: 'Não foi possível responder agora. Tente novamente em instantes.' },
+      {
+        error: isCore
+          ? 'Could not generate a reply right now. Please try again shortly.'
+          : 'Não foi possível responder agora. Tente novamente em instantes.',
+      },
       { status: 502, headers: corsHeaders(origin) },
     )
   }

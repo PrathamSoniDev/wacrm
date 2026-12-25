@@ -20,6 +20,11 @@ import {
   isAccountRole,
   type AccountRole,
 } from "@/lib/auth/roles";
+import {
+  evaluateAccountAccess,
+  type AccountBillingFields,
+  type SubscriptionAccessState,
+} from "@/lib/billing/subscription";
 
 interface Profile {
   id: string;
@@ -38,7 +43,7 @@ interface Profile {
   is_suspended?: boolean;
 }
 
-interface AccountSummary {
+interface AccountSummary extends AccountBillingFields {
   id: string;
   name: string;
   /** Default deal currency (ISO-4217). NOT NULL DEFAULT 'USD' in the
@@ -116,6 +121,8 @@ interface AuthContextValue {
   accountRole: AccountRole | null;
   /** Lightweight account meta — id + name + default_currency. Null while loading. */
   account: AccountSummary | null;
+  /** Evaluated 7-day free trial / annual subscription access state. */
+  subscriptionAccess: SubscriptionAccessState;
   /** Account default deal currency. Falls back to DEFAULT_CURRENCY
    *  while loading or when no account is resolved, so callers can use
    *  it unconditionally. */
@@ -244,7 +251,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .from("accounts")
             // default_currency added in migration 021; narrowed to the
             // USD fallback below for older schemas where it reads null.
-            .select("id, name, default_currency, status")
+            .select(
+              "id, name, default_currency, status, partner_source, subscription_plan, subscription_status, subscription_starts_at, subscription_ends_at",
+            )
             .eq("id", data.account_id)
             .maybeSingle();
           if (accountErr) {
@@ -255,14 +264,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               code: accountErr.code,
             });
           } else if (account) {
+            const billing = account as AccountBillingFields & {
+              id: string;
+              name: string;
+              default_currency?: string | null;
+              status?: string | null;
+            };
             accountRow = {
-              id: account.id,
-              name: account.name,
-              default_currency: account.default_currency ?? DEFAULT_CURRENCY,
+              id: billing.id,
+              name: billing.name,
+              default_currency: billing.default_currency ?? DEFAULT_CURRENCY,
               status:
-                (account as { status?: string | null }).status === "suspended"
-                  ? "suspended"
-                  : "active",
+                billing.status === "suspended" ? "suspended" : "active",
+              partner_source: billing.partner_source ?? null,
+              subscription_plan: billing.subscription_plan ?? null,
+              subscription_status: billing.subscription_status ?? null,
+              subscription_starts_at: billing.subscription_starts_at ?? null,
+              subscription_ends_at: billing.subscription_ends_at ?? null,
             };
           }
         }
@@ -437,6 +455,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             ? "ready"
             : "unlinked";
 
+  const subscriptionAccess = useMemo<SubscriptionAccessState>(() => {
+    return evaluateAccountAccess(account, {
+      userEmail: user?.email ?? profile?.email ?? null,
+    });
+  }, [account, user?.email, profile?.email]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -447,6 +471,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signOut,
         refreshProfile,
         account,
+        subscriptionAccess,
         defaultCurrency: account?.default_currency ?? DEFAULT_CURRENCY,
         accountStatus,
         accountStatusDetail: statusDetail,
@@ -479,6 +504,7 @@ export function useAuth(): AuthContextValue {
       },
       refreshProfile: async () => {},
       account: null,
+      subscriptionAccess: evaluateAccountAccess(null),
       defaultCurrency: DEFAULT_CURRENCY,
       // Outside the provider there is nothing to resolve yet — 'loading'
       // keeps the access alert from firing on, say, the login page.

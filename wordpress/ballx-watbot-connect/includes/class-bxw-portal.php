@@ -1199,6 +1199,7 @@ class BXW_Portal {
 		$pro_ai          = (int) BXW_Settings::get( 'plan_included_ai_replies', 1000 );
 		$biz_ai          = (int) BXW_Settings::get( 'plan_business_ai_replies', 3000 );
 		$disc_pct        = BXW_Subscription::get_user_discount_pct( $user_id );
+		$ballx_holder    = BXW_Subscription::is_ballx_holder( $user_id ); // BALLX 6.0.1
 		?>
 		<div class="bxw-card">
 			<span class="bxw-pill"><?php echo esc_html__( 'Assinatura Mensal • Mercado Pago', 'ballx-watbot-connect' ); ?></span>
@@ -1208,15 +1209,19 @@ class BXW_Portal {
 					<input type="radio" name="bxw_billing_mode" value="pix_link" checked />
 					<span><strong>Pix</strong> — renovação por link no WhatsApp e e-mail</span>
 				</label>
+				<?php /* ===== INÍCIO BLOCO BALLX 6.0.1 — CARTÃO SÓ QUANDO LIBERADO NO ADMIN ===== */ ?>
+				<?php if ( BXW_Subscription::is_card_auto_enabled() ) : ?>
 				<label class="bxw-checkbox-row" style="display:inline-flex;align-items:center;gap:6px;">
 					<input type="radio" name="bxw_billing_mode" value="card_auto" />
 					<span><strong>Cartão de crédito</strong> — renovação automática mensal</span>
 				</label>
+				<?php endif; ?>
+				<?php /* ===== FIM BLOCO BALLX 6.0.1 ===== */ ?>
 			</div>
 
 			<?php if ( $pilot_available ) : ?>
 				<span class="bxw-badge bxw-badge-ok" style="margin-bottom:8px;display:inline-block;">
-					<?php echo esc_html( sprintf( __( 'Oferta Piloto Business • %d de %d vagas restantes', 'ballx-watbot-connect' ), $pilot_remaining, max( 1, (int) BXW_Settings::get( 'pilot_business_slots', '5' ) ) ) ); ?>
+					<?php echo esc_html( sprintf( __( 'Oferta Piloto Business • %d de %d vagas restantes', 'ballx-watbot-connect' ), $pilot_remaining, max( 0, (int) BXW_Settings::get( 'pilot_business_slots', '5' ) ) ) ); ?>
 				</span>
 				<p class="bxw-price-line">
 					<strong><?php echo esc_html( BXW_Utils::format_brl( $pilot_price ) ); ?>/mês</strong>
@@ -1240,7 +1245,9 @@ class BXW_Portal {
 						<p class="bxw-price-line"><strong><?php echo esc_html( BXW_Utils::format_brl( $pro_price ) ); ?>/mês</strong></p>
 						<p class="bxw-muted">
 							<?php echo esc_html( sprintf( __( 'WhatsApp completo, contatos, funil, campanhas, link da loja, Sócio Torcedor e %s respostas automáticas/mês.', 'ballx-watbot-connect' ), number_format_i18n( $pro_ai ) ) ); ?>
-							<?php if ( 0 < $disc_pct ) : ?>
+							<?php if ( $ballx_holder ) : /* BALLX 6.0.1 */ ?>
+								<br/><?php echo esc_html__( 'Preço com BALLX aplicado (você mantém BALLX na carteira).', 'ballx-watbot-connect' ); ?>
+							<?php elseif ( 0 < $disc_pct ) : ?>
 								<br/><?php echo esc_html( sprintf( __( 'Desconto BALLX de %d%% aplicado.', 'ballx-watbot-connect' ), $disc_pct ) ); ?>
 							<?php endif; ?>
 						</p>
@@ -1253,7 +1260,9 @@ class BXW_Portal {
 						<p class="bxw-price-line"><strong><?php echo esc_html( BXW_Utils::format_brl( $biz_price ) ); ?>/mês</strong></p>
 						<p class="bxw-muted">
 							<?php echo esc_html( sprintf( __( 'Tudo do Pro + busca inteligente de produtos, estoque em tempo real, carrinho pronto para checkout e %s respostas automáticas/mês.', 'ballx-watbot-connect' ), number_format_i18n( $biz_ai ) ) ); ?>
-							<?php if ( 0 < $disc_pct ) : ?>
+							<?php if ( $ballx_holder ) : /* BALLX 6.0.1 */ ?>
+								<br/><?php echo esc_html__( 'Preço com BALLX aplicado (você mantém BALLX na carteira).', 'ballx-watbot-connect' ); ?>
+							<?php elseif ( 0 < $disc_pct ) : ?>
 								<br/><?php echo esc_html( sprintf( __( 'Desconto BALLX de %d%% aplicado.', 'ballx-watbot-connect' ), $disc_pct ) ); ?>
 							<?php endif; ?>
 						</p>

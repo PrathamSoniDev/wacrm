@@ -1992,7 +1992,8 @@
       "members": "Miembros del equipo",
       "api": "Claves de API",
       "reports": "Reportes mensuales",
-      "support": "Soporte y acerca de"
+      "support": "Soporte y acerca de",
+      "web-widget": "Widget web"
     },
     "groups": {
       "account": "Cuenta",
@@ -2315,7 +2316,19 @@
     "paymentSuccessDesc": "Tu suscripción anual de WatBot (₹14,999/año) está activa para <strong>{email}</strong>. Inicia sesión para abrir tu panel.",
     "gatewayLoadError": "No se pudo cargar Razorpay. Revisa tu conexión e inténtalo de nuevo.",
     "paymentCancelled": "El pago fue cancelado antes de completarse.",
-    "paymentFailed": "El pago falló. Intenta con otro método."
+    "paymentFailed": "El pago falló. Intenta con otro método.",
+    "tabFreeTrial": "Prueba Gratis 7 Días",
+    "tabAnnualPlan": "Plan Anual",
+    "trialBadge": "Gratis 7 días · Sin tarjeta",
+    "trialTitle": "Acceso Completo a la Plataforma",
+    "trialPrice": "₹0",
+    "trialPeriod": "por 7 días · luego ₹14,999/año",
+    "trialSummary": "Explora bandeja compartida, IA automática, campañas, flujos, embudos y widget web gratis durante 7 días.",
+    "trialSecurityNote": "Cancela cuando quieras. Renueva con Razorpay al finalizar la prueba.",
+    "startFreeTrial": "Iniciar Prueba Gratis de 7 Días",
+    "startingTrial": "Creando tu espacio...",
+    "trialSuccessTitle": "Tu prueba gratis de 7 días está activa",
+    "trialSuccessDesc": "Tu espacio para <strong>{email}</strong> está listo. Inicia sesión para conectar WhatsApp."
   },
   "ForgotPasswordPage": {
     "checkEmailTitle": "Revisa tu correo",
@@ -3017,5 +3030,310 @@
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
     }
+  },
+  "Marketing": {
+    "nav": {
+      "home": "Inicio",
+      "features": "Funciones",
+      "howItWorks": "Cómo Funciona",
+      "solutions": "Soluciones",
+      "pricing": "Precios",
+      "contact": "Contacto",
+      "openDashboard": "Abrir Panel",
+      "login": "Iniciar Sesión",
+      "getStarted": "Prueba Gratis"
+    },
+    "hero": {
+      "title": "Convierte Conversaciones de WhatsApp en Crecimiento.",
+      "subtitle": "Gestiona chats en equipo, automatiza con IA, integra un widget de chat en tu sitio web y organiza tu embudo de ventas en un solo CRM.",
+      "primaryCta": "Iniciar Prueba Gratis de 7 Días",
+      "openDashboard": "Abrir Panel",
+      "secondaryCta": "Explorar Funciones",
+      "trialNote": "Prueba gratis 7 días · Sin tarjeta · ₹14,999/año después"
+    },
+    "features": {
+      "eyebrow": "Capacidades de la Plataforma",
+      "title": "Todo lo que tu equipo necesita en WhatsApp",
+      "subtitle": "WatBot integra la API Oficial de WhatsApp Business con bandeja compartida, embudos Kanban, campañas, flujos, IA y widget web.",
+      "items": [
+        {
+          "title": "Bandeja Compartida de Equipo",
+          "description": "Colabora en un solo número oficial con estados en tiempo real, asignación y ventana de 24h."
+        },
+        {
+          "title": "Gestión de Contactos",
+          "description": "Organiza clientes con campos personalizados, etiquetas, notas internas e importación CSV."
+        },
+        {
+          "title": "Embudo de Ventas Kanban",
+          "description": "Sigue oportunidades por etapas personalizables, responsables y tasas de cierre."
+        },
+        {
+          "title": "Campañas de Difusión",
+          "description": "Envía plantillas aprobadas a audiencias segmentadas con seguimiento de entrega y lectura."
+        },
+        {
+          "title": "Automatizaciones y Flujos",
+          "description": "Crea flujos visuales interactivos con botones, listas, condiciones y webhooks."
+        },
+        {
+          "title": "Soporte con IA",
+          "description": "Conecta Google Gemini, OpenAI o Anthropic para borradores y respuestas automáticas."
+        },
+        {
+          "title": "Widget de Chat para Web",
+          "description": "Copia una línea de código para añadir el botón de IA y WhatsApp a tu sitio web."
+        },
+        {
+          "title": "Base de Conocimiento",
+          "description": "Sube FAQs, PDFs y guías para respuestas precisas basadas en tu negocio."
+        },
+        {
+          "title": "Colaboración en Equipo",
+          "description": "Invita miembros con enlaces seguros y roles Owner, Admin, Agent y Viewer."
+        },
+        {
+          "title": "API y Webhooks",
+          "description": "Conecta sistemas externos mediante REST API (/api/v1) y webhooks HMAC-SHA256."
+        },
+        {
+          "title": "Analítica y Reportes",
+          "description": "Mide tiempos de respuesta, volumen y recibe reportes mensuales por correo."
+        }
+      ]
+    },
+    "howItWorks": {
+      "eyebrow": "Cómo Funciona",
+      "title": "De la configuración al crecimiento en cuatro pasos",
+      "subtitle": "Inicia tu prueba de 7 días, conecta WhatsApp Business, inserta el widget web y activa flujos con IA."
+    },
+    "solutions": {
+      "eyebrow": "Soluciones Empresariales",
+      "title": "Diseñado para equipos de todas las industrias",
+      "subtitle": "Adapta embudos, etiquetas, plantillas y flujos a la comunicación de tu empresa."
+    },
+    "ai": {
+      "badge": "Motor de IA y Automatización",
+      "title": "Respuestas inteligentes basadas en tu conocimiento",
+      "subtitle": "Usa tu propia clave de Google Gemini, OpenAI o Anthropic sin cargos extra por usuario.",
+      "bullets": [
+        "Borradores con IA dentro de la bandeja compartida",
+        "Respuestas conectadas a tu base de conocimiento",
+        "Automatizaciones por mensaje, palabra clave o etiqueta",
+        "Widget web sincronizado con la misma IA y WhatsApp",
+        "Transferencia fluida a agentes humanos con resumen"
+      ]
+    },
+    "security": {
+      "eyebrow": "Seguridad de la Plataforma",
+      "title": "Aislamiento multi-tenant desde la base de datos",
+      "subtitle": "Cada espacio está aislado con políticas Row-Level Security (RLS) en PostgreSQL."
+    },
+    "comparison": {
+      "eyebrow": "Comparación CRM",
+      "title": "WatBot vs WhatsApp Business Estándar",
+      "subtitle": "Pensado para negocios que necesitan múltiples agentes, embudos y automatización oficial.",
+      "colCapability": "Capacidad",
+      "colWatbot": "Plataforma WatBot",
+      "colStandard": "App Business Estándar"
+    },
+    "pricing": {
+      "eyebrow": "Precio Anual Simple",
+      "title": "Prueba gratis 7 días. Crece con un solo plan.",
+      "subtitle": "Accede a todo gratis por 7 días. Continúa por ₹14,999/año vía Razorpay.",
+      "badge": "Plan Anual WatBot",
+      "trialPill": "7 Días Gratis Incluidos",
+      "planTitle": "Suite Completa CRM y Automatización",
+      "price": "₹14,999",
+      "period": "por año (INR · facturado anualmente)",
+      "features": [
+        "Bandeja Compartida de Equipo",
+        "Contactos, Etiquetas y Campos",
+        "Embudos de Ventas Kanban",
+        "Campañas con Plantillas",
+        "Automatizaciones y Flujos",
+        "IA Gemini / OpenAI / Anthropic",
+        "Widget Web (Copiar Código)",
+        "API REST, Webhooks y Reportes"
+      ],
+      "ctaTrial": "Iniciar Prueba Gratis de 7 Días",
+      "ctaDashboard": "Abrir Panel",
+      "note": "Sin tarjeta en la prueba · Renueva con UPI, Tarjeta o Netbanking"
+    },
+    "faq": {
+      "eyebrow": "Preguntas Frecuentes",
+      "title": "Respuestas sobre WatBot"
+    },
+    "contact": {
+      "eyebrow": "Contacto y Soporte",
+      "title": "Conecta con {company}",
+      "subtitle": "¿Tienes dudas sobre la configuración o planes? Escribe a nuestro equipo de soporte.",
+      "website": "Sitio Oficial",
+      "email": "Correo de Soporte",
+      "phone": "Teléfono",
+      "whatsapp": "Soporte WhatsApp",
+      "chatCta": "Chatear en WhatsApp →"
+    },
+    "cta": {
+      "title": "¿Listo para Potenciar tu WhatsApp?",
+      "subtitle": "Comienza tu prueba gratis de 7 días y unifica chats, web e IA con WatBot.",
+      "primary": "Iniciar Prueba Gratis de 7 Días",
+      "secondary": "Visitar Soporte"
+    },
+    "footer": {
+      "tagline": "Construido sobre la API Oficial de WhatsApp Business para unificar chats, embudos, campañas, widget web e IA.",
+      "companyLine": "Empresa: {company} · Atendiendo equipos en India, Brasil y todo el mundo",
+      "product": "Producto",
+      "companyLegal": "Empresa y Legal",
+      "developerSupport": "Desarrollador y Soporte",
+      "features": "Funciones",
+      "howItWorks": "Cómo Funciona",
+      "solutions": "Soluciones",
+      "security": "Seguridad",
+      "faq": "FAQ",
+      "about": "Acerca de WatBot",
+      "support": "Soporte",
+      "privacy": "Privacidad",
+      "terms": "Términos",
+      "signIn": "Iniciar Sesión",
+      "whatsappSupport": "Soporte por WhatsApp",
+      "officialWebsite": "Sitio Oficial:"
+    }
+  },
+  "AuthPromo": {
+    "badge": "7 Días Gratis",
+    "footerTag": "Elegido por equipos en India, Brasil y el mundo",
+    "prevSlide": "Diapositiva anterior",
+    "nextSlide": "Siguiente diapositiva",
+    "slides": [
+      {
+        "eyebrow": "Prueba Sin Riesgo",
+        "title": "Prueba todo WatBot gratis por 7 días",
+        "description": "Sin tarjeta. Conecta WhatsApp Business, invita a tu equipo y activa la IA en minutos.",
+        "metricLabel": "Acceso",
+        "metricValue": "100% Completo",
+        "previewItems": [
+          "Bandeja Compartida",
+          "IA Automática",
+          "Widget Web"
+        ]
+      },
+      {
+        "eyebrow": "Bandeja Compartida",
+        "title": "Un número de WhatsApp para todo tu equipo",
+        "description": "Asigna chats, usa notas internas y controla la ventana de respuesta de 24 horas.",
+        "metricLabel": "Respuesta",
+        "metricValue": "< 2 min prom.",
+        "previewItems": [
+          "Asignación Automática",
+          "Plantillas",
+          "Estados en Vivo"
+        ]
+      },
+      {
+        "eyebrow": "IA Multi-Proveedor",
+        "title": "Respuestas con Gemini, OpenAI y Anthropic",
+        "description": "Sube FAQs y PDFs para respuestas precisas 24/7 con transferencia humana.",
+        "metricLabel": "Base RAG",
+        "metricValue": "Conocimiento Real",
+        "previewItems": [
+          "Borradores 1 Clic",
+          "Handoff Humano",
+          "Sin Margen Extra"
+        ]
+      },
+      {
+        "eyebrow": "Widget para tu Web",
+        "title": "Botón de WhatsApp e IA en tu sitio en segundos",
+        "description": "Copia una sola línea de script desde Configuración y activa tu widget personalizado.",
+        "metricLabel": "Instalación",
+        "metricValue": "1 Línea Script",
+        "previewItems": [
+          "Dominios Seguros",
+          "Color Propio",
+          "Enlace WhatsApp"
+        ]
+      },
+      {
+        "eyebrow": "Flujos y Embudos",
+        "title": "Convierte conversaciones en ventas reales",
+        "description": "Automatiza campañas, menús interactivos y etapas Kanban.",
+        "metricLabel": "Reportes",
+        "metricValue": "Correo Mensual",
+        "previewItems": [
+          "Flujos Visuales",
+          "Kanban",
+          "API & Webhooks"
+        ]
+      }
+    ]
+  },
+  "Trial": {
+    "bannerTitle": "Prueba Gratis de 7 Días",
+    "bannerDaysLeft": "{days, plural, one {# día restante} other {# días restantes}} en tu prueba",
+    "bannerUrgent": "Termina pronto — renueva para mantener el acceso.",
+    "upgradeCta": "Renovar Plan Anual — ₹14,999/año",
+    "processing": "Abriendo Razorpay...",
+    "verifying": "Verificando pago...",
+    "renewSuccess": "¡Pago confirmado! Tu Plan Anual está activo por 1 año.",
+    "renewFailed": "No se pudo completar la renovación.",
+    "gatewayError": "No se pudo cargar Razorpay.",
+    "cancelled": "Pago cancelado.",
+    "expiredBadge": "Suscripción Requerida",
+    "expiredTitle": "Tu prueba gratis de 7 días ha terminado",
+    "expiredSubExpiredTitle": "Tu suscripción anual ha expirado",
+    "expiredDesc": "Tus contactos, chats y configuraciones están seguros. Renueva el Plan Anual para recuperar el acceso inmediato.",
+    "planName": "Plan Anual WatBot",
+    "planPrice": "₹14,999",
+    "planPeriod": "por año · INR",
+    "planFeatures": [
+      "Bandeja Compartida y CRM",
+      "IA Gemini, OpenAI y Anthropic",
+      "Campañas, Flujos y Kanban",
+      "Widget Web y API Keys"
+    ],
+    "renewButton": "Renovar y Desbloquear (₹14,999/año)",
+    "supportLink": "¿Ayuda? Contactar por WhatsApp",
+    "signOutButton": "Cerrar Sesión",
+    "dataSafeNote": "Tus datos permanecen cifrados y protegidos hasta que renueves."
+  },
+  "WebWidget": {
+    "title": "Widget de Chat Web",
+    "subtitle": "Añade un botón de IA y WhatsApp a tu sitio web con una sola línea de código.",
+    "enabledLabel": "Activar widget web",
+    "enabledDesc": "Permite que visitantes de tus dominios autorizados chateen con tu bot o vayan a WhatsApp.",
+    "modeLabel": "Modo del Widget",
+    "modeAi": "Chat IA + WhatsApp",
+    "modeWa": "Solo Botón WhatsApp",
+    "titleField": "Título",
+    "subtitleField": "Subtítulo",
+    "launcherField": "Texto del Botón",
+    "greetingField": "Saludo Inicial",
+    "placeholderField": "Texto del Campo",
+    "handoffLabelField": "Texto Botón WhatsApp",
+    "phoneField": "Número de WhatsApp",
+    "phoneHint": "Incluye código de país sin +.",
+    "accentField": "Color Principal",
+    "positionField": "Posición",
+    "posRight": "Inferior Derecha",
+    "posLeft": "Inferior Izquierda",
+    "domainsField": "Dominios Permitidos",
+    "domainsHint": "Uno por línea o separados por coma (ej., misitio.com, *.misitio.com o *).",
+    "save": "Guardar Widget",
+    "saving": "Guardando...",
+    "saved": "Configuración guardada.",
+    "saveError": "Error al guardar.",
+    "loadError": "Error al cargar.",
+    "embedTitle": "Copiar Código",
+    "embedDesc": "Pega este fragmento antes de </body> en tu sitio web.",
+    "copyCode": "Copiar Código",
+    "copied": "¡Copiado!",
+    "rotateKey": "Rotar Clave",
+    "rotateConfirm": "¿Rotar clave? Los sitios con la clave anterior dejarán de cargar.",
+    "rotated": "Nueva clave generada.",
+    "previewTitle": "Vista Previa",
+    "aiMissingWarn": "Aún no hay clave de IA configurada — los visitantes irán al botón de WhatsApp.",
+    "brandingNote": "Muestra el enlace \"{brand}\" en el pie.",
+    "readOnlyNote": "Solo propietarios y administradores pueden editar."
   }
 }

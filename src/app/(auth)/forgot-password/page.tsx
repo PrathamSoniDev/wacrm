@@ -15,8 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { MessageSquare, CheckCircle, ArrowLeft } from "lucide-react";
-import { BrandLogo } from "@/components/brand/brand-logo";
-import { BrandSupportFooter } from "@/components/brand/auth-brand-footer";
+import { AuthSplitShell } from "@/components/auth/auth-split-shell";
 
 export default function ForgotPasswordPage() {
   const t = useTranslations("ForgotPasswordPage");
@@ -31,11 +30,6 @@ export default function ForgotPasswordPage() {
     setError(null);
     setLoading(true);
 
-    // The emailed link returns to /auth/callback, which exchanges it
-    // for a recovery session and forwards to /reset-password (issue
-    // #592). Supabase must allow this origin under Authentication →
-    // URL Configuration → Redirect URLs, or it silently falls back to
-    // its Site URL; see docs/auth-emails.md.
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent("/reset-password")}`,
     });
@@ -52,11 +46,8 @@ export default function ForgotPasswordPage() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
-        <Link href="/" className="mb-6">
-          <BrandLogo size="md" variant="full" />
-        </Link>
-        <Card className="w-full max-w-md border-border bg-card">
+      <AuthSplitShell>
+        <Card className="w-full border-border bg-card">
           <CardHeader className="items-center text-center">
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <CheckCircle className="h-6 w-6 text-primary" />
@@ -84,17 +75,13 @@ export default function ForgotPasswordPage() {
             </Link>
           </CardContent>
         </Card>
-        <BrandSupportFooter />
-      </div>
+      </AuthSplitShell>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
-      <Link href="/" className="mb-6">
-        <BrandLogo size="md" variant="full" />
-      </Link>
-      <Card className="w-full max-w-md border-border bg-card">
+    <AuthSplitShell>
+      <Card className="w-full border-border bg-card">
         <CardHeader className="items-center text-center">
           <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
             <MessageSquare className="h-6 w-6 text-primary" />
@@ -119,6 +106,7 @@ export default function ForgotPasswordPage() {
               <Input
                 id="email"
                 type="email"
+                autoComplete="email"
                 placeholder={t("emailPlaceholder")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -145,7 +133,6 @@ export default function ForgotPasswordPage() {
           </Link>
         </CardContent>
       </Card>
-      <BrandSupportFooter />
-    </div>
+    </AuthSplitShell>
   );
 }

@@ -54,6 +54,9 @@ class BXW_Subscription {
 		// BALLX Mercado Pago 1.13.4 subscription filter (exact contract!).
 		add_filter( 'ballx_mp_is_subscription_product', [ __CLASS__, 'filter_mp_subscription_product' ], 10, 2 );
 
+		// BALLX 6.0.1: produto de cartão não entra no carrinho enquanto o cartão estiver desligado.
+		add_filter( 'woocommerce_add_to_cart_validation', [ __CLASS__, 'block_card_product_when_disabled' ], 20, 2 );
+
 		// Direct frontend checkout + 7-day HMAC-signed renewal link handler.
 		add_action( 'template_redirect', [ __CLASS__, 'handle_direct_checkout' ], 1 );
 		add_action( 'wp_ajax_bxw_start_checkout', [ __CLASS__, 'handle_ajax_checkout' ] );
@@ -133,6 +136,16 @@ class BXW_Subscription {
 		if ( self::$bypassing_validation && self::is_bxw_product( $product_id ) ) {
 			return true;
 		}
+		// ===== INÍCIO BLOCO BALLX 6.0.1 — SEM COMPRA POR LINK DIRETO DO PRODUTO =====
+		// Plano e pacote só entram no carrinho pelo botão do painel (que calcula o preço certo:
+		// piloto, fundador, cheio ou com BALLX). Pelo ?add-to-cart= o preço calculado era pulado.
+		if ( self::is_bxw_product( $product_id ) ) {
+			if ( function_exists( 'wc_add_notice' ) ) {
+				wc_add_notice( __( 'Assine pelo painel WhatsApp Pro para receber o preço certo do seu plano.', 'ballx-watbot-connect' ), 'error' );
+			}
+			return false;
+		}
+		// ===== FIM BLOCO BALLX 6.0.1 =====
 		return $passed;
 	}
 
@@ -163,6 +176,37 @@ class BXW_Subscription {
 		$slug = sanitize_key( (string) $raw );
 		return 'card_auto' === $slug ? 'card_auto' : 'pix_link';
 	}
+
+	/* ===== INÍCIO BLOCO BALLX 6.0.1 — TRAVA DO CARTÃO AUTOMÁTICO =====
+	 * Enquanto o Mercado Pago não liberar a recorrência no cartão, a opção fica
+	 * desligada no admin (Planos → Cartão de crédito automático).
+	 * Desligada: o que o lojista pedir como cartão vira Pix, e o produto de cartão
+	 * não entra no carrinho nem por link direto.
+	 */
+	public static function is_card_auto_enabled() {
+		return '1' === (string) BXW_Settings::get( 'card_auto_enabled', '0' );
+	}
+
+	/** Usado SÓ onde o lojista escolhe (tela e link de checkout). */
+	public static function allowed_billing_mode( $raw ) {
+		$mode = self::normalize_billing_mode( $raw );
+		if ( 'card_auto' === $mode && ! self::is_card_auto_enabled() ) {
+			return 'pix_link';
+		}
+		return $mode;
+	}
+
+	public static function block_card_product_when_disabled( $passed, $product_id ) {
+		if ( ! $passed || self::is_card_auto_enabled() ) {
+			return $passed;
+		}
+		if ( 'card_auto' === (string) get_post_meta( (int) $product_id, self::META_BILLING_MODE, true ) ) {
+			wc_add_notice( __( 'O pagamento por cartão automático ainda não está disponível. Escolha o Pix.', 'ballx-watbot-connect' ), 'error' );
+			return false;
+		}
+		return $passed;
+	}
+	/* ===== FIM BLOCO BALLX 6.0.1 ===== */
 
 	public static function resolve_tier_from_plan( $plan_slug ) {
 		$slug = sanitize_key( (string) $plan_slug );
@@ -200,7 +244,11 @@ class BXW_Subscription {
 		if ( '1' !== BXW_Settings::get( 'pilot_business_enabled', '1' ) ) {
 			return false;
 		}
-		$slots = max( 1, (int) BXW_Settings::get( 'pilot_business_slots', '5' ) );
+		// BALLX 6.0.1: vagas = 0 desliga o piloto (antes o mínimo forçado era 1).
+		$slots = max( 0, (int) BXW_Settings::get( 'pilot_business_slots', '5' ) );
+		if ( 0 === $slots ) {
+			return false;
+		}
 		return self::get_pilot_business_sold_count() < $slots;
 	}
 
@@ -270,6 +318,26 @@ class BXW_Subscription {
 			$full = (float) BXW_Settings::get( 'plan_full_price_brl', '499' );
 		}
 
+		// ===== INÍCIO BLOCO BALLX 6.0.1 — VAGAS FUNDADOR VALEM DE VERDADE =====
+		// Preço Fundador só para quem já é Fundador (guarda o preço na renovação)
+		// ou enquanto ainda há vaga. Vagas acabaram (ou 0) → preço Cheio.
+		$is_founder_price = true;
+		if ( ! self::is_founder_user( $user_id ) && ! self::is_founder_available() ) {
+			$base             = $full;
+			$is_founder_price = false;
+		}
+		// ===== FIM BLOCO BALLX 6.0.1 =====
+
+		// ===== INÍCIO BLOCO BALLX 6.0.1 — PREÇO COM BALLX (QUEM MANTÉM TOKENS) =====
+		// O BALLX Pay responde só "sim/não": o usuário mantém BALLX suficiente na carteira?
+		// Sim → paga o "Mín. c/ BALLX" do admin (ou o preço atual, se já for menor).
+		// O cliente não envia BALLX. Vendeu os tokens → volta ao preço normal na renovação.
+		// Preço Fundador não recebe o preço com BALLX (já é o preço especial).
+		if ( ! $is_founder_price && $min > 0 && self::is_ballx_holder( $user_id ) ) {
+			return max( 0.0, min( $base, $min ) );
+		}
+		// ===== FIM BLOCO BALLX 6.0.1 =====
+
 		$disc_pct = self::get_user_discount_pct( $user_id );
 		if ( 0 < $disc_pct ) {
 			$discounted = round( $full * ( 1 - ( $disc_pct / 100 ) ), 2 );
@@ -277,6 +345,67 @@ class BXW_Subscription {
 		}
 		return max( 0.0, $base );
 	}
+
+	/* ===== INÍCIO BLOCO BALLX 6.0.1 — TEM BALLX SUFICIENTE? =====
+	 * Pergunta ao BALLX Pay (ouvido 'ballx_watbot_user_ballx_balance') quantas BALLX
+	 * o usuário tem na carteira e compara com o "Saldo mínimo de BALLX" deste painel.
+	 * Sem BALLX Pay ou sem carteira = não tem (null).
+	 */
+	public static function is_ballx_holder( $user_id ) {
+		$user_id = (int) $user_id;
+		$minimo  = (float) BXW_Settings::get( 'ballx_min_balance', '1000' );
+		if ( $user_id <= 0 || $minimo <= 0 ) {
+			return false;
+		}
+		$saldo = apply_filters( 'ballx_watbot_user_ballx_balance', null, $user_id );
+		if ( null === $saldo || ! is_numeric( $saldo ) ) {
+			return false;
+		}
+		return (float) $saldo >= $minimo;
+	}
+	/* ===== FIM BLOCO BALLX 6.0.1 ===== */
+
+	/* ===== INÍCIO BLOCO BALLX 6.0.1 — QUEM É FUNDADOR =====
+	 * Fundador = os primeiros N lojistas que já PAGARAM (last_order_id > 0),
+	 * fora do Piloto Business, pela ordem de entrada. N = "Vagas Fundador" no admin.
+	 */
+	public static function get_founder_user_ids() {
+		static $cache = null;
+		if ( null !== $cache ) {
+			return $cache;
+		}
+		$cache = [];
+		$slots = max( 0, (int) BXW_Settings::get( 'plan_founder_slots', '50' ) );
+		if ( 0 === $slots ) {
+			return $cache;
+		}
+		global $wpdb;
+		$table = BXW_Utils::allowed_table( BXW_Activator::merchants_table() );
+		if ( '' === $table ) {
+			return $cache;
+		}
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				'SELECT wp_user_id FROM %i WHERE last_order_id > 0 AND pilot_locked_until IS NULL AND plan <> %s ORDER BY id ASC LIMIT %d',
+				$table,
+				'business_pilot',
+				$slots
+			)
+		);
+		$cache = array_map( 'intval', (array) $ids );
+		return $cache;
+	}
+
+	public static function is_founder_user( $user_id ) {
+		$user_id = (int) $user_id;
+		return $user_id > 0 && in_array( $user_id, self::get_founder_user_ids(), true );
+	}
+
+	public static function is_founder_available() {
+		$slots = max( 0, (int) BXW_Settings::get( 'plan_founder_slots', '50' ) );
+		return $slots > 0 && count( self::get_founder_user_ids() ) < $slots;
+	}
+	/* ===== FIM BLOCO BALLX 6.0.1 ===== */
 
 	public static function get_renewal_price_for_merchant( array $merchant ) {
 		$user_id = (int) ( $merchant['wp_user_id'] ?? 0 );
@@ -565,7 +694,7 @@ class BXW_Subscription {
 		$item_type    = isset( $_POST['item_type'] ) ? sanitize_key( wp_unslash( $_POST['item_type'] ) ) : 'plan';
 		$credits      = isset( $_POST['credits'] ) ? (int) $_POST['credits'] : 0;
 		$tier         = isset( $_POST['plan_tier'] ) ? self::normalize_tier( wp_unslash( $_POST['plan_tier'] ) ) : ( self::is_pilot_business_available() ? 'business' : 'pro' );
-		$billing_mode = isset( $_POST['billing_mode'] ) ? self::normalize_billing_mode( wp_unslash( $_POST['billing_mode'] ) ) : 'pix_link';
+		$billing_mode = isset( $_POST['billing_mode'] ) ? self::allowed_billing_mode( wp_unslash( $_POST['billing_mode'] ) ) : 'pix_link'; // BALLX 6.0.1
 
 		if ( 'ai_pack' === $item_type ) {
 			if ( ! self::has_active_subscription( $user_id ) ) {
@@ -598,7 +727,7 @@ class BXW_Subscription {
 		}
 
 		$tier         = isset( $_GET['bxw_tier'] ) ? self::normalize_tier( wp_unslash( $_GET['bxw_tier'] ) ) : 'pro';
-		$billing_mode = isset( $_GET['bxw_billing_mode'] ) ? self::normalize_billing_mode( wp_unslash( $_GET['bxw_billing_mode'] ) ) : 'pix_link';
+		$billing_mode = isset( $_GET['bxw_billing_mode'] ) ? self::allowed_billing_mode( wp_unslash( $_GET['bxw_billing_mode'] ) ) : 'pix_link'; // BALLX 6.0.1
 		$item_type    = $is_renew ? 'plan' : sanitize_key( wp_unslash( $_GET['bxw_checkout'] ) );
 		$credits      = isset( $_GET['bxw_credits'] ) ? (int) $_GET['bxw_credits'] : 0;
 
@@ -800,7 +929,9 @@ class BXW_Subscription {
 		$pilot_locked_until = is_array( $existing ) ? ( $existing['pilot_locked_until'] ?? null ) : null;
 		if ( is_array( $existing ) && 'business_pilot' === (string) ( $existing['plan'] ?? '' ) && ! empty( $pilot_locked_until ) && strtotime( (string) $pilot_locked_until ) > $now_ts ) {
 			$plan_slug = 'business_pilot';
-		} elseif ( 'business' === $tier && empty( $existing['plan'] ?? '' ) && self::is_pilot_business_available() ) {
+		} elseif ( 'business' === $tier && ( ! is_array( $existing ) || 0 === (int) ( $existing['last_order_id'] ?? 0 ) ) && self::is_pilot_business_available() ) {
+			// BALLX 6.0.1: antes exigia "plan" vazio, mas o registro nasce com plan = 'founders'
+			// quando o lojista abre o painel/conecta antes de pagar. Agora vale: nunca pagou antes.
 			$plan_slug          = 'business_pilot';
 			$pilot_locked_until = gmdate( 'Y-m-d H:i:s', $now_ts + ( 365 * DAY_IN_SECONDS ) );
 		}

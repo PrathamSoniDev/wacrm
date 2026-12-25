@@ -1,0 +1,416 @@
+{
+  "Metadata": {
+    "description": "Sell Tech IND. Productions के WatBot के साथ WhatsApp बातचीत प्रबंधित करें, AI ऑटोमेशन चालू करें, वेबसाइट चैट विजेट जोड़ें और सेल्स पाइपलाइन बढ़ाएं।"
+  },
+  "Header": {
+    "dashboard": "डैशबोर्ड",
+    "inbox": "इनबॉक्स",
+    "notifications": "सूचनाएं",
+    "contacts": "संपर्क",
+    "pipelines": "पाइपलाइन",
+    "broadcasts": "ब्रॉडकास्ट",
+    "automations": "ऑटोमेशन",
+    "settings": "सेटिंग्स",
+    "openMenu": "मेनू खोलें",
+    "openAccountMenu": "खाता मेनू खोलें",
+    "menuProfile": "आपकी प्रोफ़ाइल",
+    "menuSettings": "सेटिंग्स",
+    "menuSignOut": "साइन आउट"
+  },
+  "DashboardShell": {
+    "loading": "आपका वर्कस्पेस लोड हो रहा है..."
+  },
+  "LoginPage": {
+    "titleWelcome": "वापसी पर स्वागत है",
+    "descWelcome": "अपने WatBot डैशबोर्ड में साइन इन करें",
+    "emailLabel": "ईमेल",
+    "emailPlaceholder": "you@company.com",
+    "passwordLabel": "पासवर्ड",
+    "passwordPlaceholder": "अपना पासवर्ड दर्ज करें",
+    "forgotPassword": "पासवर्ड भूल गए?",
+    "signingIn": "साइन इन हो रहा है...",
+    "signIn": "साइन इन करें",
+    "noAccount": "खाता नहीं है?",
+    "createAccount": "7-दिन का फ्री ट्रायल शुरू करें"
+  },
+  "ForgotPasswordPage": {
+    "title": "पासवर्ड रीसेट करें",
+    "desc": "अपना ईमेल दर्ज करें और हम आपको रीसेट लिंक भेजेंगे।",
+    "emailLabel": "ईमेल",
+    "emailPlaceholder": "you@company.com",
+    "sending": "भेजा जा रहा है...",
+    "sendLink": "रीसेट लिंक भेजें",
+    "backToSignIn": "साइन इन पर वापस जाएं"
+  },
+  "ResetPasswordPage": {
+    "title": "नया पासवर्ड सेट करें",
+    "desc": "अपने खाते के लिए एक मजबूत नया पासवर्ड चुनें।",
+    "passwordLabel": "नया पासवर्ड",
+    "passwordPlaceholder": "नया पासवर्ड दर्ज करें",
+    "confirmPasswordLabel": "पासवर्ड की पुष्टि करें",
+    "confirmPasswordPlaceholder": "नया पासवर्ड फिर से दर्ज करें",
+    "saving": "सेव हो रहा है...",
+    "submit": "पासवर्ड अपडेट करें",
+    "backToSignIn": "साइन इन पर वापस जाएं"
+  },
+  "SignupPage": {
+    "title": "अपना WatBot खाता बनाएं",
+    "desc": "7 दिनों के लिए मुफ्त शुरू करें — कोई कार्ड ज़रूरी नहीं।",
+    "fullNameLabel": "पूरा नाम",
+    "fullNamePlaceholder": "आपका नाम",
+    "workspaceLabel": "व्यापार / वर्कस्पेस नाम",
+    "workspacePlaceholder": "उदा., शर्मा इलेक्ट्रॉनिक्स",
+    "emailLabel": "ईमेल",
+    "emailPlaceholder": "you@company.com",
+    "passwordLabel": "पासवर्ड",
+    "passwordPlaceholder": "कम से कम 6 अक्षर",
+    "confirmPasswordLabel": "पासवर्ड की पुष्टि करें",
+    "confirmPasswordPlaceholder": "पासवर्ड दोहराएं",
+    "haveAccount": "पहले से खाता है?",
+    "signIn": "साइन इन करें",
+    "tabFreeTrial": "7-दिन फ्री ट्रायल",
+    "tabAnnualPlan": "वार्षिक प्लान",
+    "trialBadge": "7 दिन मुफ्त · कोई कार्ड नहीं",
+    "trialTitle": "पूरे प्लेटफ़ॉर्म का एक्सेस",
+    "trialPrice": "₹0",
+    "trialPeriod": "7 दिनों के लिए · फिर ₹14,999/वर्ष",
+    "trialSummary": "शेयर्ड WhatsApp इनबॉक्स, AI ऑटो-रिप्लाई, ब्रॉडकास्ट, फ्लो, पाइपलाइन और वेबसाइट चैट विजेट 7 दिन मुफ्त आज़माएं।",
+    "trialSecurityNote": "कभी भी बंद करें। ट्रायल खत्म होने पर Razorpay से रिन्यू करें।",
+    "startFreeTrial": "7-दिन का फ्री ट्रायल शुरू करें",
+    "startingTrial": "वर्कस्पेस तैयार हो रहा है...",
+    "trialSuccessTitle": "आपका 7-दिन का फ्री ट्रायल शुरू हो गया है",
+    "trialSuccessDesc": "<strong>{email}</strong> के लिए वर्कस्पेस तैयार है। WhatsApp जोड़ने के लिए साइन इन करें।",
+    "planBadge": "वार्षिक प्लान",
+    "planTitle": "WatBot फुल सूट",
+    "planPrice": "₹14,999",
+    "planPeriod": "प्रति वर्ष (INR)",
+    "planSummary": "सभी CRM, AI ऑटोमेशन, वेबसाइट विजेट और मासिक रिपोर्ट शामिल।",
+    "planSecurityNote": "Razorpay द्वारा सुरक्षित भुगतान।",
+    "payAndCreate": "₹14,999 भुगतान करें और शुरू करें",
+    "preparingCheckout": "चेकआउट खुल रहा है...",
+    "verifyingPayment": "भुगतान की जांच हो रही है..."
+  },
+  "Settings": {
+    "sections": {
+      "overview": "ओवरव्यू",
+      "profile": "आपकी प्रोफ़ाइल",
+      "appearance": "थीम और लुक",
+      "whatsapp": "WhatsApp",
+      "templates": "टेम्पलेट्स",
+      "quick-replies": "क्विक रिप्लाई",
+      "fields": "फ़ील्ड और टैग",
+      "deals": "डील्स और करेंसी",
+      "inbox": "इनबॉक्स",
+      "members": "टीम सदस्य",
+      "api": "API कीज़",
+      "reports": "मासिक रिपोर्ट",
+      "web-widget": "वेबसाइट विजेट",
+      "support": "सपोर्ट और जानकारी"
+    }
+  },
+  "Marketing": {
+    "nav": {
+      "home": "होम",
+      "features": "फ़ीचर्स",
+      "howItWorks": "कैसे काम करता है",
+      "solutions": "सॉल्यूशन्स",
+      "pricing": "कीमत",
+      "contact": "संपर्क",
+      "openDashboard": "डैशबोर्ड खोलें",
+      "login": "लॉगिन",
+      "getStarted": "फ्री ट्रायल शुरू करें"
+    },
+    "hero": {
+      "title": "WhatsApp बातचीत को व्यापार वृद्धि में बदलें।",
+      "subtitle": "ग्राहक बातचीत प्रबंधित करें, AI से ऑटोमेट करें, अपनी वेबसाइट पर चैट विजेट जोड़ें और सेल्स पाइपलाइन बढ़ाएं — एक ही शक्तिशाली WhatsApp CRM प्लेटफ़ॉर्म पर।",
+      "primaryCta": "7-दिन का फ्री ट्रायल शुरू करें",
+      "openDashboard": "डैशबोर्ड खोलें",
+      "secondaryCta": "फ़ीचर्स देखें",
+      "trialNote": "7-दिन फ्री ट्रायल · कोई कार्ड नहीं · ट्रायल के बाद ₹14,999/वर्ष"
+    },
+    "features": {
+      "eyebrow": "प्लेटफ़ॉर्म क्षमताएं",
+      "title": "आपकी टीम को WhatsApp पर जो कुछ भी चाहिए",
+      "subtitle": "WatBot आधिकारिक WhatsApp Business Cloud API को शेयर्ड इनबॉक्स, सेल्स पाइपलाइन, ब्रॉडकास्ट, AI रिप्लाई और वेबसाइट चैट विजेट के साथ जोड़ता है।",
+      "items": [
+        {
+          "title": "शेयर्ड टीम इनबॉक्स",
+          "description": "एक आधिकारिक WhatsApp नंबर पर पूरी टीम के साथ लाइव सहयोग करें।"
+        },
+        {
+          "title": "ग्राहक और संपर्क प्रबंधन",
+          "description": "कस्टम फ़ील्ड्स, टैग्स, नोट्स और CSV इम्पोर्ट के साथ लीड्स व्यवस्थित करें।"
+        },
+        {
+          "title": "सेल्स पाइपलाइन और डील्स",
+          "description": "कानबान स्टेजेस में डील्स ट्रैक करें और कन्वर्ज़न बढ़ाएं।"
+        },
+        {
+          "title": "WhatsApp ब्रॉडकास्ट अभियान",
+          "description": "स्वीकृत टेम्पलेट्स से एक साथ ग्राहकों को अभियान भेजें और रीड रेट ट्रैक करें।"
+        },
+        {
+          "title": "ऑटोमेशन और विज़ुअल फ्लो",
+          "description": "कीवर्ड, बटन, शर्तों और वेबहुक के साथ ऑटोमैटिक फ्लो बनाएं।"
+        },
+        {
+          "title": "AI-संचालित ग्राहक सहायता",
+          "description": "Google Gemini, OpenAI या Anthropic कुंजी से स्मार्ट ड्राफ्ट और ऑटो-रिप्लाई पाएं।"
+        },
+        {
+          "title": "ब्रांडेड वेबसाइट चैट विजेट",
+          "description": "सिर्फ़ एक लाइन कोड कॉपी करके अपनी वेबसाइट पर AI + WhatsApp बटन लगाएं।"
+        },
+        {
+          "title": "नॉलेज बेस प्रबंधन",
+          "description": "FAQ और PDF अपलोड करें ताकि AI आपके व्यापार के सटीक उत्तर दे।"
+        },
+        {
+          "title": "टीम सहयोग",
+          "description": "Owner, Admin, Agent और Viewer रोल्स के साथ सुरक्षित लिंक से टीम जोड़ें।"
+        },
+        {
+          "title": "API और वेबहुक",
+          "description": "REST API (/api/v1) और HMAC-SHA256 वेबहुक से अन्य सिस्टम जोड़ें।"
+        },
+        {
+          "title": "बिज़नेस एनालिटिक्स और रिपोर्ट्स",
+          "description": "रिप्लाई समय, मैसेज वॉल्यूम और मासिक ईमेल रिपोर्ट्स प्राप्त करें।"
+        }
+      ]
+    },
+    "howItWorks": {
+      "eyebrow": "कैसे काम करता है",
+      "title": "चार आसान चरणों में ऑटोमेशन शुरू करें",
+      "subtitle": "7-दिन का फ्री ट्रायल लें, WhatsApp Business जोड़ें, वेबसाइट विजेट लगाएं और AI ऑटो-रिप्लाई चालू करें।"
+    },
+    "solutions": {
+      "eyebrow": "बिज़नेस सॉल्यूशन्स",
+      "title": "हर उद्योग की टीमों के लिए निर्मित",
+      "subtitle": "अपने व्यापार के अनुसार पाइपलाइन, टैग और ऑटोमेशन सेट करें।"
+    },
+    "ai": {
+      "badge": "AI और ऑटोमेशन इंजन",
+      "title": "आपके बिज़नेस ज्ञान पर आधारित स्मार्ट जवाब",
+      "subtitle": "बिना किसी अतिरिक्त मार्कअप के अपनी Google Gemini, OpenAI या Anthropic कुंजी जोड़ें।",
+      "bullets": [
+        "शेयर्ड इनबॉक्स में एक-क्लिक AI रिप्लाई ड्राफ्ट",
+        "नॉलेज बेस से जुड़े सटीक उत्तर",
+        "मैसेज, कीवर्ड या टैग आधारित ऑटोमेशन",
+        "वेबसाइट विजेट पर भी वही AI दिमाग और WhatsApp हैंडऑफ",
+        "सारांश नोट्स के साथ आसान ह्यूमन हैंडऑफ"
+      ]
+    },
+    "security": {
+      "eyebrow": "प्लेटफ़ॉर्म सुरक्षा",
+      "title": "डेटाबेस स्तर से मल्टी-टेनेंट सुरक्षा",
+      "subtitle": "हर वर्कस्पेस PostgreSQL Row-Level Security (RLS) से पूरी तरह सुरक्षित है।"
+    },
+    "comparison": {
+      "eyebrow": "तुलना",
+      "title": "WatBot बनाम सामान्य WhatsApp Business ऐप",
+      "subtitle": "बढ़ते व्यापार के लिए मल्टी-एजेंट और ऑटोमेशन समाधान।",
+      "colCapability": "सुविधा",
+      "colWatbot": "WatBot प्लेटफ़ॉर्म",
+      "colStandard": "सामान्य Business ऐप"
+    },
+    "pricing": {
+      "eyebrow": "सरल वार्षिक प्लान",
+      "title": "7 दिन मुफ्त आज़माएं। एक पारदर्शी प्लान पर आगे बढ़ें।",
+      "subtitle": "बिना कार्ड के 7 दिन सभी फ़ीचर्स इस्तेमाल करें। फिर ₹14,999/वर्ष में Razorpay से जारी रखें।",
+      "badge": "WatBot वार्षिक प्लान",
+      "trialPill": "7-दिन फ्री ट्रायल शामिल",
+      "planTitle": "संपूर्ण CRM और ऑटोमेशन सूट",
+      "price": "₹14,999",
+      "period": "प्रति वर्ष (INR · ट्रायल के बाद)",
+      "features": [
+        "शेयर्ड WhatsApp टीम इनबॉक्स",
+        "संपर्क, टैग और कस्टम फ़ील्ड्स",
+        "कानबान सेल्स पाइपलाइन",
+        "स्वीकृत टेम्पलेट ब्रॉडकास्ट",
+        "ऑटोमेशन और विज़ुअल फ्लो",
+        "Gemini / OpenAI / Anthropic AI रिप्लाई",
+        "वेबसाइट चैट विजेट (कोड कॉपी करें)",
+        "REST API, वेबहुक और मासिक रिपोर्ट"
+      ],
+      "ctaTrial": "7-दिन का फ्री ट्रायल शुरू करें",
+      "ctaDashboard": "डैशबोर्ड खोलें",
+      "note": "ट्रायल के लिए कार्ड ज़रूरी नहीं · UPI, कार्ड और नेटबैंकिंग उपलब्ध"
+    },
+    "faq": {
+      "eyebrow": "अक्सर पूछे जाने वाले प्रश्न",
+      "title": "WatBot के बारे में उत्तर"
+    },
+    "contact": {
+      "eyebrow": "संपर्क और सहायता",
+      "title": "{company} से जुड़ें",
+      "subtitle": "सेटअप या WhatsApp API सहायता के लिए हमारी आधिकारिक टीम से संपर्क करें।",
+      "website": "आधिकारिक वेबसाइट",
+      "email": "सपोर्ट ईमेल",
+      "phone": "फ़ोन नंबर",
+      "whatsapp": "WhatsApp सपोर्ट",
+      "chatCta": "WhatsApp पर चैट करें →"
+    },
+    "cta": {
+      "title": "अपने WhatsApp संवाद को स्मार्ट बनाने के लिए तैयार हैं?",
+      "subtitle": "7-दिन का फ्री ट्रायल शुरू करें और ग्राहक चैट, वेबसाइट विजेट व AI को एक साथ जोड़ें।",
+      "primary": "7-दिन का फ्री ट्रायल शुरू करें",
+      "secondary": "सपोर्ट पेज देखें"
+    },
+    "footer": {
+      "tagline": "आधिकारिक WhatsApp Business Cloud API पर आधारित एकीकृत CRM, वेबसाइट चैट और AI ऑटोमेशन प्लेटफ़ॉर्म।",
+      "companyLine": "कंपनी: {company} · भारत, ब्राज़ील और विश्व स्तर पर सेवाएं",
+      "product": "प्रोडक्ट",
+      "companyLegal": "कंपनी और नीतियां",
+      "developerSupport": "डेवलपर और सपोर्ट",
+      "features": "फ़ीचर्स",
+      "howItWorks": "कैसे काम करता है",
+      "solutions": "सॉल्यूशन्स",
+      "security": "सुरक्षा",
+      "faq": "FAQ",
+      "about": "WatBot के बारे में",
+      "support": "ग्राहक सहायता",
+      "privacy": "गोपनीयता नीति",
+      "terms": "सेवा की शर्तें",
+      "signIn": "साइन इन",
+      "whatsappSupport": "WhatsApp सपोर्ट चैट",
+      "officialWebsite": "आधिकारिक वेबसाइट:"
+    }
+  },
+  "AuthPromo": {
+    "badge": "7-Day Free Trial",
+    "footerTag": "Trusted by growing businesses in India, Brazil & worldwide",
+    "prevSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "slides": [
+      {
+        "eyebrow": "Start Risk-Free",
+        "title": "Try the full WatBot platform free for 7 days",
+        "description": "No card required upfront. Connect your WhatsApp Business number, invite your team, and launch AI automation in minutes.",
+        "metricLabel": "Trial Access",
+        "metricValue": "100% Unlocked",
+        "previewItems": [
+          "Shared Team Inbox",
+          "AI Auto-Replies",
+          "Website Chat Widget"
+        ]
+      },
+      {
+        "eyebrow": "Shared Team Inbox",
+        "title": "One WhatsApp number. Your entire sales & support team.",
+        "description": "Assign conversations, collaborate with internal notes, track 24-hour reply windows, and never miss a customer lead.",
+        "metricLabel": "First Reply SLA",
+        "metricValue": "< 2 min avg",
+        "previewItems": [
+          "Round-Robin Assignment",
+          "Approved Templates",
+          "Live Status Badges"
+        ]
+      },
+      {
+        "eyebrow": "Multi-Provider AI Engine",
+        "title": "Smart replies powered by Gemini, OpenAI & Anthropic",
+        "description": "Upload FAQs, PDFs, or docs so your AI assistant answers accurately 24/7 and hands complex chats to agents with summaries.",
+        "metricLabel": "AI Grounding",
+        "metricValue": "RAG Knowledge Base",
+        "previewItems": [
+          "One-Click Inbox Drafts",
+          "Safe Human Handoff",
+          "Zero Per-Seat Markup"
+        ]
+      },
+      {
+        "eyebrow": "Embed Anywhere",
+        "title": "Drop a branded WhatsApp & AI widget on your website",
+        "description": "Copy one script line from Settings and launch a fast Shadow-DOM chat bubble with live AI replies and instant WhatsApp handoff.",
+        "metricLabel": "Install Time",
+        "metricValue": "1 Copy-Paste Line",
+        "previewItems": [
+          "Domain Allowlist",
+          "Custom Accent & Text",
+          "WhatsApp Handoff"
+        ]
+      },
+      {
+        "eyebrow": "Automations & Pipelines",
+        "title": "Turn inbound chats into closed deals automatically",
+        "description": "Run segmented template broadcasts, build interactive button flows, and drag leads across customizable Kanban sales pipelines.",
+        "metricLabel": "Monthly Reports",
+        "metricValue": "Automated Emails",
+        "previewItems": [
+          "Visual Flow Builder",
+          "Kanban Deal Stages",
+          "HMAC Webhooks & API"
+        ]
+      }
+    ]
+  },
+  "Trial": {
+    "bannerTitle": "7-दिन फ्री ट्रायल",
+    "bannerDaysLeft": "ट्रायल में {days} दिन शेष",
+    "bannerUrgent": "जल्द समाप्त हो रहा है — निरंतर उपयोग के लिए अभी रिन्यू करें।",
+    "upgradeCta": "वार्षिक प्लान रिन्यू करें — ₹14,999/वर्ष",
+    "processing": "Razorpay खुल रहा है...",
+    "verifying": "भुगतान की पुष्टि हो रही है...",
+    "renewSuccess": "भुगतान सफल! आपका वार्षिक प्लान 1 वर्ष के लिए सक्रिय है।",
+    "renewFailed": "रिन्यूअल पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",
+    "gatewayError": "Razorpay लोड नहीं हो सका।",
+    "cancelled": "भुगतान रद्द किया गया।",
+    "expiredBadge": "सब्सक्रिप्शन आवश्यक",
+    "expiredTitle": "आपका 7-दिन का फ्री ट्रायल समाप्त हो गया है",
+    "expiredSubExpiredTitle": "आपका वार्षिक प्लान समाप्त हो गया है",
+    "expiredDesc": "आपके संपर्क, चैट्स और सेटिंग्स सुरक्षित हैं। तुरंत पूरा एक्सेस वापस पाने के लिए WatBot वार्षिक प्लान रिन्यू करें।",
+    "planName": "WatBot वार्षिक प्लान",
+    "planPrice": "₹14,999",
+    "planPeriod": "प्रति वर्ष · INR",
+    "planFeatures": [
+      "शेयर्ड टीम इनबॉक्स और संपर्क CRM",
+      "AI ऑटो-रिप्लाई (Gemini, OpenAI, Anthropic)",
+      "ब्रॉडकास्ट, फ्लो और कानबान पाइपलाइन",
+      "वेबसाइट चैट विजेट और API कीज़"
+    ],
+    "renewButton": "रिन्यू करें और एक्सेस खोलें (₹14,999/वर्ष)",
+    "supportLink": "मदद चाहिए? WhatsApp पर संपर्क करें",
+    "signOutButton": "साइन आउट",
+    "dataSafeNote": "रिन्यू करने तक आपका सारा डेटा एन्क्रिप्टेड और सुरक्षित रहता है।"
+  },
+  "WebWidget": {
+    "title": "Website Chat Widget",
+    "subtitle": "Embed a fast, branded AI & WhatsApp chat button on your custom website using a single copy-paste script tag.",
+    "enabledLabel": "Enable website widget",
+    "enabledDesc": "When active, visitors on your allowlisted domains can chat with your bot or jump to WhatsApp.",
+    "modeLabel": "Widget Mode",
+    "modeAi": "AI Chat + WhatsApp Handoff",
+    "modeWa": "WhatsApp Chat Button Only",
+    "titleField": "Widget Title",
+    "subtitleField": "Subtitle",
+    "launcherField": "Launcher Button Text",
+    "greetingField": "Greeting Message",
+    "placeholderField": "Input Placeholder",
+    "handoffLabelField": "WhatsApp Button Label",
+    "phoneField": "WhatsApp Handoff Number",
+    "phoneHint": "Include country code without + (e.g., 919876543210).",
+    "accentField": "Brand Accent Color",
+    "positionField": "Screen Position",
+    "posRight": "Bottom Right",
+    "posLeft": "Bottom Left",
+    "domainsField": "Allowed Website Domains",
+    "domainsHint": "One per line or comma-separated (e.g., mybusiness.com, *.mybusiness.com, or * for any domain).",
+    "save": "Save Widget Settings",
+    "saving": "Saving...",
+    "saved": "Website widget settings saved.",
+    "saveError": "Could not save widget settings.",
+    "loadError": "Could not load website widget settings.",
+    "embedTitle": "Copy Embed Code",
+    "embedDesc": "Paste this snippet right before the closing </body> tag on your custom website.",
+    "copyCode": "Copy Code",
+    "copied": "Copied!",
+    "rotateKey": "Rotate Key",
+    "rotateConfirm": "Rotate widget key? Any site using the old key will stop loading until updated.",
+    "rotated": "New widget key generated.",
+    "previewTitle": "Live Preview",
+    "aiMissingWarn": "No AI provider key configured yet — visitors will be guided to your WhatsApp button until you configure AI Agents.",
+    "brandingNote": "Displays mandatory \"{brand}\" footer link to showcase your platform.",
+    "readOnlyNote": "Only workspace owners and admins can edit widget settings or rotate keys."
+  }
+}

@@ -8,7 +8,10 @@ import { ThemeProvider } from "@/hooks/use-theme";
 import { ThemedToaster } from "@/components/themed-toaster";
 import { FloatingWhatsAppButton } from "@/components/support/floating-whatsapp-button";
 import { BRAND, getCanonicalUrl, getSiteUrl } from "@/lib/brand";
-import { SEO_PRIMARY_TOPICS } from "@/config/seo.config";
+import {
+  GOOGLE_SITE_VERIFICATION,
+  SEO_PRIMARY_TOPICS,
+} from "@/config/seo.config";
 import {
   DEFAULT_META_APP_ID,
   META_JS_SDK_VERSION,
@@ -74,6 +77,9 @@ export async function generateMetadata(): Promise<Metadata> {
       title: `${BRAND.name} – WhatsApp CRM & Business Automation`,
       description,
       images: [ogImageUrl],
+    },
+    verification: {
+      google: GOOGLE_SITE_VERIFICATION,
     },
     formatDetection: {
       email: false,

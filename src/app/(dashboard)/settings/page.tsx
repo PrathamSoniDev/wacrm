@@ -18,6 +18,7 @@ import { FieldsAndTagsPanel } from '@/components/settings/fields-and-tags-panel'
 import { DealsSettings } from '@/components/settings/deals-settings';
 import { InboxSettings } from '@/components/settings/inbox-settings';
 import { MembersTab } from '@/components/settings/members-tab';
+import { WebWidgetSettings } from '@/components/settings/web-widget-settings';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
 import { MonthlyReportsSettings } from '@/components/settings/monthly-reports-settings';
 import { SupportAboutPanel } from '@/components/settings/support-about-panel';
@@ -84,6 +85,7 @@ function SettingsPageInner() {
     inbox: <InboxSettings />,
     deals: <DealsSettings />,
     members: <MembersTab />,
+    'web-widget': <WebWidgetSettings />,
     api: <ApiKeysSettings />,
     reports: <MonthlyReportsSettings />,
     support: <SupportAboutPanel />,

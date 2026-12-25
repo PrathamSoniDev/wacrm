@@ -29,10 +29,11 @@ const t = getT("Api");
 
 export async function GET() {
   try {
-    const ctx = await getCurrentAccount();
+    const ctx = await getCurrentAccount({ allowExpired: true });
     return NextResponse.json({
       account: ctx.account,
       role: ctx.role,
+      subscription: ctx.subscription,
     });
   } catch (err) {
     return toErrorResponse(err);

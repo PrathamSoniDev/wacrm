@@ -26,7 +26,33 @@ class BXW_Dokan_Panel {
 		add_filter( 'dokan_get_dashboard_nav', [ __CLASS__, 'add_menu' ] );
 		add_action( 'dokan_load_custom_template', [ __CLASS__, 'load_template' ] );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'maybe_enqueue_dokan_assets' ], 26 );
+
+		// BALLX 6.0.1 — o WooCommerce dá 404 ("Whoops") quando um endpoint da Minha Conta
+		// (whatsapp-pro) é aberto fora da Minha Conta. No Painel do Vendedor isso é permitido.
+		add_filter( 'woocommerce_account_endpoint_page_not_found', [ __CLASS__, 'allow_on_dokan_dashboard' ] );
 	}
+
+	/* ===== INÍCIO BLOCO BALLX 6.0.1 — LIBERA O ENDPOINT NO PAINEL DO DOKAN =====
+	 * O WooCommerce (wc_template_redirect) manda para a página 404 quem abre um
+	 * endpoint da Minha Conta em outra página. Como o mesmo nome "whatsapp-pro"
+	 * é usado na Minha Conta e no Painel do Vendedor, o WooCommerce bloqueava o painel.
+	 * Aqui só liberamos quando a página é o Painel do Vendedor (Dokan).
+	 */
+	public static function allow_on_dokan_dashboard( $not_found ) {
+		global $wp;
+		$ep = BXW_Portal::get_endpoint();
+
+		if ( ! isset( $wp->query_vars[ $ep ] ) ) {
+			return $not_found; // não é o nosso endpoint: o WooCommerce decide
+		}
+
+		if ( function_exists( 'dokan_is_seller_dashboard' ) && dokan_is_seller_dashboard() ) {
+			return false; // Painel do Vendedor: não é página errada
+		}
+
+		return $not_found;
+	}
+	/* ===== FIM BLOCO BALLX 6.0.1 ===== */
 
 	/**
 	 * Associative registration required by Dokan's router.

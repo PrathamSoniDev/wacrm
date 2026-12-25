@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import {
   Card,
@@ -23,10 +24,11 @@ import {
   CreditCard,
   Loader2,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
-import { BrandLogo } from "@/components/brand/brand-logo";
-import { BrandSupportFooter } from "@/components/brand/auth-brand-footer";
+import { AuthSplitShell } from "@/components/auth/auth-split-shell";
 import { BRAND } from "@/lib/brand";
+import { cn } from "@/lib/utils";
 
 interface RazorpayPaymentSuccess {
   razorpay_order_id: string;
@@ -49,28 +51,21 @@ interface RazorpayCheckoutOptions {
   name: string;
   description: string;
   order_id: string;
-  prefill?: {
-    name?: string;
-    email?: string;
-  };
+  prefill?: { name?: string; email?: string };
   notes?: Record<string, string>;
-  theme?: {
-    color?: string;
-  };
-  modal?: {
-    ondismiss?: () => void;
-  };
+  theme?: { color?: string };
+  modal?: { ondismiss?: () => void };
   handler: (response: RazorpayPaymentSuccess) => void | Promise<void>;
 }
 
 declare global {
   interface Window {
-    Razorpay?: new (options: RazorpayCheckoutOptions) => RazorpayCheckoutInstance;
+    Razorpay?: new (
+      options: RazorpayCheckoutOptions,
+    ) => RazorpayCheckoutInstance;
   }
 }
 
-// `useSearchParams` opts the component out of static prerendering
-// unless wrapped in Suspense — same pattern as /login.
 export default function SignupPage() {
   return (
     <Suspense fallback={null}>
@@ -82,13 +77,12 @@ export default function SignupPage() {
 function SignupPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  // When the user lands here from `/join/<token>` we carry the
-  // invite token in the query so it survives the signup → email
-  // verification → redirect round-trip. Invited teammates join an
-  // existing subscribed workspace without paying again.
   const inviteToken = searchParams.get("invite");
+  const initialMode =
+    searchParams.get("plan") === "annual" ? "annual" : "trial";
   const t = useTranslations("SignupPage");
 
+  const [signupMode, setSignupMode] = useState<"trial" | "annual">(initialMode);
   const [fullName, setFullName] = useState("");
   const [workspaceName, setWorkspaceName] = useState("");
   const [email, setEmail] = useState("");
@@ -98,7 +92,9 @@ function SignupPageInner() {
   const [phase, setPhase] = useState<
     "idle" | "creating_order" | "checkout" | "verifying"
   >("idle");
-  const [successMode, setSuccessMode] = useState<null | "invite" | "paid">(null);
+  const [successMode, setSuccessMode] = useState<
+    null | "invite" | "paid" | "trial"
+  >(null);
   const [scriptLoaded, setScriptLoaded] = useState(false);
   const [scriptError, setScriptError] = useState(false);
   const supabase = createClient();
@@ -113,9 +109,7 @@ function SignupPageInner() {
       email: email.trim(),
       password,
       options: {
-        data: {
-          full_name: fullName.trim(),
-        },
+        data: { full_name: fullName.trim() },
         emailRedirectTo,
       },
     });
@@ -127,6 +121,44 @@ function SignupPageInner() {
     }
 
     setSuccessMode("invite");
+    setPhase("idle");
+  };
+
+  const handleTrialSignup = async () => {
+    setPhase("creating_order");
+    const res = await fetch("/api/billing/trial-signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        password,
+        workspaceName: workspaceName.trim() || undefined,
+      }),
+    });
+
+    const body = (await res.json()) as {
+      ok?: boolean;
+      error?: string;
+    };
+
+    if (!res.ok || !body.ok) {
+      setError(body.error || "Unable to start your 7-day free trial.");
+      setPhase("idle");
+      return;
+    }
+
+    const { error: signInErr } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+
+    if (!signInErr) {
+      window.location.href = "/dashboard";
+      return;
+    }
+
+    setSuccessMode("trial");
     setPhase("idle");
   };
 
@@ -187,9 +219,7 @@ function SignupPageInner() {
         plan: "watbot_annual",
         billing_period: "annual",
       },
-      theme: {
-        color: "#16A34A",
-      },
+      theme: { color: "#00C875" },
       modal: {
         ondismiss: () => {
           setPhase((current) => {
@@ -286,12 +316,14 @@ function SignupPageInner() {
     }
 
     try {
-      await handlePaidSignup();
+      if (signupMode === "trial") {
+        await handleTrialSignup();
+      } else {
+        await handlePaidSignup();
+      }
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to create subscription order.",
+        err instanceof Error ? err.message : "Failed to create your workspace.",
       );
       setPhase("idle");
     }
@@ -299,26 +331,35 @@ function SignupPageInner() {
 
   if (successMode) {
     const isPaid = successMode === "paid";
+    const isTrial = successMode === "trial";
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
-        <Link href="/" className="mb-6">
-          <BrandLogo size="md" variant="full" />
-        </Link>
-        <Card className="w-full max-w-md border-border bg-card">
+      <AuthSplitShell>
+        <Card className="w-full border-border bg-card">
           <CardHeader className="items-center text-center">
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <CheckCircle className="h-6 w-6 text-primary" />
             </div>
             <CardTitle className="text-xl text-foreground">
-              {isPaid ? t("paymentSuccessTitle") : t("checkEmailTitle")}
+              {isPaid
+                ? t("paymentSuccessTitle")
+                : isTrial
+                  ? t("trialSuccessTitle")
+                  : t("checkEmailTitle")}
             </CardTitle>
             <CardDescription className="text-muted-foreground">
-              {t.rich(isPaid ? "paymentSuccessDesc" : "checkEmailDesc", {
-                email,
-                strong: (chunks) => (
-                  <span className="text-foreground">{chunks}</span>
-                ),
-              })}
+              {t.rich(
+                isPaid
+                  ? "paymentSuccessDesc"
+                  : isTrial
+                    ? "trialSuccessDesc"
+                    : "checkEmailDesc",
+                {
+                  email,
+                  strong: (chunks) => (
+                    <span className="text-foreground">{chunks}</span>
+                  ),
+                },
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -330,9 +371,9 @@ function SignupPageInner() {
               }
             >
               <Button
-                variant={isPaid ? "default" : "outline"}
+                variant={isPaid || isTrial ? "default" : "outline"}
                 className={
-                  isPaid
+                  isPaid || isTrial
                     ? "w-full"
                     : "w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground"
                 }
@@ -342,8 +383,7 @@ function SignupPageInner() {
             </Link>
           </CardContent>
         </Card>
-        <BrandSupportFooter />
-      </div>
+      </AuthSplitShell>
     );
   }
 
@@ -351,15 +391,19 @@ function SignupPageInner() {
     ? phase === "idle"
       ? t("submit")
       : t("creating")
-    : phase === "creating_order" || phase === "checkout"
-      ? t("preparingCheckout")
-      : phase === "verifying"
-        ? t("verifyingPayment")
-        : t("payAndCreate");
+    : signupMode === "trial"
+      ? loading
+        ? t("startingTrial")
+        : t("startFreeTrial")
+      : phase === "creating_order" || phase === "checkout"
+        ? t("preparingCheckout")
+        : phase === "verifying"
+          ? t("verifyingPayment")
+          : t("payAndCreate");
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8">
-      {!inviteToken ? (
+    <AuthSplitShell>
+      {!inviteToken && signupMode === "annual" ? (
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"
           strategy="afterInteractive"
@@ -368,14 +412,13 @@ function SignupPageInner() {
         />
       ) : null}
 
-      <Link href="/" className="mb-6">
-        <BrandLogo size="md" variant="full" />
-      </Link>
-      <Card className="w-full max-w-md border-border bg-card">
+      <Card className="w-full border-border bg-card">
         <CardHeader className="items-center text-center">
           <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
             {inviteToken ? (
               <UsersRound className="h-6 w-6 text-primary" />
+            ) : signupMode === "trial" ? (
+              <Sparkles className="h-6 w-6 text-primary" />
             ) : (
               <MessageSquare className="h-6 w-6 text-primary" />
             )}
@@ -389,34 +432,92 @@ function SignupPageInner() {
         </CardHeader>
         <CardContent>
           {!inviteToken ? (
-            <div className="mb-5 rounded-xl border border-primary/25 bg-primary/5 p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <span className="inline-flex items-center rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold text-primary">
-                    {t("planBadge")}
+            <>
+              <div
+                role="tablist"
+                aria-label="Signup plan option"
+                className="mb-4 grid grid-cols-2 gap-1 rounded-lg border border-border bg-muted/60 p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={signupMode === "trial"}
+                  onClick={() => {
+                    setSignupMode("trial");
+                    setError(null);
+                  }}
+                  className={cn(
+                    "rounded-md px-3 py-2 text-xs font-semibold transition-colors",
+                    signupMode === "trial"
+                      ? "bg-background text-primary shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {t("tabFreeTrial")}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={signupMode === "annual"}
+                  onClick={() => {
+                    setSignupMode("annual");
+                    setError(null);
+                  }}
+                  className={cn(
+                    "rounded-md px-3 py-2 text-xs font-semibold transition-colors",
+                    signupMode === "annual"
+                      ? "bg-background text-primary shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {t("tabAnnualPlan")}
+                </button>
+              </div>
+
+              <div className="mb-5 rounded-xl border border-primary/25 bg-primary/5 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <span className="inline-flex items-center rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                      {signupMode === "trial"
+                        ? t("trialBadge")
+                        : t("planBadge")}
+                    </span>
+                    <p className="mt-1.5 text-sm font-semibold text-foreground">
+                      {signupMode === "trial"
+                        ? t("trialTitle")
+                        : t("planTitle")}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xl font-bold text-foreground">
+                      {signupMode === "trial"
+                        ? t("trialPrice")
+                        : t("planPrice")}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {signupMode === "trial"
+                        ? t("trialPeriod")
+                        : t("planPeriod")}
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  {signupMode === "trial"
+                    ? t("trialSummary")
+                    : t("planSummary")}
+                </p>
+                <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  <ShieldCheck className="size-3.5 shrink-0" />
+                  <span>
+                    {signupMode === "trial"
+                      ? t("trialSecurityNote")
+                      : t("planSecurityNote")}
                   </span>
-                  <p className="mt-1.5 text-sm font-semibold text-foreground">
-                    {t("planTitle")}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-xl font-bold text-foreground">
-                    {t("planPrice")}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {t("planPeriod")}
-                  </p>
                 </div>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                {t("planSummary")}
-              </p>
-              <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                <ShieldCheck className="size-3.5 shrink-0" />
-                <span>{t("planSecurityNote")}</span>
-              </div>
-            </div>
+            </>
           ) : null}
+
           <form onSubmit={handleSignup} className="flex flex-col gap-4">
             {error && (
               <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
@@ -431,6 +532,7 @@ function SignupPageInner() {
               <Input
                 id="fullName"
                 type="text"
+                autoComplete="name"
                 placeholder={t("fullNamePlaceholder")}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -441,7 +543,10 @@ function SignupPageInner() {
 
             {!inviteToken ? (
               <div className="flex flex-col gap-2">
-                <Label htmlFor="workspaceName" className="text-muted-foreground">
+                <Label
+                  htmlFor="workspaceName"
+                  className="text-muted-foreground"
+                >
                   {t("workspaceLabel")}
                 </Label>
                 <Input
@@ -462,6 +567,7 @@ function SignupPageInner() {
               <Input
                 id="email"
                 type="email"
+                autoComplete="email"
                 placeholder={t("emailPlaceholder")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -474,9 +580,9 @@ function SignupPageInner() {
               <Label htmlFor="password" className="text-muted-foreground">
                 {t("passwordLabel")}
               </Label>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
+                autoComplete="new-password"
                 placeholder={t("passwordPlaceholder")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -486,12 +592,15 @@ function SignupPageInner() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="confirmPassword" className="text-muted-foreground">
+              <Label
+                htmlFor="confirmPassword"
+                className="text-muted-foreground"
+              >
                 {t("confirmPasswordLabel")}
               </Label>
-              <Input
+              <PasswordInput
                 id="confirmPassword"
-                type="password"
+                autoComplete="new-password"
                 placeholder={t("confirmPasswordPlaceholder")}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -507,8 +616,10 @@ function SignupPageInner() {
             >
               {loading ? (
                 <Loader2 className="size-4 animate-spin" />
-              ) : !inviteToken ? (
+              ) : !inviteToken && signupMode === "annual" ? (
                 <CreditCard className="size-4" />
+              ) : !inviteToken && signupMode === "trial" ? (
+                <Sparkles className="size-4" />
               ) : null}
               {submitLabel}
             </Button>
@@ -529,7 +640,6 @@ function SignupPageInner() {
           </p>
         </CardContent>
       </Card>
-      <BrandSupportFooter />
-    </div>
+    </AuthSplitShell>
   );
 }

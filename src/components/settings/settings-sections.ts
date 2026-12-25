@@ -1,4 +1,5 @@
 import {
+  Code2,
   Coins,
   FileText,
   Inbox,
@@ -36,6 +37,7 @@ export const SETTINGS_SECTIONS = [
   'fields',
   'deals',
   'members',
+  'web-widget',
   'api',
   'reports',
   'support',
@@ -89,6 +91,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   fields: { id: 'fields', label: 'Fields & tags', icon: Tags, group: 'workspace' },
   deals: { id: 'deals', label: 'Deals & currency', icon: Coins, group: 'workspace' },
   members: { id: 'members', label: 'Team members', icon: UsersRound, group: 'workspace' },
+  'web-widget': { id: 'web-widget', label: 'Website widget', icon: Code2, group: 'workspace' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'workspace' },
   reports: { id: 'reports', label: 'Monthly reports', icon: MailCheck, group: 'workspace' },
   support: { id: 'support', label: 'Support & about', icon: LifeBuoy, group: 'account' },

@@ -1992,7 +1992,8 @@
       "members": "Team members",
       "api": "API keys",
       "reports": "Monthly reports",
-      "support": "Support & about"
+      "support": "Support & about",
+      "web-widget": "Website widget"
     },
     "groups": {
       "account": "Account",
@@ -2315,7 +2316,19 @@
     "paymentSuccessDesc": "Your annual WatBot subscription (₹14,999/year) is active for <strong>{email}</strong>. Sign in to open your workspace dashboard.",
     "gatewayLoadError": "Unable to load Razorpay checkout. Check your connection and try again.",
     "paymentCancelled": "Payment was cancelled before completion. No charge was confirmed.",
-    "paymentFailed": "Payment failed. Please try another payment method."
+    "paymentFailed": "Payment failed. Please try another payment method.",
+    "tabFreeTrial": "7-Day Free Trial",
+    "tabAnnualPlan": "Annual Plan",
+    "trialBadge": "Free for 7 days · No card required",
+    "trialTitle": "Full Platform Access",
+    "trialPrice": "₹0",
+    "trialPeriod": "for 7 days · then ₹14,999/yr",
+    "trialSummary": "Explore shared WhatsApp inbox, AI auto-replies, broadcasts, flows, pipelines, and your custom website chat widget free for 7 days.",
+    "trialSecurityNote": "Cancel anytime. Renew via Razorpay when your trial ends to keep full access.",
+    "startFreeTrial": "Start 7-Day Free Trial",
+    "startingTrial": "Creating your workspace...",
+    "trialSuccessTitle": "Your 7-day free trial is live",
+    "trialSuccessDesc": "Your workspace for <strong>{email}</strong> is ready. Sign in to connect WhatsApp and start automating."
   },
   "ForgotPasswordPage": {
     "checkEmailTitle": "Check your email",
@@ -3017,5 +3030,310 @@
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
     }
+  },
+  "Marketing": {
+    "nav": {
+      "home": "Home",
+      "features": "Features",
+      "howItWorks": "How It Works",
+      "solutions": "Solutions",
+      "pricing": "Pricing",
+      "contact": "Contact",
+      "openDashboard": "Open Dashboard",
+      "login": "Login",
+      "getStarted": "Start Free Trial"
+    },
+    "hero": {
+      "title": "Turn WhatsApp Conversations Into Business Growth.",
+      "subtitle": "Manage customer conversations, automate workflows with AI, embed a branded website chat widget, and organize your sales pipeline — all from one powerful WhatsApp CRM platform.",
+      "primaryCta": "Start 7-Day Free Trial",
+      "openDashboard": "Open Dashboard",
+      "secondaryCta": "Explore Features",
+      "trialNote": "7-day free trial · No credit card required · ₹14,999/year after trial"
+    },
+    "features": {
+      "eyebrow": "Platform Capabilities",
+      "title": "Everything your team needs on WhatsApp",
+      "subtitle": "WatBot unifies the official WhatsApp Business Cloud API with a multi-agent shared inbox, Kanban sales pipelines, template broadcasts, visual flows, BYOK AI reply automation, and an embeddable website chat widget.",
+      "items": [
+        {
+          "title": "WhatsApp Shared Team Inbox",
+          "description": "Collaborate on one official WhatsApp Business number with live conversation statuses, agent assignment, media sharing, and reply-window indicators."
+        },
+        {
+          "title": "Customer and Contact Management",
+          "description": "Organize leads and customers with deduplicated phone/BSUID profiles, custom fields, color-coded tags, internal notes, and CSV bulk imports."
+        },
+        {
+          "title": "Sales Pipeline and Deal Management",
+          "description": "Track opportunities across customizable Kanban pipeline stages, assign deal owners, configure workspace currencies, and monitor won/lost outcomes."
+        },
+        {
+          "title": "WhatsApp Broadcast Campaigns",
+          "description": "Send approved WhatsApp template campaigns to segmented audiences with per-recipient variable substitution and live sent, delivered, read, and reply tracking."
+        },
+        {
+          "title": "Workflow Automation & Visual Flows",
+          "description": "Build event-driven automations and interactive node-based flows with keyword matching, conditional branches, delays, tags, and deal creation."
+        },
+        {
+          "title": "AI-Powered Customer Support",
+          "description": "Connect your Google Gemini, OpenAI, Anthropic, or OpenAI-compatible API key for one-click AI reply drafts, bounded auto-reply bots, and seamless human handoffs."
+        },
+        {
+          "title": "Branded Website Chat Widget",
+          "description": "Copy one script snippet to add a fast AI + WhatsApp chat button to any custom website — powered by your workspace knowledge base with WatBot • Sell Tech branding."
+        },
+        {
+          "title": "Knowledge Base Management",
+          "description": "Upload FAQs, PDFs, policies, and product guides so the AI assistant grounds answers in your real business knowledge using full-text and semantic retrieval."
+        },
+        {
+          "title": "Team Collaboration",
+          "description": "Invite teammates via secure one-time links with four role tiers (Owner, Admin, Agent, Viewer), presence tracking, and assignment notifications."
+        },
+        {
+          "title": "API and Webhook Integration",
+          "description": "Automate external systems using scoped REST API keys (/api/v1) and HMAC-SHA256 signed outbound webhooks for real-time CRM events."
+        },
+        {
+          "title": "Business Analytics and Reporting",
+          "description": "Monitor response times, hourly message volume, pipeline velocity, broadcast read rates, and receive automated monthly email reports via Resend."
+        }
+      ]
+    },
+    "howItWorks": {
+      "eyebrow": "How It Works",
+      "title": "From Meta setup to automated growth in four steps",
+      "subtitle": "Start your 7-day free trial, connect an official WhatsApp Business number, embed your website chat widget, and turn on interactive flows and AI replies."
+    },
+    "solutions": {
+      "eyebrow": "Business Solutions",
+      "title": "Built for teams across industries",
+      "subtitle": "Adapt pipelines, tags, custom fields, templates, and workflows to match how your organization communicates with customers."
+    },
+    "ai": {
+      "badge": "AI & Automation Engine",
+      "title": "Smart replies grounded in your business knowledge",
+      "subtitle": "Bring your own Google Gemini, OpenAI, Anthropic, or OpenAI-compatible key with zero per-seat AI markups. Pair AI assistance with deterministic workflow rules and interactive visual flows.",
+      "bullets": [
+        "AI-assisted reply drafts directly inside the Shared Inbox composer",
+        "Knowledge-base-powered answers using Postgres full-text and pgvector retrieval",
+        "Automated customer workflows triggered by inbound messages, keywords, tags, or schedules",
+        "One-line embeddable website chat widget synced with the same AI brain & WhatsApp handoff",
+        "Clean human handoff that pauses the bot and writes an internal summary for agents"
+      ]
+    },
+    "security": {
+      "eyebrow": "Platform Security",
+      "title": "Built with multi-tenant isolation from the database up",
+      "subtitle": "Every workspace is isolated at both the server and PostgreSQL Row-Level Security layers."
+    },
+    "comparison": {
+      "eyebrow": "CRM Comparison",
+      "title": "WatBot vs Standard WhatsApp Business App",
+      "subtitle": "Built for growing businesses that have outgrown single-phone messaging and need multi-agent routing, structured sales deals, and verified API automations.",
+      "colCapability": "Capability",
+      "colWatbot": "WatBot Platform",
+      "colStandard": "Standard Business App"
+    },
+    "pricing": {
+      "eyebrow": "Simple Annual Pricing",
+      "title": "Start free for 7 days. Scale on one transparent plan.",
+      "subtitle": "Try every feature free for 7 days with zero upfront payment. Continue for ₹14,999/year via Razorpay when you are ready.",
+      "badge": "WatBot Annual Plan",
+      "trialPill": "7-Day Free Trial Included",
+      "planTitle": "Full CRM & Automation Suite",
+      "price": "₹14,999",
+      "period": "per year (INR · billed annually after trial)",
+      "features": [
+        "Shared WhatsApp Team Inbox",
+        "Contacts, Tags & Custom Fields",
+        "Kanban Sales Pipelines",
+        "Approved Template Broadcasts",
+        "Workflow Automations & Flows",
+        "Gemini / OpenAI / Anthropic AI Replies",
+        "Embeddable Website Chat Widget (Copy Code)",
+        "REST API Keys, Webhooks & Monthly Reports"
+      ],
+      "ctaTrial": "Start 7-Day Free Trial",
+      "ctaDashboard": "Open Dashboard",
+      "note": "No card required for trial · Renew via UPI, Cards & Netbanking"
+    },
+    "faq": {
+      "eyebrow": "Frequently Asked Questions",
+      "title": "Answers about WatBot"
+    },
+    "contact": {
+      "eyebrow": "Contact & Support",
+      "title": "Connect with {company}",
+      "subtitle": "Have questions about onboarding, WhatsApp Business setup, or enterprise workspaces? Reach our official support team directly.",
+      "website": "Official Website",
+      "email": "Support Email",
+      "phone": "Phone Number",
+      "whatsapp": "WhatsApp Support",
+      "chatCta": "Chat on WhatsApp →"
+    },
+    "cta": {
+      "title": "Ready to Make Your WhatsApp Communication Smarter?",
+      "subtitle": "Start your 7-day free trial and unify customer conversations, website chat, and AI automation with WatBot.",
+      "primary": "Start 7-Day Free Trial",
+      "secondary": "Visit Customer Support"
+    },
+    "footer": {
+      "tagline": "Built on the official WhatsApp Business Cloud API to unify customer conversations, sales pipelines, broadcasts, website chat, and AI automation.",
+      "companyLine": "Company: {company} · Serving teams in India, Brazil, and globally",
+      "product": "Product",
+      "companyLegal": "Company & Legal",
+      "developerSupport": "Developer & Support",
+      "features": "Features",
+      "howItWorks": "How It Works",
+      "solutions": "Business Solutions",
+      "security": "Security",
+      "faq": "FAQ",
+      "about": "About WatBot",
+      "support": "Customer Support",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "signIn": "Sign In",
+      "whatsappSupport": "WhatsApp Support Chat",
+      "officialWebsite": "Official Website:"
+    }
+  },
+  "AuthPromo": {
+    "badge": "7-Day Free Trial",
+    "footerTag": "Trusted by growing businesses in India, Brazil & worldwide",
+    "prevSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "slides": [
+      {
+        "eyebrow": "Start Risk-Free",
+        "title": "Try the full WatBot platform free for 7 days",
+        "description": "No card required upfront. Connect your WhatsApp Business number, invite your team, and launch AI automation in minutes.",
+        "metricLabel": "Trial Access",
+        "metricValue": "100% Unlocked",
+        "previewItems": [
+          "Shared Team Inbox",
+          "AI Auto-Replies",
+          "Website Chat Widget"
+        ]
+      },
+      {
+        "eyebrow": "Shared Team Inbox",
+        "title": "One WhatsApp number. Your entire sales & support team.",
+        "description": "Assign conversations, collaborate with internal notes, track 24-hour reply windows, and never miss a customer lead.",
+        "metricLabel": "First Reply SLA",
+        "metricValue": "< 2 min avg",
+        "previewItems": [
+          "Round-Robin Assignment",
+          "Approved Templates",
+          "Live Status Badges"
+        ]
+      },
+      {
+        "eyebrow": "Multi-Provider AI Engine",
+        "title": "Smart replies powered by Gemini, OpenAI & Anthropic",
+        "description": "Upload FAQs, PDFs, or docs so your AI assistant answers accurately 24/7 and hands complex chats to agents with summaries.",
+        "metricLabel": "AI Grounding",
+        "metricValue": "RAG Knowledge Base",
+        "previewItems": [
+          "One-Click Inbox Drafts",
+          "Safe Human Handoff",
+          "Zero Per-Seat Markup"
+        ]
+      },
+      {
+        "eyebrow": "Embed Anywhere",
+        "title": "Drop a branded WhatsApp & AI widget on your website",
+        "description": "Copy one script line from Settings and launch a fast Shadow-DOM chat bubble with live AI replies and instant WhatsApp handoff.",
+        "metricLabel": "Install Time",
+        "metricValue": "1 Copy-Paste Line",
+        "previewItems": [
+          "Domain Allowlist",
+          "Custom Accent & Text",
+          "WhatsApp Handoff"
+        ]
+      },
+      {
+        "eyebrow": "Automations & Pipelines",
+        "title": "Turn inbound chats into closed deals automatically",
+        "description": "Run segmented template broadcasts, build interactive button flows, and drag leads across customizable Kanban sales pipelines.",
+        "metricLabel": "Monthly Reports",
+        "metricValue": "Automated Emails",
+        "previewItems": [
+          "Visual Flow Builder",
+          "Kanban Deal Stages",
+          "HMAC Webhooks & API"
+        ]
+      }
+    ]
+  },
+  "Trial": {
+    "bannerTitle": "7-Day Free Trial",
+    "bannerDaysLeft": "{days, plural, one {# day left} other {# days left}} in your trial",
+    "bannerUrgent": "Ending soon — renew now to keep uninterrupted access.",
+    "upgradeCta": "Renew Annual Plan — ₹14,999/yr",
+    "processing": "Opening Razorpay...",
+    "verifying": "Verifying payment...",
+    "renewSuccess": "Payment verified! Your Annual Plan is active for 1 year.",
+    "renewFailed": "Unable to complete renewal. Please try again.",
+    "gatewayError": "Unable to load Razorpay checkout. Please check your connection.",
+    "cancelled": "Payment was cancelled before completion.",
+    "expiredBadge": "Subscription Required",
+    "expiredTitle": "Your 7-day free trial has ended",
+    "expiredSubExpiredTitle": "Your annual subscription has expired",
+    "expiredDesc": "Your workspace, contacts, conversations, and automations are safely preserved. Renew your WatBot Annual Plan to unlock immediate full access.",
+    "planName": "WatBot Annual Plan",
+    "planPrice": "₹14,999",
+    "planPeriod": "per year · INR",
+    "planFeatures": [
+      "Full Shared Team Inbox & Contacts CRM",
+      "AI Auto-Replies (Gemini, OpenAI, Anthropic)",
+      "Broadcasts, Flows & Kanban Pipelines",
+      "Embeddable Website Chat Widget & API Keys"
+    ],
+    "renewButton": "Renew & Unlock Access (₹14,999/yr)",
+    "supportLink": "Need help? Contact WhatsApp Support",
+    "signOutButton": "Sign Out",
+    "dataSafeNote": "All workspace data remains encrypted and intact until you renew."
+  },
+  "WebWidget": {
+    "title": "Website Chat Widget",
+    "subtitle": "Embed a fast, branded AI & WhatsApp chat button on your custom website using a single copy-paste script tag.",
+    "enabledLabel": "Enable website widget",
+    "enabledDesc": "When active, visitors on your allowlisted domains can chat with your bot or jump to WhatsApp.",
+    "modeLabel": "Widget Mode",
+    "modeAi": "AI Chat + WhatsApp Handoff",
+    "modeWa": "WhatsApp Chat Button Only",
+    "titleField": "Widget Title",
+    "subtitleField": "Subtitle",
+    "launcherField": "Launcher Button Text",
+    "greetingField": "Greeting Message",
+    "placeholderField": "Input Placeholder",
+    "handoffLabelField": "WhatsApp Button Label",
+    "phoneField": "WhatsApp Handoff Number",
+    "phoneHint": "Include country code without + (e.g., 919876543210).",
+    "accentField": "Brand Accent Color",
+    "positionField": "Screen Position",
+    "posRight": "Bottom Right",
+    "posLeft": "Bottom Left",
+    "domainsField": "Allowed Website Domains",
+    "domainsHint": "One per line or comma-separated (e.g., mybusiness.com, *.mybusiness.com, or * for any domain).",
+    "save": "Save Widget Settings",
+    "saving": "Saving...",
+    "saved": "Website widget settings saved.",
+    "saveError": "Could not save widget settings.",
+    "loadError": "Could not load website widget settings.",
+    "embedTitle": "Copy Embed Code",
+    "embedDesc": "Paste this snippet right before the closing </body> tag on your custom website.",
+    "copyCode": "Copy Code",
+    "copied": "Copied!",
+    "rotateKey": "Rotate Key",
+    "rotateConfirm": "Rotate widget key? Any site using the old key will stop loading until updated.",
+    "rotated": "New widget key generated.",
+    "previewTitle": "Live Preview",
+    "aiMissingWarn": "No AI provider key configured yet — visitors will be guided to your WhatsApp button until you configure AI Agents.",
+    "brandingNote": "Displays mandatory \"{brand}\" footer link to showcase your platform.",
+    "readOnlyNote": "Only workspace owners and admins can edit widget settings or rotate keys."
   }
 }

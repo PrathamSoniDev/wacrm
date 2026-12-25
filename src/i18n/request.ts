@@ -1,24 +1,58 @@
+import { cookies } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
+import { isSupportedLocale, LOCALE_COOKIE_NAME, type AppLocale } from './locales';
 
-const SUPPORTED_LOCALES = ['en', 'pt', 'es', 'ko'] as const;
+type MessageTree = Record<string, unknown>;
+
+function isPlainObject(value: unknown): value is MessageTree {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function deepMergeMessages(base: MessageTree, override: MessageTree): MessageTree {
+  const result: MessageTree = { ...base };
+  for (const [key, overrideVal] of Object.entries(override)) {
+    const baseVal = result[key];
+    if (isPlainObject(baseVal) && isPlainObject(overrideVal)) {
+      result[key] = deepMergeMessages(baseVal, overrideVal);
+    } else {
+      result[key] = overrideVal;
+    }
+  }
+  return result;
+}
 
 export default getRequestConfig(async () => {
-  // Keep the runtime locale in sync with the build-time catalogue alias.
-  // An invalid value must not be returned alongside the English fallback:
-  // next-intl uses the locale for formatting as well as dictionary lookup.
-  const requestedLocale = process.env.NEXT_PUBLIC_APP_LOCALE;
-  const locale = (SUPPORTED_LOCALES as readonly string[]).includes(
-    requestedLocale ?? ''
-  )
-    ? (requestedLocale as (typeof SUPPORTED_LOCALES)[number])
-    : 'en';
-
-  let messages;
+  let cookieLocale: string | undefined;
   try {
-    messages = (await import(`../../messages/${locale}.json`)).default;
+    const cookieStore = await cookies();
+    cookieLocale = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
   } catch {
-    // Fallback to English if a supported dictionary is unavailable.
-    messages = (await import(`../../messages/en.json`)).default;
+    cookieLocale = undefined;
+  }
+
+  const envLocale = process.env.NEXT_PUBLIC_APP_LOCALE;
+  const locale: AppLocale = isSupportedLocale(cookieLocale)
+    ? cookieLocale
+    : isSupportedLocale(envLocale)
+      ? envLocale
+      : 'en';
+
+  const baseMessages = (await import('../../messages/en.json')).default as MessageTree;
+
+  if (locale === 'en') {
+    return {
+      locale,
+      messages: baseMessages,
+    };
+  }
+
+  let messages: MessageTree = baseMessages;
+  try {
+    const localeMessages = (await import(`../../messages/${locale}.json`))
+      .default as MessageTree;
+    messages = deepMergeMessages(baseMessages, localeMessages);
+  } catch {
+    messages = baseMessages;
   }
 
   return {

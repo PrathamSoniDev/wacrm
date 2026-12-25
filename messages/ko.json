@@ -1992,7 +1992,8 @@
       "members": "팀원",
       "api": "API 키",
       "reports": "월간 리포트",
-      "support": "지원 및 정보"
+      "support": "지원 및 정보",
+      "web-widget": "웹사이트 위젯"
     },
     "groups": {
       "account": "계정",
@@ -2315,7 +2316,19 @@
     "paymentSuccessDesc": "<strong>{email}</strong>의 연간 WatBot 구독(₹14,999/년)이 활성화되었습니다. 로그인하여 대시보드를 시작하세요.",
     "gatewayLoadError": "Razorpay 결제창을 불러올 수 없습니다. 연결을 확인 후 다시 시도하세요.",
     "paymentCancelled": "결제가 완료되기 전에 취소되었습니다.",
-    "paymentFailed": "결제에 실패했습니다. 다른 결제 수단을 시도해 주세요."
+    "paymentFailed": "결제에 실패했습니다. 다른 결제 수단을 시도해 주세요.",
+    "tabFreeTrial": "7일 무료 체험",
+    "tabAnnualPlan": "연간 플랜",
+    "trialBadge": "7일 무료 · 카드 등록 불필요",
+    "trialTitle": "전체 플랫폼 이용",
+    "trialPrice": "₹0",
+    "trialPeriod": "7일간 무료 · 이후 ₹14,999/년",
+    "trialSummary": "공유 인박스, AI 자동 응답, 브로드캐스트, 플로우, 파이프라인, 웹사이트 채팅 위젯을 7일간 무료로 체험하세요.",
+    "trialSecurityNote": "언제든 해지 가능하며 체험 종료 후 Razorpay로 갱신할 수 있습니다.",
+    "startFreeTrial": "7일 무료 체험 시작",
+    "startingTrial": "워크스페이스 생성 중...",
+    "trialSuccessTitle": "7일 무료 체험이 시작되었습니다",
+    "trialSuccessDesc": "<strong>{email}</strong> 워크스페이스가 준비되었습니다. 로그인하여 WhatsApp을 연결하세요."
   },
   "ForgotPasswordPage": {
     "checkEmailTitle": "이메일을 확인하세요",
@@ -3017,5 +3030,310 @@
       "metaApiStatus": "Meta API 오류: {status}",
       "syncFailed": "템플릿을 동기화하지 못했습니다"
     }
+  },
+  "Marketing": {
+    "nav": {
+      "home": "홈",
+      "features": "기능",
+      "howItWorks": "이용 방법",
+      "solutions": "솔루션",
+      "pricing": "요금제",
+      "contact": "문의",
+      "openDashboard": "대시보드 열기",
+      "login": "로그인",
+      "getStarted": "무료 체험"
+    },
+    "hero": {
+      "title": "WhatsApp 대화를 비즈니스 성장으로 전환하세요.",
+      "subtitle": "팀 공유 인박스, AI 자동화, 웹사이트 채팅 위젯, 영업 파이프라인을 하나의 WhatsApp CRM 플랫폼에서 관리하세요.",
+      "primaryCta": "7일 무료 체험 시작",
+      "openDashboard": "대시보드 열기",
+      "secondaryCta": "기능 살펴보기",
+      "trialNote": "7일 무료 체험 · 카드 불필요 · 이후 ₹14,999/년"
+    },
+    "features": {
+      "eyebrow": "플랫폼 기능",
+      "title": "WhatsApp 운영에 필요한 모든 것",
+      "subtitle": "공식 WhatsApp Business Cloud API와 공유 인박스, 칸반 파이프라인, 브로드캐스트, AI 자동 응답, 웹사이트 위젯을 하나로 제공합니다.",
+      "items": [
+        {
+          "title": "공유 팀 인박스",
+          "description": "하나의 공식 WhatsApp 번호로 팀 전체가 실시간 협업합니다."
+        },
+        {
+          "title": "고객 및 연락처 관리",
+          "description": "맞춤 필드, 태그, 메모, CSV 가져오기를 지원합니다."
+        },
+        {
+          "title": "영업 파이프라인",
+          "description": "칸반 보드로 영업 기회를 단계별로 관리합니다."
+        },
+        {
+          "title": "브로드캐스트 캠페인",
+          "description": "승인된 템플릿을 세그먼트 고객에게 대량 발송합니다."
+        },
+        {
+          "title": "자동화 & 비주얼 플로우",
+          "description": "키워드, 버튼, 조건 분기 기반 워크플로를 구축합니다."
+        },
+        {
+          "title": "AI 고객 지원",
+          "description": "Gemini, OpenAI, Anthropic API로 초안 및 자동 응답을 실행합니다."
+        },
+        {
+          "title": "웹사이트 채팅 위젯",
+          "description": "한 줄 스크립트 복사로 자사 웹사이트에 AI & WhatsApp 위젯을 추가합니다."
+        },
+        {
+          "title": "지식 베이스 관리",
+          "description": "FAQ와 PDF 문서를 기반으로 정확한 AI 답변을 제공합니다."
+        },
+        {
+          "title": "팀 협업 권한",
+          "description": "Owner, Admin, Agent, Viewer 역할 기반 초대를 지원합니다."
+        },
+        {
+          "title": "API & 웹훅",
+          "description": "REST API(/api/v1)와 HMAC-SHA256 서명 웹훅을 제공합니다."
+        },
+        {
+          "title": "분석 및 리포트",
+          "description": "응답 시간, 메시지 볼륨, 월간 자동 이메일 리포트를 제공합니다."
+        }
+      ]
+    },
+    "howItWorks": {
+      "eyebrow": "이용 방법",
+      "title": "4단계로 완성하는 자동화",
+      "subtitle": "7일 무료 체험 후 WhatsApp 연결, 위젯 삽입, AI 자동화를 바로 시작하세요."
+    },
+    "solutions": {
+      "eyebrow": "비즈니스 솔루션",
+      "title": "모든 업종의 팀을 위한 CRM",
+      "subtitle": "파이프라인, 태그, 템플릿을 비즈니스에 맞게 구성하세요."
+    },
+    "ai": {
+      "badge": "AI & 자동화 엔진",
+      "title": "비즈니스 지식 기반 스마트 응답",
+      "subtitle": "Google Gemini, OpenAI, Anthropic 키를 추가 마크업 없이 연결하세요.",
+      "bullets": [
+        "공유 인박스 내 원클릭 AI 답장 초안",
+        "지식 베이스 기반 RAG 자동 응답",
+        "메시지, 키워드, 태그 기반 자동화",
+        "웹사이트 위젯과 동일한 AI 엔진 공유",
+        "요약 메모가 포함된 자연스러운 상담원 전환"
+      ]
+    },
+    "security": {
+      "eyebrow": "보안",
+      "title": "데이터베이스 수준의 멀티테넌트 격리",
+      "subtitle": "모든 워크스페이스는 PostgreSQL RLS로 안전하게 분리됩니다."
+    },
+    "comparison": {
+      "eyebrow": "비교",
+      "title": "WatBot vs 일반 WhatsApp Business 앱",
+      "subtitle": "다중 상담원과 자동화가 필요한 성장 팀을 위해 설계되었습니다.",
+      "colCapability": "기능",
+      "colWatbot": "WatBot 플랫폼",
+      "colStandard": "일반 Business 앱"
+    },
+    "pricing": {
+      "eyebrow": "심플한 연간 요금",
+      "title": "7일 무료 체험 후 투명한 단일 플랜.",
+      "subtitle": "결제 없이 7일간 무료로 이용하고 필요할 때 ₹14,999/년으로 갱신하세요.",
+      "badge": "WatBot 연간 플랜",
+      "trialPill": "7일 무료 체험 포함",
+      "planTitle": "전체 CRM & 자동화 스위트",
+      "price": "₹14,999",
+      "period": "연간 (INR · 체험 종료 후 결제)",
+      "features": [
+        "공유 팀 인박스",
+        "연락처, 태그 & 맞춤 필드",
+        "칸반 영업 파이프라인",
+        "템플릿 브로드캐스트",
+        "자동화 & 플로우",
+        "Gemini / OpenAI / Anthropic AI",
+        "웹사이트 채팅 위젯",
+        "API, 웹훅 & 월간 리포트"
+      ],
+      "ctaTrial": "7일 무료 체험 시작",
+      "ctaDashboard": "대시보드 열기",
+      "note": "체험 시 카드 불필요 · UPI, 카드, 넷뱅킹 지원"
+    },
+    "faq": {
+      "eyebrow": "자주 묻는 질문",
+      "title": "WatBot 안내"
+    },
+    "contact": {
+      "eyebrow": "문의 및 지원",
+      "title": "{company}에 문의하세요",
+      "subtitle": "온보딩 또는 WhatsApp API 설정 문의는 공식 지원팀에 연락하세요.",
+      "website": "공식 웹사이트",
+      "email": "지원 이메일",
+      "phone": "전화번호",
+      "whatsapp": "WhatsApp 지원",
+      "chatCta": "WhatsApp으로 문의 →"
+    },
+    "cta": {
+      "title": "WhatsApp 고객 소통을 스마트하게 바꿔보세요",
+      "subtitle": "7일 무료 체험으로 채팅, 웹 위젯, AI 자동화를 통합하세요.",
+      "primary": "7일 무료 체험 시작",
+      "secondary": "고객 지원 방문"
+    },
+    "footer": {
+      "tagline": "공식 WhatsApp Business Cloud API 기반 통합 CRM 및 AI 자동화 플랫폼.",
+      "companyLine": "운영: {company} · 인도, 브라질 및 글로벌 지원",
+      "product": "제품",
+      "companyLegal": "회사 및 정책",
+      "developerSupport": "개발자 및 지원",
+      "features": "기능",
+      "howItWorks": "이용 방법",
+      "solutions": "솔루션",
+      "security": "보안",
+      "faq": "FAQ",
+      "about": "WatBot 소개",
+      "support": "고객 지원",
+      "privacy": "개인정보처리방침",
+      "terms": "이용약관",
+      "signIn": "로그인",
+      "whatsappSupport": "WhatsApp 지원 채팅",
+      "officialWebsite": "공식 웹사이트:"
+    }
+  },
+  "AuthPromo": {
+    "badge": "7일 무료 체험",
+    "footerTag": "인도, 브라질 및 전 세계 기업이 선택",
+    "prevSlide": "이전 슬라이드",
+    "nextSlide": "다음 슬라이드",
+    "slides": [
+      {
+        "eyebrow": "부담 없는 시작",
+        "title": "WatBot 전체 기능을 7일간 무료로 체험하세요",
+        "description": "카드 등록 없이 WhatsApp 연결, 팀 초대, AI 자동화를 바로 테스트하세요.",
+        "metricLabel": "체험 권한",
+        "metricValue": "100% 전체 개방",
+        "previewItems": [
+          "공유 팀 인박스",
+          "AI 자동 응답",
+          "웹사이트 위젯"
+        ]
+      },
+      {
+        "eyebrow": "팀 인박스",
+        "title": "하나의 WhatsApp 번호로 팀 전체가 협업",
+        "description": "담당자 배정, 내부 메모, 24시간 응답 창 모니터링을 한곳에서 관리합니다.",
+        "metricLabel": "응답 속도",
+        "metricValue": "평균 2분 미만",
+        "previewItems": [
+          "자동 배정",
+          "승인 템플릿",
+          "실시간 상태"
+        ]
+      },
+      {
+        "eyebrow": "멀티 AI 엔진",
+        "title": "Gemini, OpenAI, Anthropic 연동",
+        "description": "FAQ와 PDF 문서를 학습해 24시간 정확히 답변하고 상담원에게 요약 전달합니다.",
+        "metricLabel": "지식 검색",
+        "metricValue": "RAG 기반",
+        "previewItems": [
+          "원클릭 초안",
+          "안전한 전환",
+          "추가 수수료 없음"
+        ]
+      },
+      {
+        "eyebrow": "웹사이트 위젯",
+        "title": "한 줄 코드로 자사 사이트에 채팅 버튼 삽입",
+        "description": "설정에서 스크립트를 복사해 AI 채팅과 WhatsApp 연결 버튼을 띄우세요.",
+        "metricLabel": "설치 시간",
+        "metricValue": "한 줄 복사",
+        "previewItems": [
+          "도메인 허용목록",
+          "맞춤 색상",
+          "WhatsApp 연결"
+        ]
+      },
+      {
+        "eyebrow": "자동화 & 파이프라인",
+        "title": "대화를 실제 매출로 연결하세요",
+        "description": "브로드캐스트, 비주얼 플로우, 칸반 딜 관리를 자동화합니다.",
+        "metricLabel": "리포트",
+        "metricValue": "월간 자동 발송",
+        "previewItems": [
+          "비주얼 플로우",
+          "칸반 보드",
+          "API & 웹훅"
+        ]
+      }
+    ]
+  },
+  "Trial": {
+    "bannerTitle": "7일 무료 체험",
+    "bannerDaysLeft": "체험 기간 {days}일 남음",
+    "bannerUrgent": "곧 종료됩니다. 지금 갱신하세요.",
+    "upgradeCta": "연간 플랜 갱신 — ₹14,999/년",
+    "processing": "Razorpay 여는 중...",
+    "verifying": "결제 확인 중...",
+    "renewSuccess": "결제 완료! 연간 플랜이 1년간 활성화되었습니다.",
+    "renewFailed": "갱신에 실패했습니다.",
+    "gatewayError": "Razorpay를 불러올 수 없습니다.",
+    "cancelled": "결제가 취소되었습니다.",
+    "expiredBadge": "구독 필요",
+    "expiredTitle": "7일 무료 체험이 종료되었습니다",
+    "expiredSubExpiredTitle": "연간 구독이 만료되었습니다",
+    "expiredDesc": "모든 연락처와 대화 기록은 안전하게 보관됩니다. 연간 플랜을 갱신해 즉시 이용하세요.",
+    "planName": "WatBot 연간 플랜",
+    "planPrice": "₹14,999",
+    "planPeriod": "연간 · INR",
+    "planFeatures": [
+      "공유 팀 인박스 & CRM",
+      "Gemini / OpenAI / Anthropic AI",
+      "브로드캐스트, 플로우 & 칸반",
+      "웹사이트 위젯 & API 키"
+    ],
+    "renewButton": "갱신하고 계속 이용 (₹14,999/년)",
+    "supportLink": "도움이 필요하신가요? WhatsApp 문의",
+    "signOutButton": "로그아웃",
+    "dataSafeNote": "갱신 전까지 모든 데이터는 암호화되어 안전하게 유지됩니다."
+  },
+  "WebWidget": {
+    "title": "웹사이트 채팅 위젯",
+    "subtitle": "한 줄 스크립트로 자사 웹사이트에 AI & WhatsApp 채팅 버튼을 삽입하세요.",
+    "enabledLabel": "위젯 활성화",
+    "enabledDesc": "허용된 도메인 방문자가 봇과 대화하거나 WhatsApp으로 이동할 수 있습니다.",
+    "modeLabel": "위젯 모드",
+    "modeAi": "AI 채팅 + WhatsApp",
+    "modeWa": "WhatsApp 버튼 전용",
+    "titleField": "제목",
+    "subtitleField": "부제목",
+    "launcherField": "버튼 텍스트",
+    "greetingField": "인사 메시지",
+    "placeholderField": "입력 안내문구",
+    "handoffLabelField": "WhatsApp 버튼 라벨",
+    "phoneField": "WhatsApp 번호",
+    "phoneHint": "+ 없이 국가코드 포함 입력.",
+    "accentField": "포인트 색상",
+    "positionField": "화면 위치",
+    "posRight": "우측 하단",
+    "posLeft": "좌측 하단",
+    "domainsField": "허용 도메인",
+    "domainsHint": "줄바꿈 또는 쉼표로 구분 (예: example.com, *.example.com, *).",
+    "save": "위젯 설정 저장",
+    "saving": "저장 중...",
+    "saved": "저장되었습니다.",
+    "saveError": "저장 실패.",
+    "loadError": "불러오기 실패.",
+    "embedTitle": "삽입 코드 복사",
+    "embedDesc": "웹사이트의 </body> 태그 직전에 붙여넣으세요.",
+    "copyCode": "코드 복사",
+    "copied": "복사됨!",
+    "rotateKey": "키 재발급",
+    "rotateConfirm": "키를 재발급하면 기존 코드가 작동하지 않습니다.",
+    "rotated": "새 키가 발급되었습니다.",
+    "previewTitle": "미리보기",
+    "aiMissingWarn": "AI 키가 없어 방문자가 WhatsApp 버튼으로 안내됩니다.",
+    "brandingNote": "하단에 \"{brand}\" 브랜딩이 표시됩니다.",
+    "readOnlyNote": "소유자 및 관리자만 수정할 수 있습니다."
   }
 }

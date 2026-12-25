@@ -8,6 +8,8 @@ import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
+import { TrialBanner } from "@/components/billing/trial-banner";
+import { TrialExpiredPaywall } from "@/components/billing/trial-expired-paywall";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 import { BrandLogo } from "@/components/brand/brand-logo";
@@ -18,7 +20,7 @@ import { BRAND, getWhatsAppSupportUrl } from "@/lib/brand";
 // client components can't export Next's metadata object.
 
 function DashboardShellInner({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, profileLoading, subscriptionAccess } = useAuth();
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const t = useTranslations("DashboardShell");
@@ -48,6 +50,10 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
 
   if (!user) return null;
 
+  if (!profileLoading && subscriptionAccess.blocked) {
+    return <TrialExpiredPaywall />;
+  }
+
   return (
     <div className="flex h-dvh-safe overflow-hidden bg-background">
       {/* Reports this tab's online/away presence once we know a user is
@@ -64,6 +70,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
           {/* Above every page: writes are being rejected and here's why.
               Renders nothing unless the account/role failed to resolve. */}
           <AccountAccessAlert />
+          <TrialBanner />
           {children}
           {!pathname.startsWith("/inbox") ? (
             <footer className="mt-10 flex flex-col gap-2 border-t border-border pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
