@@ -74,15 +74,21 @@ export async function GET(
       )
     }
 
-    const { data: messages } = await db
+    const { data: messages, error: messagesErr } = await db
       .from('messages')
       .select(
         'id, sender_type, content_type, content_text, media_url, template_name, interactive_reply_id, error_title, status, ai_generated, created_at',
       )
       .eq('conversation_id', conversationId)
-      .eq('account_id', account.id)
       .order('created_at', { ascending: false })
       .limit(limit)
+
+    if (messagesErr) {
+      console.error(
+        '[partner conversations GET] messages query failed:',
+        messagesErr,
+      )
+    }
 
     return NextResponse.json({
       conversation: {

@@ -351,17 +351,25 @@ class BXW_Portal {
 
 	/* Dashboard */
 	public static function ajax_analytics() {
-		list( , $ext_id ) = self::require_subscribed_merchant();
-		$force            = isset( $_POST['force'] ) && '1' === sanitize_key( wp_unslash( $_POST['force'] ) );
-		$range            = isset( $_POST['range'] ) ? (int) $_POST['range'] : 7;
-		self::respond( BXW_API_Client::get_analytics( $ext_id, $force, $range ) );
+		list( $user_id, $ext_id ) = self::require_subscribed_merchant();
+		$force                    = isset( $_POST['force'] ) && '1' === sanitize_key( wp_unslash( $_POST['force'] ) );
+		$range                    = isset( $_POST['range'] ) ? (int) $_POST['range'] : 7;
+		$res                      = BXW_API_Client::get_analytics( $ext_id, $force, $range );
+		if ( ! is_wp_error( $res ) && array_key_exists( 'whatsapp_connected', $res ) ) {
+			self::set_local_wa_flag( $user_id, $ext_id, ! empty( $res['whatsapp_connected'] ) ? 1 : 0, (string) ( $res['display_phone_number'] ?? '' ) );
+		}
+		self::respond( $res );
 	}
 
 	/* WhatsApp Connection */
 	public static function ajax_wa_status() {
-		list( , $ext_id ) = self::require_subscribed_merchant();
-		$force            = isset( $_POST['force'] ) && '1' === sanitize_key( wp_unslash( $_POST['force'] ) );
-		self::respond( BXW_API_Client::get_whatsapp_status( $ext_id, $force ) );
+		list( $user_id, $ext_id ) = self::require_subscribed_merchant();
+		$force                    = isset( $_POST['force'] ) && '1' === sanitize_key( wp_unslash( $_POST['force'] ) );
+		$res                      = BXW_API_Client::get_whatsapp_status( $ext_id, $force );
+		if ( ! is_wp_error( $res ) && array_key_exists( 'connected', $res ) ) {
+			self::set_local_wa_flag( $user_id, $ext_id, ! empty( $res['connected'] ) ? 1 : 0, (string) ( $res['display_phone_number'] ?? '' ) );
+		}
+		self::respond( $res );
 	}
 
 	public static function ajax_wa_direct() {

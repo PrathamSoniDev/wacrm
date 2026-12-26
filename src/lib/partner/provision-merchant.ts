@@ -333,10 +333,10 @@ export async function provisionPartnerMerchant(
       ? input.system_prompt.trim()
       : DEFAULT_PT_SYSTEM_PROMPT
 
-  await db.from('ai_configs').upsert(
+  const { error: aiCfgErr } = await db.from('ai_configs').upsert(
     {
       account_id: accountId,
-      user_id: userId,
+      created_by: userId,
       provider: 'gemini',
       model: 'gemini-2.5-flash-lite',
       base_url: null,
@@ -348,6 +348,12 @@ export async function provisionPartnerMerchant(
     },
     { onConflict: 'account_id' },
   )
+  if (aiCfgErr) {
+    console.error(
+      `[provision-merchant] failed to seed ai_configs for account ${accountId}:`,
+      aiCfgErr,
+    )
+  }
 
   return {
     ok: true,

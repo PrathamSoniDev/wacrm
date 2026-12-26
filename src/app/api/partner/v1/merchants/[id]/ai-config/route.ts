@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import {
   authenticatePartnerRequest,
+  PLATFORM_MANAGED_KEY_MARKER,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
 
@@ -90,7 +91,7 @@ export async function PATCH(request: Request, { params }: Params) {
   ) {
     patch.auto_reply_max_per_conversation = Math.max(
       1,
-      Math.min(100, Math.floor(body.auto_reply_max_per_conversation)),
+      Math.min(20, Math.floor(body.auto_reply_max_per_conversation)),
     )
   }
 
@@ -101,10 +102,45 @@ export async function PATCH(request: Request, { params }: Params) {
     .maybeSingle()
 
   if (!existing) {
-    return NextResponse.json(
-      { error: 'AI config not initialized for this workspace yet.' },
-      { status: 404 },
-    )
+    const { data: created, error: createErr } = await db
+      .from('ai_configs')
+      .upsert(
+        {
+          account_id: account.id,
+          created_by: account.owner_user_id,
+          provider: 'gemini',
+          model: 'gemini-2.5-flash-lite',
+          base_url: null,
+          api_key: PLATFORM_MANAGED_KEY_MARKER,
+          system_prompt:
+            typeof patch.system_prompt === 'string' ? patch.system_prompt : '',
+          is_active:
+            typeof patch.is_active === 'boolean' ? patch.is_active : true,
+          auto_reply_enabled:
+            typeof patch.auto_reply_enabled === 'boolean'
+              ? patch.auto_reply_enabled
+              : true,
+          auto_reply_max_per_conversation:
+            typeof patch.auto_reply_max_per_conversation === 'number'
+              ? patch.auto_reply_max_per_conversation
+              : 10,
+        },
+        { onConflict: 'account_id' },
+      )
+      .select(
+        'provider, model, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, updated_at',
+      )
+      .single()
+
+    if (createErr || !created) {
+      console.error('[partner ai-config PATCH] upsert failed:', createErr)
+      return NextResponse.json(
+        { error: 'Failed to initialize AI settings.' },
+        { status: 500 },
+      )
+    }
+
+    return NextResponse.json({ ok: true, ...created })
   }
 
   const { data: updated, error } = await db
@@ -117,6 +153,7 @@ export async function PATCH(request: Request, { params }: Params) {
     .single()
 
   if (error || !updated) {
+    console.error('[partner ai-config PATCH] update failed:', error)
     return NextResponse.json(
       { error: 'Failed to update AI settings.' },
       { status: 500 },

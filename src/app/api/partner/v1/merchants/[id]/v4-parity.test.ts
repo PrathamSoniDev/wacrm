@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
 vi.mock('@/lib/partner/auth', () => ({
   authenticatePartnerRequest: h.authenticatePartnerRequest,
   resolvePartnerAccount: h.resolvePartnerAccount,
+  PLATFORM_MANAGED_KEY_MARKER: '__PLATFORM_MANAGED__',
 }))
 
 vi.mock('@/lib/ai/admin-client', () => ({
@@ -41,6 +42,8 @@ vi.mock('@/lib/api/v1/contacts', () => ({
   },
 }))
 
+import { GET as listConvsGet } from './conversations/route'
+import { PATCH as aiConfigPatch } from './ai-config/route'
 import { POST as sendMsgPost } from './conversations/[conversationId]/messages/route'
 import { PATCH as updateConvPatch } from './conversations/[conversationId]/route'
 import { POST as createDealPost } from './deals/route'
@@ -185,5 +188,118 @@ describe('Partner API v4 Parity', () => {
       params: Promise.resolve({ id: 'wp-1' }),
     })
     expect(res.status).toBe(400)
+  })
+
+  it('loads conversation messages without filtering non-existent messages.account_id', async () => {
+    const msgEqCalls: Array<[string, unknown]> = []
+    h.db = {
+      from: (table: string) => {
+        if (table === 'conversations') {
+          return {
+            select: () => ({
+              eq: () => ({
+                eq: () => ({
+                  maybeSingle: async () => ({
+                    data: {
+                      id: 'conv-87',
+                      last_inbound_at: new Date().toISOString(),
+                    },
+                  }),
+                }),
+              }),
+            }),
+          }
+        }
+        if (table === 'messages') {
+          return {
+            select: () => ({
+              eq: (col: string, val: unknown) => {
+                msgEqCalls.push([col, val])
+                return {
+                  order: () => ({
+                    limit: async () => ({
+                      data: [
+                        { id: 'm2', sender_type: 'agent', content_text: 'ola' },
+                        { id: 'm1', sender_type: 'customer', content_text: 'Ola' },
+                      ],
+                      error: null,
+                    }),
+                  }),
+                }
+              },
+            }),
+          }
+        }
+        throw new Error(`Unexpected table ${table}`)
+      },
+    }
+
+    const req = new Request(
+      'https://example.com/api/partner/v1/merchants/wp-87/conversations?conversation_id=conv-87',
+    )
+    const res = await listConvsGet(req, {
+      params: Promise.resolve({ id: 'wp-87' }),
+    })
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { messages: Array<{ content_text: string }> }
+    expect(body.messages.map((m) => m.content_text)).toEqual(['Ola', 'ola'])
+    expect(msgEqCalls).toEqual([['conversation_id', 'conv-87']])
+  })
+
+  it('upserts missing ai_configs on PATCH using created_by and clamps max replies to 20', async () => {
+    let capturedUpsert: Record<string, unknown> | null = null
+    h.db = {
+      from: (table: string) => {
+        if (table !== 'ai_configs') throw new Error(`Unexpected table ${table}`)
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: null }),
+            }),
+          }),
+          upsert: (payload: Record<string, unknown>) => {
+            capturedUpsert = payload
+            return {
+              select: () => ({
+                single: async () => ({
+                  data: {
+                    provider: payload.provider,
+                    model: payload.model,
+                    system_prompt: payload.system_prompt,
+                    is_active: payload.is_active,
+                    auto_reply_enabled: payload.auto_reply_enabled,
+                    auto_reply_max_per_conversation: payload.auto_reply_max_per_conversation,
+                    updated_at: '2026-12-26T00:00:00.000Z',
+                  },
+                  error: null,
+                }),
+              }),
+            }
+          },
+        }
+      },
+    }
+
+    const req = new Request('https://example.com', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system_prompt: 'Seja educado.',
+        auto_reply_enabled: true,
+        auto_reply_max_per_conversation: 99,
+      }),
+    })
+    const res = await aiConfigPatch(req, {
+      params: Promise.resolve({ id: 'wp-87' }),
+    })
+    expect(res.status).toBe(200)
+    expect(capturedUpsert).toMatchObject({
+      account_id: 'acct-1',
+      created_by: 'owner-1',
+      provider: 'gemini',
+      api_key: '__PLATFORM_MANAGED__',
+      auto_reply_max_per_conversation: 20,
+    })
+    expect(capturedUpsert).not.toHaveProperty('user_id')
   })
 })

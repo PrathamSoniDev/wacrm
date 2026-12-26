@@ -1776,16 +1776,23 @@
                     };
                     var embBtn = el('button', { type: 'button', class: 'bxw-btn bxw-btn-secondary', text: 'Conectar com minha conta Facebook' });
                     embBtn.onclick = function () {
+                        /* INÍCIO BLOCO BALLX 7.0.2 — BOTÃO FACEBOOK (a Sell Tech devolve "url"; aceita "url" ou "signup_url"; abre a janela no clique para o bloqueador de pop-up não barrar) */
+                        var metaWin = window.open('', 'watbot_meta_signup', 'width=640,height=760,scrollbars=yes');
                         setBtnLoading(embBtn, true);
                         ajax('bxw_portal_wa_embedded', { context: root.getAttribute('data-bxw-context') || 'my_account' }).then(function (r) {
-                            if (r.signup_url) {
-                                window.open(r.signup_url, 'watbot_meta_signup', 'width=640,height=760,scrollbars=yes');
-                                window.addEventListener('focus', function onFocus() {
-                                    window.removeEventListener('focus', onFocus);
-                                    window.setTimeout(load, 1500);
-                                });
+                            var link = r && (r.signup_url || r.url);
+                            if (!link) {
+                                if (metaWin) { metaWin.close(); }
+                                setFeedback(null, 'Não foi possível abrir a conexão com a Meta agora. Tente novamente em alguns minutos.', 'err');
+                                return;
                             }
-                        }).catch(function (e) { setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(embBtn, false, 'Conectar com minha conta Facebook'); });
+                            if (metaWin && !metaWin.closed) { metaWin.location.href = link; } else { window.location.href = link; }
+                            window.addEventListener('focus', function onFocus() {
+                                window.removeEventListener('focus', onFocus);
+                                window.setTimeout(load, 1500);
+                            });
+                        }).catch(function (e) { if (metaWin) { metaWin.close(); } setFeedback(null, e.message, 'err'); }).finally(function () { setBtnLoading(embBtn, false, 'Conectar com minha conta Facebook'); });
+                        /* FIM BLOCO BALLX 7.0.2 — BOTÃO FACEBOOK */
                     };
 
                     mount.appendChild(el('div', { class: 'bxw-subcard' }, [
@@ -1842,6 +1849,15 @@
             }).catch(function (err) { clear(mount); setFeedback(null, err.message, 'err'); });
         }
         load();
+    }
+
+    var heroWaBadge = document.getElementById('bxw-hero-wa-badge');
+    if (heroWaBadge && heroWaBadge.classList.contains('bxw-badge-warn') && activeTab !== 'dashboard' && activeTab !== 'overview' && activeTab !== 'settings' && activeTab !== 'whatsapp') {
+        ajax('bxw_portal_wa_status', { force: '1' }).then(function (wa) {
+            if (wa && typeof wa.connected === 'boolean') {
+                updateHeroWaBadge(wa.connected);
+            }
+        }).catch(function () {});
     }
 
     if (activeTab === 'dashboard' || activeTab === 'overview') renderDashboard();
