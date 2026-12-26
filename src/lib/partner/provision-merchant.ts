@@ -327,7 +327,7 @@ export async function provisionPartnerMerchant(
     }
   }
 
-  // 5. Seed managed platform Gemini AI configuration (`gemini-2.5-flash-lite`)
+  // 5. Seed managed platform Gemini AI configuration (`gemini-3.5-flash-lite`)
   const systemPrompt =
     typeof input.system_prompt === 'string' && input.system_prompt.trim()
       ? input.system_prompt.trim()
@@ -338,7 +338,7 @@ export async function provisionPartnerMerchant(
       account_id: accountId,
       created_by: userId,
       provider: 'gemini',
-      model: 'gemini-2.5-flash-lite',
+      model: 'gemini-3.5-flash-lite',
       base_url: null,
       api_key: PLATFORM_MANAGED_KEY_MARKER,
       system_prompt: systemPrompt,

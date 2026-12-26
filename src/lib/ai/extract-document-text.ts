@@ -190,7 +190,7 @@ function extractPdfTextLocally(buffer: Buffer): string {
 
 async function extractPdfViaGemini(buffer: Buffer, apiKey: string): Promise<string> {
   const endpoint =
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'
   const res = await fetch(`${endpoint}?key=${encodeURIComponent(apiKey)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

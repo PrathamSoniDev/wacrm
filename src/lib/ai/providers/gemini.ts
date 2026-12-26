@@ -21,6 +21,7 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
 interface GeminiPart {
   text?: string
   thought?: boolean
+  thoughtSignature?: string
   functionCall?: {
     name: string
     args?: Record<string, unknown>
@@ -196,10 +197,15 @@ export async function generateGemini(
       : []
 
     if (functionCalls.length > 0 && tools && hop < maxHops - 1) {
-      // Append the model's function-call turn verbatim
+      // Append the model's function-call turn verbatim (preserving thoughtSignature for Gemini 3.5+)
       contents.push({
         role: 'model',
-        parts: functionCalls.map((p) => ({ functionCall: p.functionCall })),
+        parts: functionCalls.map((p) => ({
+          functionCall: p.functionCall,
+          ...(typeof p.thoughtSignature === 'string'
+            ? { thoughtSignature: p.thoughtSignature }
+            : {}),
+        })),
       })
 
       const responseParts: GeminiPart[] = []

@@ -36,7 +36,7 @@ export async function GET(request: Request, { params }: Params) {
   return NextResponse.json({
     configured: Boolean(cfg),
     provider: cfg?.provider ?? 'gemini',
-    model: cfg?.model ?? 'gemini-2.5-flash-lite',
+    model: cfg?.model ?? 'gemini-3.5-flash-lite',
     system_prompt: cfg?.system_prompt ?? '',
     is_active: cfg?.is_active ?? true,
     auto_reply_enabled: cfg?.auto_reply_enabled ?? true,
@@ -109,7 +109,7 @@ export async function PATCH(request: Request, { params }: Params) {
           account_id: account.id,
           created_by: account.owner_user_id,
           provider: 'gemini',
-          model: 'gemini-2.5-flash-lite',
+          model: 'gemini-3.5-flash-lite',
           base_url: null,
           api_key: PLATFORM_MANAGED_KEY_MARKER,
           system_prompt:
