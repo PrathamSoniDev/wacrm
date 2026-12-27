@@ -453,3 +453,141 @@ describe('generateReply — OpenAI-compatible', () => {
     expect(fetchMock.mock.calls[0][1].redirect).toBe('manual')
   })
 })
+
+describe('generateGemini — 5-layer fallback chain', () => {
+  it('retries layer 1 once on 503 then falls back to layer 2 and succeeds', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        errResponse(503, { error: { message: 'High demand' } }),
+      )
+      .mockResolvedValueOnce(
+        errResponse(503, { error: { message: 'Still high demand' } }),
+      )
+      .mockResolvedValueOnce(
+        okResponse({
+          candidates: [
+            { content: { parts: [{ text: 'Recovered on layer 2!' }] } },
+          ],
+          usageMetadata: {
+            promptTokenCount: 10,
+            candidatesTokenCount: 5,
+            totalTokenCount: 15,
+          },
+        }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const res = await generateReply({
+      config: config({
+        provider: 'gemini',
+        model: 'gemini-3.5-flash-lite',
+        apiKey: 'AIza-test-key',
+      }),
+      systemPrompt: 'sys',
+      messages: [{ role: 'user', content: 'Hi' }],
+    })
+
+    expect(res).toEqual({
+      text: 'Recovered on layer 2!',
+      handoff: false,
+      usage: { promptTokens: 10, completionTokens: 5, totalTokens: 15 },
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(fetchMock.mock.calls[0][0]).toContain('/gemini-3.5-flash-lite:')
+    expect(fetchMock.mock.calls[1][0]).toContain('/gemini-3.5-flash-lite:')
+    expect(fetchMock.mock.calls[2][0]).toContain('/gemini-3.1-flash-lite:')
+    warn.mockRestore()
+  })
+
+  it('cascades through layers 1–4 failures and succeeds on layer 5', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(errResponse(503, { error: { message: 'overload 1' } }))
+      .mockResolvedValueOnce(errResponse(503, { error: { message: 'overload 2' } }))
+      .mockResolvedValueOnce(errResponse(429, { error: { message: 'quota' } }))
+      .mockResolvedValueOnce(errResponse(500, { error: { message: 'internal' } }))
+      .mockResolvedValueOnce(errResponse(404, { error: { message: 'retired' } }))
+      .mockResolvedValueOnce(
+        okResponse({
+          candidates: [
+            { content: { parts: [{ text: 'Recovered on layer 5!' }] } },
+          ],
+        }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const res = await generateReply({
+      config: config({
+        provider: 'gemini',
+        model: 'gemini-3.5-flash-lite',
+        apiKey: 'AIza-test-key',
+      }),
+      systemPrompt: 'sys',
+      messages: [{ role: 'user', content: 'Hi' }],
+    })
+
+    expect(res.text).toBe('Recovered on layer 5!')
+    expect(fetchMock).toHaveBeenCalledTimes(6)
+    expect(fetchMock.mock.calls[0][0]).toContain('/gemini-3.5-flash-lite:')
+    expect(fetchMock.mock.calls[1][0]).toContain('/gemini-3.5-flash-lite:')
+    expect(fetchMock.mock.calls[2][0]).toContain('/gemini-3.1-flash-lite:')
+    expect(fetchMock.mock.calls[3][0]).toContain('/gemini-flash-lite-latest:')
+    expect(fetchMock.mock.calls[4][0]).toContain('/gemini-3-flash-preview:')
+    expect(fetchMock.mock.calls[5][0]).toContain('/gemini-3.5-flash:')
+    warn.mockRestore()
+  })
+
+  it('fails fast on invalid_key without retrying or cascading', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      errResponse(400, {
+        error: {
+          message: 'API key not valid.',
+          details: [{ reason: 'API_KEY_INVALID' }],
+        },
+      }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(
+      generateReply({
+        config: config({
+          provider: 'gemini',
+          model: 'gemini-3.5-flash-lite',
+          apiKey: 'bad-key',
+        }),
+        systemPrompt: 'sys',
+        messages: [{ role: 'user', content: 'Hi' }],
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_key', status: 401 })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('throws AiError after all 5 layers fail with 503', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        errResponse(503, { error: { message: 'High demand everywhere' } }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(
+      generateReply({
+        config: config({
+          provider: 'gemini',
+          model: 'gemini-3.5-flash-lite',
+          apiKey: 'AIza-test-key',
+        }),
+        systemPrompt: 'sys',
+        messages: [{ role: 'user', content: 'Hi' }],
+      }),
+    ).rejects.toMatchObject({ code: 'provider_error', status: 502 })
+
+    expect(fetchMock).toHaveBeenCalledTimes(6)
+    warn.mockRestore()
+  })
+})

@@ -18,6 +18,37 @@ export const AI_PROVIDER_DEFAULT_MODEL: Record<AiProvider, string> = {
 }
 
 /**
+ * Ordered 5-layer Gemini fallback chain (all live-verified HTTP 200 on the
+ * platform Gemini key). Excludes quota-exhausted models such as
+ * `gemini-3.1-pro-preview`.
+ */
+export const GEMINI_FALLBACK_MODELS: readonly string[] = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
+  'gemini-3-flash-preview',
+  'gemini-3.5-flash',
+]
+
+/**
+ * Build a deduplicated, ordered Gemini fallback chain of up to 5 models,
+ * always starting with the workspace's configured primary model.
+ */
+export function buildGeminiFallbackChain(primaryModel: string): string[] {
+  const normalized = primaryModel.trim().replace(/^models\//i, '')
+  const ordered = [normalized, ...GEMINI_FALLBACK_MODELS]
+  const unique: string[] = []
+  for (const candidate of ordered) {
+    if (!candidate) continue
+    if (!unique.includes(candidate)) {
+      unique.push(candidate)
+    }
+    if (unique.length >= 5) break
+  }
+  return unique
+}
+
+/**
  * Sentinel the model is instructed to emit (in auto-reply mode) when it
  * can't confidently help and a human should take over. Parsed and
  * stripped by `generateReply`.

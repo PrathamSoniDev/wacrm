@@ -10,6 +10,7 @@ import { latestUserMessage } from '@/lib/ai/query'
 import { logAiUsage } from '@/lib/ai/usage'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { AiError } from '@/lib/ai/types'
+import { formatUserFriendlyAiError } from '@/lib/ai/user-errors'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -132,9 +133,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ draft: text })
   } catch (err) {
     if (err instanceof AiError) {
+      if (err.code === 'key_decrypt_failed') {
+        return NextResponse.json(
+          { error: err.message, code: err.code },
+          { status: err.status },
+        )
+      }
+      console.error('[ai/draft] error:', err)
+      const friendly = formatUserFriendlyAiError(err, 'en')
       return NextResponse.json(
-        { error: err.message, code: err.code },
-        { status: err.status },
+        { error: friendly.message, code: friendly.code },
+        { status: friendly.status },
       )
     }
     return toErrorResponse(err)

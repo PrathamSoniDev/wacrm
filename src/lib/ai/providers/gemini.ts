@@ -5,7 +5,7 @@ import {
   type GeminiToolRuntime,
   type ProviderResult,
 } from '../types'
-import { MAX_OUTPUT_TOKENS } from '../defaults'
+import { MAX_OUTPUT_TOKENS, buildGeminiFallbackChain } from '../defaults'
 import {
   mergeConsecutive,
   normalizeUsage,
@@ -77,13 +77,38 @@ function normalizeForGemini(messages: ChatMessage[]): GeminiContent[] {
   }))
 }
 
+class GeminiAttemptError extends Error {
+  constructor(
+    readonly aiError: AiError,
+    readonly retryable: boolean,
+  ) {
+    super(aiError.message)
+  }
+}
+
+const RETRYABLE_ERROR_CODES = new Set([
+  'rate_limited',
+  'timeout',
+  'network_error',
+  'empty_response',
+])
+
+const FALLBACK_BACKOFF_MS = [500, 300, 400, 500, 600] as const
+
+function sleepMs(ms: number): Promise<void> {
+  if (ms <= 0 || process.env.VITEST || process.env.NODE_ENV === 'test') {
+    return Promise.resolve()
+  }
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 /**
  * Gemini returns invalid-key errors as HTTP 400 (`API_KEY_INVALID`) as well
  * as 401/403 depending on the restriction type. Map all invalid-key errors
  * to `invalid_key` (status 401) so the Settings "Test key" flow matches
  * OpenAI and Anthropic.
  */
-async function geminiHttpError(res: Response): Promise<AiError> {
+async function geminiHttpError(res: Response): Promise<GeminiAttemptError> {
   let detail = ''
   let details: { reason?: string }[] = []
   try {
@@ -115,27 +140,29 @@ async function geminiHttpError(res: Response): Promise<AiError> {
         ? t('ai.rateLimited', { provider: 'Gemini' })
         : t('ai.apiError', { provider: 'Gemini', status: String(status) })
 
-  return new AiError(detail ? `${base}: ${detail}` : base, {
+  const aiError = new AiError(detail ? `${base}: ${detail}` : base, {
     code,
     status: code === 'invalid_key' ? 401 : 502,
   })
+
+  // Retry/cascade on transient capacity, server, rate-limit, and model-unavailable
+  // errors (404). Never retry invalid API keys or bad non-key 400 requests.
+  const retryable =
+    !isInvalidKey &&
+    (status === 429 || status === 404 || status === 408 || status >= 500)
+
+  return new GeminiAttemptError(aiError, retryable)
 }
 
-/**
- * Call Google Gemini's `generateContent` endpoint with the caller's own
- * API key via `x-goog-api-key`. Supports optional multi-hop function calling
- * when `tools` is supplied, accumulating token usage across hops.
- */
-export async function generateGemini(
+async function callSingleGeminiModel(
+  modelName: string,
   args: ProviderArgs & { tools?: GeminiToolRuntime },
+  perAttemptTimeoutMs: number,
 ): Promise<ProviderResult> {
-  const { apiKey, model, systemPrompt, messages, timeoutMs, tools } = args
-  const normalizedModel = model.trim().replace(/^models\//i, '')
-  if (!normalizedModel) {
-    throw new AiError('Model is required', { code: 'invalid_model', status: 400 })
-  }
-
-  const url = `${GEMINI_API_BASE}/${encodeURIComponent(normalizedModel)}:generateContent`
+  const { apiKey, systemPrompt, messages, tools } = args
+  const url = `${GEMINI_API_BASE}/${encodeURIComponent(modelName)}:generateContent`
+  // Always start each model attempt with a fresh contents array so partial
+  // tool-call turns from a failed layer never pollute the next model.
   const contents: GeminiContent[] = normalizeForGemini(messages)
   const hasTools = Boolean(tools && tools.declarations.length > 0)
   const maxHops = hasTools ? Math.max(1, Math.min(6, tools?.maxHops ?? 4)) : 1
@@ -168,10 +195,11 @@ export async function generateGemini(
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(perAttemptTimeoutMs),
       })
     } catch (err) {
-      throw toNetworkError(err)
+      const netErr = toNetworkError(err)
+      throw new GeminiAttemptError(netErr, RETRYABLE_ERROR_CODES.has(netErr.code))
     }
 
     if (!res.ok) {
@@ -247,9 +275,10 @@ export async function generateGemini(
       .trim()
 
     if (!text) {
-      throw new AiError(t('ai.emptyResponse', { provider: 'Gemini' }), {
+      const emptyErr = new AiError(t('ai.emptyResponse', { provider: 'Gemini' }), {
         code: 'empty_response',
       })
+      throw new GeminiAttemptError(emptyErr, true)
     }
 
     const usage: AiUsage | null = sawUsage
@@ -258,7 +287,66 @@ export async function generateGemini(
     return { text, usage }
   }
 
-  throw new AiError(t('ai.emptyResponse', { provider: 'Gemini' }), {
+  const emptyErr = new AiError(t('ai.emptyResponse', { provider: 'Gemini' }), {
     code: 'empty_response',
   })
+  throw new GeminiAttemptError(emptyErr, true)
+}
+
+/**
+ * Call Google Gemini's `generateContent` endpoint with the caller's own
+ * API key via `x-goog-api-key`. Supports optional multi-hop function calling
+ * when `tools` is supplied, accumulating token usage across hops.
+ *
+ * Automatically retries the primary model once with backoff and cascades
+ * across a 5-layer verified Gemini fallback chain on transient errors
+ * (503, 429, 500/502/504, 404 model unavailable, timeout, network, empty).
+ */
+export async function generateGemini(
+  args: ProviderArgs & { tools?: GeminiToolRuntime },
+): Promise<ProviderResult> {
+  const { model, timeoutMs } = args
+  const normalizedModel = model.trim().replace(/^models\//i, '')
+  if (!normalizedModel) {
+    throw new AiError('Model is required', { code: 'invalid_model', status: 400 })
+  }
+
+  const chain = buildGeminiFallbackChain(normalizedModel)
+  // Primary gets 1 immediate attempt + 1 backoff retry, then layers 2–5 once each.
+  const attempts = [chain[0], ...chain]
+  const perAttemptTimeoutMs = Math.min(timeoutMs, 15_000)
+
+  let lastError: AiError | null = null
+
+  for (let idx = 0; idx < attempts.length; idx++) {
+    const candidate = attempts[idx]
+    if (idx > 0) {
+      const delay = FALLBACK_BACKOFF_MS[idx - 1] ?? 500
+      await sleepMs(delay)
+    }
+
+    try {
+      return await callSingleGeminiModel(candidate, args, perAttemptTimeoutMs)
+    } catch (err) {
+      if (err instanceof GeminiAttemptError) {
+        lastError = err.aiError
+        if (!err.retryable || idx === attempts.length - 1) {
+          throw err.aiError
+        }
+        console.warn(
+          `[ai/gemini] attempt ${idx + 1}/${attempts.length} (${candidate}) failed (${err.aiError.code}): ${err.aiError.message}; falling back...`,
+        )
+        continue
+      }
+      throw err
+    }
+  }
+
+  throw (
+    lastError ??
+    new AiError(t('ai.emptyResponse', { provider: 'Gemini' }), {
+      code: 'provider_error',
+      status: 502,
+    })
+  )
 }

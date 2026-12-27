@@ -6,6 +6,7 @@ import { generateReply } from '@/lib/ai/generate'
 import { buildSystemPrompt } from '@/lib/ai/defaults'
 import { logAiUsage } from '@/lib/ai/usage'
 import type { ChatMessage, GeminiToolRuntime } from '@/lib/ai/types'
+import { formatUserFriendlyAiError } from '@/lib/ai/user-errors'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
 import { getCanonicalUrl } from '@/lib/brand'
 import { evaluateAccountAccess } from '@/lib/billing/subscription'
@@ -539,13 +540,10 @@ export async function POST(request: Request) {
     )
   } catch (err) {
     console.error('[external webchat public] failed:', err)
+    const friendly = formatUserFriendlyAiError(err, isCore ? 'en' : 'pt')
     return NextResponse.json(
-      {
-        error: isCore
-          ? 'Could not generate a reply right now. Please try again shortly.'
-          : 'Não foi possível responder agora. Tente novamente em instantes.',
-      },
-      { status: 502, headers: corsHeaders(origin) },
+      { error: friendly.message, code: friendly.code },
+      { status: friendly.status, headers: corsHeaders(origin) },
     )
   }
 }

@@ -6,6 +6,7 @@ import { generateReply } from '@/lib/ai/generate'
 import { buildSystemPrompt } from '@/lib/ai/defaults'
 import { logAiUsage } from '@/lib/ai/usage'
 import type { ChatMessage } from '@/lib/ai/types'
+import { formatUserFriendlyAiError } from '@/lib/ai/user-errors'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getCanonicalUrl } from '@/lib/brand'
 import { estimateGeminiCostUsd } from '@/lib/admin/ballx-analytics'
@@ -357,13 +358,10 @@ export async function POST(request: Request) {
     })
   } catch (err) {
     console.error('[partner webchat] generateReply failed:', err)
+    const friendly = formatUserFriendlyAiError(err, isPortuguese ? 'pt' : 'en')
     return NextResponse.json(
-      {
-        error: isPortuguese
-          ? 'Não foi possível gerar a resposta agora. Tente novamente em instantes.'
-          : 'Unable to generate a reply right now. Please try again shortly.',
-      },
-      { status: 502 },
+      { error: friendly.message, code: friendly.code },
+      { status: friendly.status },
     )
   }
 

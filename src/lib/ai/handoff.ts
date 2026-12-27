@@ -36,6 +36,31 @@ export function buildHandoffSummary(args: {
   return base + t('lastMessage', { message: quote })
 }
 
+/**
+ * Deterministic internal handoff note written when all AI fallback layers
+ * fail during auto-reply. Never includes raw provider error strings.
+ */
+export function buildFailureHandoffSummary(args: {
+  messages: ChatMessage[]
+  isPortuguese: boolean
+}): string {
+  const { messages, isPortuguese } = args
+  const lastCustomer = [...messages]
+    .reverse()
+    .find((m) => m.role === 'user' && m.content.trim())
+
+  const base = isPortuguese
+    ? '🤖 IA temporariamente indisponível — conversa transferida para atendimento humano.'
+    : '🤖 AI temporarily unavailable — handed off to a human agent.'
+
+  if (!lastCustomer) return base
+
+  const quote = truncate(lastCustomer.content.trim(), MAX_QUOTE_LEN)
+  return isPortuguese
+    ? `${base} Última mensagem do cliente: “${quote}”`
+    : `${base} Last customer message: “${quote}”`
+}
+
 function truncate(text: string, max: number): string {
   const collapsed = text.replace(/\s+/g, ' ')
   if (collapsed.length <= max) return collapsed

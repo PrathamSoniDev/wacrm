@@ -6,7 +6,7 @@ import { buildSystemPrompt } from '@/lib/ai/defaults'
 import { generateReply } from '@/lib/ai/generate'
 import { retrieveKnowledge } from '@/lib/ai/knowledge'
 import { latestUserMessage } from '@/lib/ai/query'
-import { AiError } from '@/lib/ai/types'
+import { formatUserFriendlyAiError } from '@/lib/ai/user-errors'
 import { logAiUsage } from '@/lib/ai/usage'
 import {
   authenticatePartnerRequest,
@@ -97,13 +97,13 @@ export async function POST(request: Request, { params }: Params) {
 
     return NextResponse.json({ draft: text })
   } catch (err) {
-    if (err instanceof AiError) {
-      return NextResponse.json(
-        { error: err.message, code: err.code },
-        { status: err.status },
-      )
-    }
     console.error('[partner/ai-draft] error:', err)
-    return NextResponse.json({ error: 'Failed to generate AI draft.' }, { status: 500 })
+    const locale =
+      account.locale?.toLowerCase().startsWith('pt') === false ? 'en' : 'pt'
+    const friendly = formatUserFriendlyAiError(err, locale)
+    return NextResponse.json(
+      { error: friendly.message, code: friendly.code },
+      { status: friendly.status },
+    )
   }
 }

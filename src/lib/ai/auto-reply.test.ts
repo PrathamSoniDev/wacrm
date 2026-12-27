@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { AiConfig } from './types'
+import { AiError, type AiConfig } from './types'
 
 // Shared, hoisted mock state so the module mocks can close over it.
 const h = vi.hoisted(() => ({
@@ -12,10 +12,13 @@ const h = vi.hoisted(() => ({
   sendTypingIndicator: vi.fn(),
   state: {
     conv: null as Record<string, unknown> | null,
+    account: null as Record<string, unknown> | null,
+    contact: null as Record<string, unknown> | null,
     autoResponders: [] as { id: string }[],
     claim: true as boolean,
     updatePayload: null as Record<string, unknown> | null,
     updates: [] as { payload: Record<string, unknown>; isNull: string[] }[],
+    notifications: [] as Record<string, unknown>[],
     rpcCalls: [] as { name: string; args: unknown }[],
     latestInbound: [] as { message_id: string }[],
   },
@@ -55,6 +58,32 @@ vi.mock('./admin-client', () => ({
             Promise.resolve({ data: h.state.latestInbound, error: null }),
         }
         return chain
+      }
+      if (table === 'accounts') {
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          maybeSingle: () =>
+            Promise.resolve({ data: h.state.account, error: null }),
+        }
+        return chain
+      }
+      if (table === 'contacts') {
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          maybeSingle: () =>
+            Promise.resolve({ data: h.state.contact, error: null }),
+        }
+        return chain
+      }
+      if (table === 'notifications') {
+        return {
+          insert: (payload: Record<string, unknown>) => {
+            h.state.notifications.push(payload)
+            return Promise.resolve({ error: null })
+          },
+        }
       }
       // conversations
       return {
@@ -118,10 +147,13 @@ beforeEach(() => {
     ai_autoreply_disabled: false,
     ai_reply_count: 0,
   }
+  h.state.account = null
+  h.state.contact = null
   h.state.autoResponders = []
   h.state.claim = true
   h.state.updatePayload = null
   h.state.updates = []
+  h.state.notifications = []
   h.state.rpcCalls = []
   h.state.latestInbound = [{ message_id: 'wamid.inbound-1' }]
   h.loadAiConfig.mockResolvedValue(aiConfig())
@@ -346,5 +378,126 @@ describe('dispatchInboundToAiReply — handoff', () => {
     expect(pause?.isNull).toEqual([])
     expect(assign?.payload).toEqual({ assigned_agent_id: 'agent-7' })
     expect(assign?.isNull).toEqual(['assigned_agent_id'])
+  })
+})
+
+describe('dispatchInboundToAiReply — total failure fallback & notification', () => {
+  it('sends PT fallback, pauses AI with clean summary, and notifies owner for BALLX', async () => {
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    h.state.account = {
+      partner_source: 'ballx',
+      external_merchant_id: 'wp-87',
+      partner_plan: 'business',
+      partner_status: 'active',
+      ai_monthly_reply_limit: null,
+      partner_config: {},
+      locale: 'pt-BR',
+      owner_user_id: 'owner-ballx',
+    }
+    h.state.contact = { name: 'Thiago', phone: '5519999999999' }
+    h.buildConversationContext.mockResolvedValue([
+      { role: 'user', content: 'Como funciona o cashback?' },
+    ])
+    h.generateReply.mockRejectedValue(
+      new AiError('Gemini API error (503): High demand', {
+        code: 'provider_error',
+        status: 502,
+      }),
+    )
+
+    await dispatchInboundToAiReply(ARGS)
+
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({
+        conversationId: 'conv-1',
+        text: 'Já te respondo! Um atendente vai continuar seu atendimento por aqui em instantes.',
+      }),
+    )
+    expect(h.state.updatePayload).toMatchObject({ ai_autoreply_disabled: true })
+    expect(String(h.state.updatePayload?.ai_handoff_summary)).toContain(
+      'IA temporariamente indisponível',
+    )
+    expect(String(h.state.updatePayload?.ai_handoff_summary)).not.toMatch(
+      /gemini|503/i,
+    )
+    expect(h.state.notifications).toHaveLength(1)
+    expect(h.state.notifications[0]).toMatchObject({
+      account_id: 'acct-1',
+      user_id: 'owner-ballx',
+      type: 'conversation_assigned',
+      conversation_id: 'conv-1',
+      contact_id: 'contact-1',
+      actor_user_id: null,
+    })
+    expect(String(h.state.notifications[0].title)).toContain('IA indisponível')
+    errSpy.mockRestore()
+  })
+
+  it('sends EN fallback and notifies workspace owner for core English accounts', async () => {
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    h.state.account = {
+      partner_source: null,
+      locale: 'en',
+      owner_user_id: 'owner-core',
+    }
+    h.generateReply.mockRejectedValue(
+      new AiError('Gemini API error (503): High demand', {
+        code: 'provider_error',
+        status: 502,
+      }),
+    )
+
+    await dispatchInboundToAiReply(ARGS)
+
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({
+        conversationId: 'conv-1',
+        text: 'Thanks for your message! A human agent will take over and reply to you shortly.',
+      }),
+    )
+    expect(h.state.updatePayload).toMatchObject({ ai_autoreply_disabled: true })
+    expect(h.state.notifications).toHaveLength(1)
+    expect(h.state.notifications[0]).toMatchObject({
+      user_id: 'owner-core',
+      type: 'conversation_assigned',
+    })
+    errSpy.mockRestore()
+  })
+
+  it('skips duplicate fallback send when a newer inbound already arrived', async () => {
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    h.state.latestInbound = [{ message_id: 'wamid.inbound-newer' }]
+    h.generateReply.mockRejectedValue(
+      new AiError('Gemini API error (503): High demand', {
+        code: 'provider_error',
+        status: 502,
+      }),
+    )
+
+    await dispatchInboundToAiReply(ARGS)
+
+    expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.state.notifications).toHaveLength(0)
+    errSpy.mockRestore()
+  })
+
+  it('assigns handoffAgentId and sends fallback when configured', async () => {
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    h.loadAiConfig.mockResolvedValue(aiConfig({ handoffAgentId: 'agent-7' }))
+    h.generateReply.mockRejectedValue(
+      new AiError('Gemini API error (503): High demand', {
+        code: 'provider_error',
+        status: 502,
+      }),
+    )
+
+    await dispatchInboundToAiReply(ARGS)
+
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+    const assign = h.state.updates.find((u) => 'assigned_agent_id' in u.payload)
+    expect(assign?.payload).toEqual({ assigned_agent_id: 'agent-7' })
+    expect(assign?.isNull).toEqual(['assigned_agent_id'])
+    errSpy.mockRestore()
   })
 })

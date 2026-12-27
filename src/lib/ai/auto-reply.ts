@@ -4,7 +4,7 @@ import { buildConversationContext } from './context'
 import { retrieveKnowledge } from './knowledge'
 import { generateReply } from './generate'
 import { buildSystemPrompt } from './defaults'
-import { buildHandoffSummary } from './handoff'
+import { buildFailureHandoffSummary, buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
 import { latestUserMessage } from './query'
 import {
@@ -76,7 +76,7 @@ export async function dispatchInboundToAiReply(
     const { data: partnerAcct } = await db
       .from('accounts')
       .select(
-        'partner_source, external_merchant_id, partner_plan, partner_status, ai_monthly_reply_limit, partner_config',
+        'partner_source, external_merchant_id, partner_plan, partner_status, ai_monthly_reply_limit, partner_config, locale, owner_user_id',
       )
       .eq('id', accountId)
       .maybeSingle()
@@ -268,12 +268,102 @@ export async function dispatchInboundToAiReply(
       }
     }
 
-    const { text, handoff, usage } = await generateReply({
-      config,
-      systemPrompt,
-      messages,
-      ...(catalogTools ? { tools: catalogTools } : {}),
-    })
+    const isPortuguese =
+      partnerAcct?.partner_source === 'ballx' ||
+      (typeof partnerAcct?.locale === 'string' &&
+        partnerAcct.locale.toLowerCase().startsWith('pt'))
+
+    let replyResult: Awaited<ReturnType<typeof generateReply>>
+    try {
+      replyResult = await generateReply({
+        config,
+        systemPrompt,
+        messages,
+        ...(catalogTools ? { tools: catalogTools } : {}),
+      })
+    } catch (aiErr) {
+      console.error(
+        '[ai auto-reply] all AI layers failed — sending customer fallback & handing off:',
+        aiErr,
+      )
+      // Avoid spamming duplicate fallback messages if a newer customer message
+      // already arrived and will be processed by a subsequent run.
+      if (
+        inboundMessageId &&
+        (await hasNewerInbound(db, conversationId, inboundMessageId))
+      ) {
+        return
+      }
+
+      const summary = buildFailureHandoffSummary({ messages, isPortuguese })
+      await db
+        .from('conversations')
+        .update({ ai_autoreply_disabled: true, ai_handoff_summary: summary })
+        .eq('id', conversationId)
+
+      if (config.handoffAgentId) {
+        await db
+          .from('conversations')
+          .update({ assigned_agent_id: config.handoffAgentId })
+          .eq('id', conversationId)
+          .is('assigned_agent_id', null)
+      }
+
+      const fallbackMessage = isPortuguese
+        ? 'Já te respondo! Um atendente vai continuar seu atendimento por aqui em instantes.'
+        : 'Thanks for your message! A human agent will take over and reply to you shortly.'
+
+      let fallbackSent = false
+      try {
+        await engineSendText({
+          accountId,
+          userId: configOwnerUserId,
+          conversationId,
+          contactId,
+          text: fallbackMessage,
+          aiGenerated: true,
+        })
+        fallbackSent = true
+      } catch (sendErr) {
+        console.error('[ai auto-reply] failed to send fallback message:', sendErr)
+      }
+
+      if (!config.handoffAgentId) {
+        await notifyAiHandoff(db, {
+          accountId,
+          recipientUserId:
+            (typeof partnerAcct?.owner_user_id === 'string' &&
+              partnerAcct.owner_user_id) ||
+            configOwnerUserId,
+          conversationId,
+          contactId,
+          messages,
+          isPortuguese,
+          reason: 'outage',
+        })
+      }
+
+      if (partnerAcct?.partner_source) {
+        try {
+          await emitPartnerWebhook(db, {
+            partnerSource: partnerAcct.partner_source,
+            accountId,
+            eventType: 'service.incident',
+            data: {
+              reason: 'ai_fallback_handoff',
+              external_merchant_id: partnerAcct.external_merchant_id,
+              conversation_id: conversationId,
+              fallback_sent: fallbackSent,
+            },
+          })
+        } catch (whErr) {
+          console.warn('[ai auto-reply] incident webhook skipped:', whErr)
+        }
+      }
+      return
+    }
+
+    const { text, handoff, usage } = replyResult
 
     // Record token spend on the account's BYO key. Fire-and-forget so it
     // never adds latency to the customer-facing send: `logAiUsage`
@@ -313,6 +403,19 @@ export async function dispatchInboundToAiReply(
           .update({ assigned_agent_id: config.handoffAgentId })
           .eq('id', conversationId)
           .is('assigned_agent_id', null)
+      } else {
+        await notifyAiHandoff(db, {
+          accountId,
+          recipientUserId:
+            (typeof partnerAcct?.owner_user_id === 'string' &&
+              partnerAcct.owner_user_id) ||
+            configOwnerUserId,
+          conversationId,
+          contactId,
+          messages,
+          isPortuguese,
+          reason: 'handoff',
+        })
       }
       return
     }
@@ -373,6 +476,87 @@ async function hasNewerInbound(
     .limit(1)
   if (error || !data || data.length === 0) return false
   return data[0].message_id !== inboundMessageId
+}
+
+/**
+ * Best-effort in-app notification for AI handoffs when no specific
+ * `handoffAgentId` assignment triggers the DB trigger automatically.
+ * Uses `type: 'conversation_assigned'` to satisfy the existing
+ * `notifications_type_check` constraint without requiring a migration.
+ */
+async function notifyAiHandoff(
+  db: ReturnType<typeof supabaseAdmin>,
+  args: {
+    accountId: string
+    recipientUserId: string
+    conversationId: string
+    contactId: string
+    messages: { role: 'user' | 'assistant'; content: string }[]
+    isPortuguese: boolean
+    reason: 'outage' | 'handoff'
+  },
+): Promise<void> {
+  try {
+    let contactLabel = args.isPortuguese ? 'Cliente' : 'Customer'
+    try {
+      const { data: contact } = await db
+        .from('contacts')
+        .select('name, phone')
+        .eq('id', args.contactId)
+        .eq('account_id', args.accountId)
+        .maybeSingle()
+      const candidate =
+        (typeof contact?.name === 'string' && contact.name.trim()) ||
+        (typeof contact?.phone === 'string' && contact.phone.trim()) ||
+        ''
+      if (candidate) contactLabel = candidate
+    } catch {
+      // Contact lookup is purely cosmetic for the notification body.
+    }
+
+    const lastCustomer = [...args.messages]
+      .reverse()
+      .find((m) => m.role === 'user' && m.content.trim())
+    const snippet = lastCustomer
+      ? lastCustomer.content.trim().replace(/\s+/g, ' ').slice(0, 120)
+      : ''
+
+    const title =
+      args.reason === 'outage'
+        ? args.isPortuguese
+          ? 'IA indisponível — atendimento humano necessário'
+          : 'AI handoff — human reply needed'
+        : args.isPortuguese
+          ? 'Conversa transferida pela IA'
+          : 'AI handed off conversation'
+
+    const suffix =
+      args.reason === 'outage'
+        ? args.isPortuguese
+          ? ' (mensagem de aviso enviada ao cliente)'
+          : ' (fallback message sent to customer)'
+        : ''
+
+    const body = snippet
+      ? `${contactLabel}: "${snippet}"${suffix}`
+      : `${contactLabel}${suffix}`
+
+    const { error } = await db.from('notifications').insert({
+      account_id: args.accountId,
+      user_id: args.recipientUserId,
+      type: 'conversation_assigned',
+      conversation_id: args.conversationId,
+      contact_id: args.contactId,
+      actor_user_id: null,
+      title,
+      body,
+    })
+    if (error) {
+      console.warn('[ai auto-reply] handoff notification insert failed:', error)
+    }
+  } catch (notifyErr) {
+    console.warn('[ai auto-reply] handoff notification skipped:', notifyErr)
+  }
 }
 
 /**
