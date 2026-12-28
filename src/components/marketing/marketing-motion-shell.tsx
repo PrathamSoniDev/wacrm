@@ -17,44 +17,51 @@ interface MarketingMotionShellProps {
 const HERO_STEPS: Array<{
   selector: string
   fromTransform: string
+  fromOpacity: number
   delay: number
   duration: number
 }> = [
   {
     selector: '[data-wb-hero-nav]',
-    fromTransform: 'translateY(-14px)',
+    fromTransform: 'translateY(-8px)',
+    fromOpacity: 1,
     delay: 0,
-    duration: 900,
+    duration: 380,
   },
   {
     selector: '[data-wb-hero-badge]',
-    fromTransform: 'translateY(16px)',
-    delay: 250,
-    duration: 1100,
+    fromTransform: 'translateY(8px)',
+    fromOpacity: 1,
+    delay: 0,
+    duration: 420,
   },
   {
     selector: '[data-wb-hero-title]',
-    fromTransform: 'translateY(24px)',
-    delay: 370,
-    duration: 1100,
+    fromTransform: 'translateY(10px)',
+    fromOpacity: 1,
+    delay: 0,
+    duration: 460,
   },
   {
     selector: '[data-wb-hero-sub]',
-    fromTransform: 'translateY(12px)',
-    delay: 620,
-    duration: 900,
+    fromTransform: 'translateY(8px)',
+    fromOpacity: 1,
+    delay: 40,
+    duration: 420,
   },
   {
     selector: '[data-wb-hero-cta]',
-    fromTransform: 'translateY(14px)',
-    delay: 740,
-    duration: 900,
+    fromTransform: 'translateY(10px)',
+    fromOpacity: 1,
+    delay: 80,
+    duration: 420,
   },
   {
     selector: '[data-wb-hero-preview]',
-    fromTransform: 'translateY(40px) scale(0.96)',
-    delay: 880,
-    duration: 1100,
+    fromTransform: 'translateY(16px) scale(0.985)',
+    fromOpacity: 1,
+    delay: 100,
+    duration: 500,
   },
 ]
 
@@ -64,7 +71,8 @@ export function MarketingMotionShell({
 }: MarketingMotionShellProps) {
   const pathname = usePathname()
 
-  // One-shot hero entrance timeline via Web Animations API + 3000ms failsafe
+  // One-shot hero entrance timeline via Web Animations API + 1500ms failsafe.
+  // Starts at opacity: 1 so LCP/FCP text and above-the-fold preview paint immediately.
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) return
@@ -79,7 +87,7 @@ export function MarketingMotionShell({
         touched.push(el)
         const anim = el.animate(
           [
-            { opacity: 0, transform: step.fromTransform },
+            { opacity: step.fromOpacity, transform: step.fromTransform },
             { opacity: 1, transform: 'none' },
           ],
           {
@@ -105,7 +113,7 @@ export function MarketingMotionShell({
         el.style.opacity = '1'
         el.style.transform = ''
       }
-    }, 3000)
+    }, 1500)
 
     return () => {
       window.clearTimeout(failsafe)
