@@ -4,6 +4,7 @@ import {
   authenticatePartnerRequest,
   executePartnerIdempotent,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import {
   issuePartnerOnboardingLink,
   issuePartnerSsoSession,
@@ -118,6 +119,18 @@ export async function POST(request: Request) {
       if (!sso.ok) {
         return { status: 500, body: { error: sso.error } }
       }
+
+      void logPartnerAuditEvent(db, {
+        partnerSource: auth.partnerSource,
+        action: 'partner.merchant.connected',
+        externalMerchantId: merchant.external_merchant_id,
+        accountId: merchant.account_id,
+        method: 'POST',
+        path: '/api/partner/v1/connect',
+        statusCode: created ? 201 : 200,
+        summary: `Connected merchant via ${flow} flow`,
+        metadata: { flow, created, plan: merchant.plan },
+      })
 
       return {
         status: created ? 201 : 200,

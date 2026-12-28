@@ -7,6 +7,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 
 type Params = { params: Promise<{ id: string; docId: string }> }
 
@@ -85,6 +86,17 @@ export async function PATCH(request: Request, { params }: Params) {
   if (!account) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.knowledge.item',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'PATCH',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Modified knowledge document (PATCH)',
+  })
 
   const update: Record<string, string> = {}
   if (title !== undefined) update.title = title
@@ -180,6 +192,17 @@ export async function DELETE(request: Request, { params }: Params) {
   if (!account) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.knowledge.item',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'DELETE',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Modified knowledge document (DELETE)',
+  })
 
   const { data: deleted, error } = await db
     .from('ai_knowledge_documents')

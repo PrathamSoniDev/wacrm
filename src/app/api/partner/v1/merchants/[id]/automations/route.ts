@@ -5,6 +5,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -106,6 +107,17 @@ export async function POST(request: Request, { params }: Params) {
   if (!account) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.automation.created',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'POST',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Managed automation rule (POST)',
+  })
   if (account.partner_status !== 'active') {
     return NextResponse.json({ error: 'Active subscription required.' }, { status: 403 })
   }
@@ -184,6 +196,17 @@ export async function PATCH(request: Request, { params }: Params) {
   if (!account) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.automation.updated',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'PATCH',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Managed automation rule (PATCH)',
+  })
 
   const { data: existing } = await db
     .from('automations')
@@ -281,6 +304,17 @@ export async function DELETE(request: Request, { params }: Params) {
   if (!account) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.automation.deleted',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'DELETE',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Managed automation rule (DELETE)',
+  })
 
   await db.from('automation_steps').delete().eq('automation_id', automationId)
   const { error } = await db

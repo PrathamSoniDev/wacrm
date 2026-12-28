@@ -4,6 +4,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import { issuePartnerSsoSession } from '@/lib/partner/provision-merchant'
 
 /**
@@ -45,6 +46,18 @@ export async function POST(
   if (!sso.ok) {
     return NextResponse.json({ error: sso.error }, { status: 500 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.merchant.sso_created',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'POST',
+    path: `/api/partner/v1/merchants/${id}/sso`,
+    statusCode: 200,
+    summary: `Issued SSO link to ${sso.redirect_path}`,
+    metadata: { redirect_path: sso.redirect_path },
+  })
 
   return NextResponse.json({
     url: sso.url,

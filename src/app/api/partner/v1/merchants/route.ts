@@ -4,6 +4,7 @@ import {
   authenticatePartnerRequest,
   executePartnerIdempotent,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import {
   provisionPartnerMerchant,
   type ProvisionPartnerMerchantInput,
@@ -46,6 +47,21 @@ export async function POST(request: Request) {
       if (!result.ok) {
         return { status: result.status, body: { error: result.error } }
       }
+      void logPartnerAuditEvent(db, {
+        partnerSource: auth.partnerSource,
+        action: result.created
+          ? 'partner.merchant.provisioned'
+          : 'partner.merchant.reused',
+        externalMerchantId: result.merchant.external_merchant_id,
+        accountId: result.merchant.account_id,
+        method: 'POST',
+        path: '/api/partner/v1/merchants',
+        statusCode: result.status,
+        summary: result.created
+          ? `Provisioned workspace (${result.merchant.plan})`
+          : `Reused existing workspace (${result.merchant.plan})`,
+        metadata: { plan: result.merchant.plan, created: result.created },
+      })
       return {
         status: result.status,
         body: {

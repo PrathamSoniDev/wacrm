@@ -141,7 +141,7 @@ export default function SupportPage() {
           </div>
           <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
             {[
-              "Activate your workspace with the WatBot Annual Plan (₹14,999/year) via Razorpay on signup.",
+              "Activate your workspace with either the WatBot Starter Plan (₹499/month) or Pro Plan (₹899/month) via Razorpay after your 7-day free trial.",
               "Connect your WhatsApp Business credentials in Settings → WhatsApp, or message our team on WhatsApp for guided onboarding.",
               "Invite teammates from Settings → Team members using one-time role-scoped links.",
               "Configure monthly business report recipients and timezone in Settings → Monthly reports.",

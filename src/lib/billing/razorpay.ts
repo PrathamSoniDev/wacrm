@@ -1,15 +1,81 @@
 import crypto from "node:crypto";
 
-export const ANNUAL_SUBSCRIPTION = {
-  planCode: "watbot_annual",
-  planName: "WatBot Annual Plan",
-  amountInr: 14999,
-  amountPaise: 1499900,
-  currency: "INR",
-  billingPeriod: "annual",
-  durationDays: 365,
-  formattedPrice: "₹14,999",
-} as const;
+export type SubscriptionPlanKey = "starter" | "pro";
+
+export interface SubscriptionPlanConfig {
+  planKey: SubscriptionPlanKey;
+  planCode: string;
+  planName: string;
+  amountInr: number;
+  amountPaise: number;
+  currency: "INR";
+  billingPeriod: "monthly";
+  durationDays: 30;
+  formattedPrice: string;
+  periodLabel: string;
+}
+
+export const SUBSCRIPTION_PLANS: Record<
+  SubscriptionPlanKey,
+  SubscriptionPlanConfig
+> = {
+  starter: {
+    planKey: "starter",
+    planCode: "watbot_starter_monthly",
+    planName: "WatBot Starter Plan",
+    amountInr: 499,
+    amountPaise: 49900,
+    currency: "INR",
+    billingPeriod: "monthly",
+    durationDays: 30,
+    formattedPrice: "₹499",
+    periodLabel: "/month",
+  },
+  pro: {
+    planKey: "pro",
+    planCode: "watbot_pro_monthly",
+    planName: "WatBot Pro Plan",
+    amountInr: 899,
+    amountPaise: 89900,
+    currency: "INR",
+    billingPeriod: "monthly",
+    durationDays: 30,
+    formattedPrice: "₹899",
+    periodLabel: "/month",
+  },
+};
+
+export const DEFAULT_SUBSCRIPTION_PLAN: SubscriptionPlanConfig =
+  SUBSCRIPTION_PLANS.starter;
+
+export function findSubscriptionPlan(
+  input?: unknown,
+): SubscriptionPlanConfig | null {
+  if (typeof input !== "string") return null;
+  const normalized = input.trim().toLowerCase();
+  if (!normalized) return null;
+  if (
+    normalized === "starter" ||
+    normalized === "watbot_starter_monthly" ||
+    normalized === "watbot_starter"
+  ) {
+    return SUBSCRIPTION_PLANS.starter;
+  }
+  if (
+    normalized === "pro" ||
+    normalized === "watbot_pro_monthly" ||
+    normalized === "watbot_pro"
+  ) {
+    return SUBSCRIPTION_PLANS.pro;
+  }
+  return null;
+}
+
+export function resolveSubscriptionPlan(
+  input?: unknown,
+): SubscriptionPlanConfig {
+  return findSubscriptionPlan(input) ?? DEFAULT_SUBSCRIPTION_PLAN;
+}
 
 const RAZORPAY_API_BASE = "https://api.razorpay.com/v1";
 const SHA256_HEX_RE = /^[a-f0-9]{64}$/i;
@@ -91,6 +157,7 @@ async function parseRazorpayJson<T>(res: Response): Promise<T> {
 
 export async function createRazorpayOrder(params: {
   receipt: string;
+  amountPaise?: number;
   notes?: Record<string, string>;
   config?: RazorpayConfig;
 }): Promise<RazorpayOrderResponse> {
@@ -98,6 +165,8 @@ export async function createRazorpayOrder(params: {
   if (!isRazorpayConfigured(config)) {
     throw new Error("Razorpay API credentials are not configured");
   }
+  const amountPaise =
+    params.amountPaise ?? DEFAULT_SUBSCRIPTION_PLAN.amountPaise;
 
   const res = await fetch(`${RAZORPAY_API_BASE}/orders`, {
     method: "POST",
@@ -106,8 +175,8 @@ export async function createRazorpayOrder(params: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      amount: ANNUAL_SUBSCRIPTION.amountPaise,
-      currency: ANNUAL_SUBSCRIPTION.currency,
+      amount: amountPaise,
+      currency: DEFAULT_SUBSCRIPTION_PLAN.currency,
       receipt: params.receipt.slice(0, 40),
       payment_capture: 1,
       notes: params.notes ?? {},
@@ -140,7 +209,7 @@ export async function fetchRazorpayPayment(
 
 export async function captureRazorpayPayment(
   paymentId: string,
-  amountPaise: number = ANNUAL_SUBSCRIPTION.amountPaise,
+  amountPaise: number = DEFAULT_SUBSCRIPTION_PLAN.amountPaise,
   config: RazorpayConfig = getRazorpayConfig(),
 ): Promise<RazorpayPaymentResponse> {
   if (!SAFE_RAZORPAY_ID_RE.test(paymentId)) {
@@ -160,7 +229,7 @@ export async function captureRazorpayPayment(
       },
       body: JSON.stringify({
         amount: amountPaise,
-        currency: ANNUAL_SUBSCRIPTION.currency,
+        currency: DEFAULT_SUBSCRIPTION_PLAN.currency,
       }),
     },
   );
@@ -217,6 +286,22 @@ export function verifyWebhookSignature(params: {
     .update(params.rawBody)
     .digest();
   return timingSafeHexEquals(expected, params.signature);
+}
+
+/**
+ * Computes the 1-month subscription window (`startsAt`, `endsAt`) as ISO strings.
+ */
+export function computeMonthlyPeriod(fromDate: Date = new Date()): {
+  startsAt: string;
+  endsAt: string;
+} {
+  const start = new Date(fromDate.getTime());
+  const end = new Date(fromDate.getTime());
+  end.setUTCMonth(end.getUTCMonth() + 1);
+  return {
+    startsAt: start.toISOString(),
+    endsAt: end.toISOString(),
+  };
 }
 
 /**

@@ -177,7 +177,6 @@ export default async function HomePage() {
   const t = await getTranslations("Marketing");
   const featureItems = (t.raw("features.items") as TranslatedFeature[]) ?? [];
   const aiBullets = (t.raw("ai.bullets") as string[]) ?? [];
-  const pricingFeatures = (t.raw("pricing.features") as string[]) ?? [];
 
   const jsonLd = buildHomeSchemaGraph();
 
@@ -200,7 +199,7 @@ export default async function HomePage() {
             <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
               <div className="mx-auto max-w-3xl text-center">
                 <div data-wb-hero-badge className="mb-5 flex justify-center">
-                  <BrandLogo size="lg" variant="full" />
+                  <BrandLogo size="lg" variant="full" priority />
                 </div>
                 <div
                   data-wb-hero-badge
@@ -582,7 +581,7 @@ export default async function HomePage() {
             data-wb-section
             className="scroll-mt-20 border-t border-border/50 py-16 sm:py-24"
           >
-            <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
               <div className="wb-reveal mx-auto max-w-2xl text-center">
                 <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                   {t("pricing.eyebrow")}
@@ -595,56 +594,127 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <div className="wb-glass-card wb-reveal mx-auto mt-10 max-w-xl rounded-2xl border p-8">
-                <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-border pb-6">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                        {t("pricing.badge")}
-                      </span>
-                      <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <div className="mt-10 grid gap-6 md:grid-cols-2">
+                {/* Starter Plan — ₹499/month */}
+                <div className="wb-glass-card wb-reveal flex flex-col rounded-2xl border p-7">
+                  <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-border pb-5">
+                    <div>
+                      <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                         {t("pricing.trialPill")}
                       </span>
+                      <h3 className="mt-2 text-xl font-bold text-foreground">
+                        Starter Plan
+                      </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Essential WhatsApp CRM for growing teams
+                      </p>
                     </div>
-                    <h3 className="mt-2 text-xl font-bold text-foreground">
-                      {t("pricing.planTitle")}
-                    </h3>
+                    <div className="text-right">
+                      <div className="text-3xl font-bold tracking-tight text-foreground">
+                        ₹499
+                      </div>
+                      <div className="text-xs font-medium text-muted-foreground">
+                        /month
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-3xl font-bold tracking-tight text-foreground">
-                      {t("pricing.price")}
-                    </div>
-                    <div className="text-xs font-medium text-muted-foreground">
-                      {t("pricing.period")}
-                    </div>
+
+                  <ul className="mt-6 flex-1 space-y-3 text-sm">
+                    {[
+                      "Official WhatsApp Cloud API & Shared Inbox",
+                      "Contacts & Lead CRM with Tags & Notes",
+                      "Sales Pipelines & Deal Tracking",
+                      "Approved Template Broadcasts & Quick Replies",
+                      "Monthly Automated Email Reports",
+                    ].map((feature) => (
+                      <li key={feature} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                        <span className="text-foreground">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-8 flex flex-col gap-2">
+                    <Link
+                      href={isAuthenticated ? "/dashboard" : "/signup?plan=starter"}
+                      className={cn(
+                        buttonVariants({ variant: "outline", size: "lg" }),
+                        "h-11 w-full px-6 text-sm font-semibold",
+                      )}
+                    >
+                      {isAuthenticated
+                        ? t("pricing.ctaDashboard")
+                        : "Start 7-Day Free Trial — Starter"}
+                      <ArrowRight className="size-4" />
+                    </Link>
+                    <span className="text-center text-xs text-muted-foreground">
+                      Billed monthly via Razorpay · Cancel anytime
+                    </span>
                   </div>
                 </div>
 
-                <ul className="mt-6 grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
-                  {pricingFeatures.map((feature) => (
-                    <li key={feature} className="flex items-center gap-2">
-                      <CheckCircle2 className="size-4 shrink-0 text-primary" />
-                      <span className="text-foreground">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
+                {/* Pro Plan — ₹899/month */}
+                <div className="wb-glass-card wb-reveal relative flex flex-col rounded-2xl border-2 border-primary/60 p-7 shadow-lg">
+                  <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-border pb-5">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
+                          Most Popular
+                        </span>
+                        <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                          {t("pricing.trialPill")}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 text-xl font-bold text-foreground">
+                        Pro Plan
+                      </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Full AI automation, flows, API &amp; website widget
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-3xl font-bold tracking-tight text-foreground">
+                        ₹899
+                      </div>
+                      <div className="text-xs font-medium text-muted-foreground">
+                        /month
+                      </div>
+                    </div>
+                  </div>
 
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <Link
-                    href={isAuthenticated ? "/dashboard" : "/signup"}
-                    className={cn(
-                      buttonVariants({ variant: "default", size: "lg" }),
-                      "h-11 px-6 text-sm font-semibold",
-                    )}
-                  >
-                    {isAuthenticated
-                      ? t("pricing.ctaDashboard")
-                      : t("pricing.ctaTrial")}
-                    <ArrowRight className="size-4" />
-                  </Link>
-                  <span className="text-xs text-muted-foreground">
-                    {t("pricing.note")}
-                  </span>
+                  <ul className="mt-6 flex-1 space-y-3 text-sm">
+                    {[
+                      "Everything in Starter Plan",
+                      "AI Reply Drafts & Bounded Auto-Replies (Knowledge Base RAG)",
+                      "Visual Interactive Flow Builder & Multi-Step Automations",
+                      "Embeddable Branded Website Chat & AI Widget",
+                      "Scoped REST API, Signed Webhooks & Team Roles",
+                      "Priority WhatsApp Support",
+                    ].map((feature) => (
+                      <li key={feature} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                        <span className="text-foreground">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-8 flex flex-col gap-2">
+                    <Link
+                      href={isAuthenticated ? "/dashboard" : "/signup?plan=pro"}
+                      className={cn(
+                        buttonVariants({ variant: "default", size: "lg" }),
+                        "h-11 w-full px-6 text-sm font-semibold",
+                      )}
+                    >
+                      {isAuthenticated
+                        ? t("pricing.ctaDashboard")
+                        : "Start 7-Day Free Trial — Pro"}
+                      <ArrowRight className="size-4" />
+                    </Link>
+                    <span className="text-center text-xs text-muted-foreground">
+                      Billed monthly via Razorpay · Cancel anytime
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>

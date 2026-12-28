@@ -4,6 +4,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import { CONTACT_SELECT, serializeContact } from '@/lib/api/v1/contacts'
 
 function csvEscape(value: unknown): string {
@@ -82,6 +83,17 @@ export async function GET(
       /[^a-zA-Z0-9_-]/g,
       '_',
     )
+    void logPartnerAuditEvent(db, {
+      partnerSource: auth.partnerSource,
+      action: 'partner.data.exported',
+      externalMerchantId: account.external_merchant_id,
+      accountId: account.id,
+      method: 'GET',
+      path: `/api/partner/v1/merchants/${id}/export`,
+      statusCode: 200,
+      summary: `Exported ${contacts.length} contacts (CSV)`,
+      metadata: { format: 'csv', contacts_count: contacts.length },
+    })
     return new NextResponse(csv, {
       status: 200,
       headers: {
@@ -90,6 +102,18 @@ export async function GET(
       },
     })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.data.exported',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'GET',
+    path: `/api/partner/v1/merchants/${id}/export`,
+    statusCode: 200,
+    summary: `Exported ${contacts.length} contacts (JSON)`,
+    metadata: { format: 'json', contacts_count: contacts.length },
+  })
 
   return NextResponse.json({
     account_id: account.id,

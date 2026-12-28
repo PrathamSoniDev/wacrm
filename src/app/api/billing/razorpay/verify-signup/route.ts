@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/flows/admin-client";
 import {
-  ANNUAL_SUBSCRIPTION,
+  SUBSCRIPTION_PLANS,
   captureRazorpayPayment,
-  computeAnnualPeriod,
+  computeMonthlyPeriod,
   fetchRazorpayPayment,
+  findSubscriptionPlan,
   getRazorpayConfig,
   isRazorpayConfigured,
   verifyCheckoutSignature,
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
     const { data: orderRow, error: orderErr } = await admin
       .from("subscription_orders")
       .select(
-        "id, email, full_name, workspace_name, amount_paise, currency, status, account_id, user_id, period_end",
+        "id, email, full_name, workspace_name, plan_code, billing_period, amount_paise, currency, status, account_id, user_id, period_end",
       )
       .eq("razorpay_order_id", orderId)
       .maybeSingle();
@@ -129,6 +130,15 @@ export async function POST(request: Request) {
     }
 
     // Double-check live payment state directly with Razorpay REST API.
+    const plan =
+      findSubscriptionPlan(
+        (orderRow as { plan_code?: string | null }).plan_code,
+      ) ??
+      ((orderRow as { amount_paise?: number | null }).amount_paise ===
+      SUBSCRIPTION_PLANS.pro.amountPaise
+        ? SUBSCRIPTION_PLANS.pro
+        : SUBSCRIPTION_PLANS.starter);
+
     let payment = await fetchRazorpayPayment(paymentId, config);
     if (payment.order_id && payment.order_id !== orderId) {
       return NextResponse.json(
@@ -137,11 +147,13 @@ export async function POST(request: Request) {
       );
     }
     if (
-      payment.amount !== ANNUAL_SUBSCRIPTION.amountPaise ||
-      payment.currency !== ANNUAL_SUBSCRIPTION.currency
+      payment.amount !== plan.amountPaise ||
+      payment.currency !== plan.currency
     ) {
       return NextResponse.json(
-        { error: "Paid amount or currency does not match ₹14,999 INR." },
+        {
+          error: `Paid amount or currency does not match ${plan.formattedPrice} INR.`,
+        },
         { status: 400 },
       );
     }
@@ -149,7 +161,7 @@ export async function POST(request: Request) {
     if (payment.status === "authorized") {
       payment = await captureRazorpayPayment(
         paymentId,
-        ANNUAL_SUBSCRIPTION.amountPaise,
+        plan.amountPaise,
         config,
       );
     }
@@ -175,7 +187,7 @@ export async function POST(request: Request) {
     }
 
     const now = new Date();
-    const { startsAt, endsAt } = computeAnnualPeriod(now);
+    const { startsAt, endsAt } = computeMonthlyPeriod(now);
 
     await admin
       .from("subscription_orders")
@@ -261,10 +273,10 @@ export async function POST(request: Request) {
       .update({
         name: resolvedWorkspaceName,
         status: "active",
-        subscription_plan: ANNUAL_SUBSCRIPTION.billingPeriod,
+        subscription_plan: plan.planKey,
         subscription_status: "active",
-        subscription_amount_inr: ANNUAL_SUBSCRIPTION.amountInr,
-        subscription_currency: ANNUAL_SUBSCRIPTION.currency,
+        subscription_amount_inr: plan.amountInr,
+        subscription_currency: plan.currency,
         subscription_starts_at: startsAt,
         subscription_ends_at: endsAt,
         razorpay_order_id: orderId,
@@ -295,14 +307,15 @@ export async function POST(request: Request) {
       await admin.from("platform_activity_logs").insert({
         admin_user_id: userId,
         admin_email: email,
-        action: "subscription.annual_paid",
+        action: `subscription.${plan.planKey}_monthly_paid`,
         target_type: "account",
         target_id: accountId,
         metadata: {
-          plan_code: ANNUAL_SUBSCRIPTION.planCode,
-          billing_period: ANNUAL_SUBSCRIPTION.billingPeriod,
-          amount_inr: ANNUAL_SUBSCRIPTION.amountInr,
-          currency: ANNUAL_SUBSCRIPTION.currency,
+          plan_key: plan.planKey,
+          plan_code: plan.planCode,
+          billing_period: plan.billingPeriod,
+          amount_inr: plan.amountInr,
+          currency: plan.currency,
           razorpay_order_id: orderId,
           razorpay_payment_id: paymentId,
           period_start: startsAt,
@@ -316,6 +329,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       accountId,
+      planKey: plan.planKey,
       subscriptionEndsAt: endsAt,
     });
   } catch (err) {

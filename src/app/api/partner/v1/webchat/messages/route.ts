@@ -26,6 +26,7 @@ import {
   resolveCatalogConfig,
 } from '@/lib/partner/ballx-catalog-api'
 import { emitPartnerWebhook } from '@/lib/partner/webhooks'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 
 const MAX_MESSAGE_LENGTH = 2000
 const MAX_SESSION_ID_LENGTH = 128
@@ -437,6 +438,23 @@ export async function POST(request: Request) {
     : 'I can connect you with our support team so they can help you directly with this request.'
 
   const finalReply = handoff || !text ? fallbackReply : text
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.webchat.message_replied',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'POST',
+    path: '/api/partner/v1/webchat/messages',
+    statusCode: 200,
+    summary: `Replied on ${channel}${handoff ? ' (handoff)' : ''}`,
+    metadata: {
+      channel,
+      session_id: sessionId,
+      handoff: Boolean(handoff || !text),
+      total_tokens: usage?.totalTokens ?? 0,
+    },
+  })
 
   return NextResponse.json({
     reply: finalReply,

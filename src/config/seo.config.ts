@@ -93,7 +93,7 @@ export const HOME_FAQS = [
   {
     question: 'How does WatBot pricing and subscription work?',
     answer:
-      'Every new workspace starts with a 7-day free trial with full platform access. After 7 days, continue on the Annual Plan at ₹14,999/year (INR) billed once per year via Razorpay, giving your business full access to the shared inbox, pipelines, broadcasts, workflows, AI replies, embeddable website chat widget, and monthly reports.',
+      'Every new workspace starts with a 7-day free trial with full platform access. After 7 days, choose between two simple monthly plans via Razorpay: Starter Plan at ₹499/month (INR) for official WhatsApp Cloud API inbox, CRM, pipelines, broadcasts, and monthly reports, or Pro Plan at ₹899/month (INR) adding AI drafts & auto-replies, Knowledge Base RAG, visual flow builder, automations, embeddable website widget, REST API, and signed webhooks.',
   },
   {
     question: 'Can multiple team members manage conversations?',

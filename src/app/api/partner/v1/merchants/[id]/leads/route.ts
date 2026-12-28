@@ -4,6 +4,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import {
   CONTACT_SELECT,
   ContactError,
@@ -221,6 +222,17 @@ export async function POST(
   if (!account) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.lead.created',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'POST',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Created CRM lead (POST)',
+  })
 
   const auditUserId = await resolveAuditUserId(db, account.id)
 

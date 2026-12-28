@@ -21,7 +21,9 @@ WatBot centralizes business WhatsApp customer communication into one multi-tenan
 
 ## Pricing
 
-- **Annual Workspace Plan**: ₹14,999/year (INR) via Razorpay, unlocking full platform access across inbox, CRM, pipelines, broadcasts, workflows, AI replies, and monthly reporting.
+- **Starter Plan**: ₹499/month (INR) via Razorpay — Official WhatsApp Cloud API shared inbox, Contacts & Lead CRM, Sales Pipelines, Approved Template Broadcasts, Quick Replies, and Monthly Automated Email Reports.
+- **Pro Plan**: ₹899/month (INR) via Razorpay — Everything in Starter plus AI Reply Drafts & Bounded Auto-Replies (Knowledge Base RAG), Visual Flow Builder, Multi-Step Automations, Embeddable Website Chat & AI Widget, Scoped REST API, Signed Webhooks, and Priority WhatsApp Support.
+- Every new workspace includes a **7-day free trial** with zero upfront payment.
 
 ## Key Public Pages
 

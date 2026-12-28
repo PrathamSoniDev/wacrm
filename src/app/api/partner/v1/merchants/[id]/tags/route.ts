@@ -5,6 +5,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -57,6 +58,17 @@ export async function POST(request: Request, { params }: Params) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
 
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.tag.created',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'POST',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Managed contact tag (POST)',
+  })
+
   const auditUserId = await resolveAuditUserId(db, account.id)
   const { data, error } = await db
     .from('tags')
@@ -99,6 +111,17 @@ export async function DELETE(request: Request, { params }: Params) {
   if (!account) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.tag.deleted',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'DELETE',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Managed contact tag (DELETE)',
+  })
 
   const { error } = await db
     .from('tags')

@@ -8,6 +8,7 @@ import {
   executePartnerIdempotent,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -74,6 +75,17 @@ export async function POST(request: Request, { params }: Params) {
   if (!account) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.knowledge.created',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'POST',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Managed knowledge base (POST)',
+  })
 
   const idempotencyKey = request.headers.get('idempotency-key')
   return executePartnerIdempotent(

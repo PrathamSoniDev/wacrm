@@ -3,17 +3,23 @@ import { NextResponse } from "next/server";
 import { getCurrentAccount, toErrorResponse } from "@/lib/auth/account";
 import { supabaseAdmin } from "@/lib/flows/admin-client";
 import {
-  ANNUAL_SUBSCRIPTION,
+  DEFAULT_SUBSCRIPTION_PLAN,
   createRazorpayOrder,
+  findSubscriptionPlan,
   getRazorpayConfig,
   isRazorpayConfigured,
 } from "@/lib/billing/razorpay";
 
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const ctx = await getCurrentAccount({ allowExpired: true });
+
+    const body = (await request.json().catch(() => ({}))) as {
+      plan?: unknown;
+    };
+    const rawPlan = typeof body?.plan === "string" ? body.plan.trim() : "";
 
     const config = getRazorpayConfig();
     if (!isRazorpayConfigured(config)) {
@@ -27,11 +33,35 @@ export async function POST() {
     }
 
     const admin = supabaseAdmin();
-    const { data: profile } = await admin
-      .from("profiles")
-      .select("full_name, email")
-      .eq("user_id", ctx.userId)
-      .maybeSingle();
+    const [{ data: profile }, { data: accountRow }] = await Promise.all([
+      admin
+        .from("profiles")
+        .select("full_name, email")
+        .eq("user_id", ctx.userId)
+        .maybeSingle(),
+      admin
+        .from("accounts")
+        .select("subscription_plan")
+        .eq("id", ctx.accountId)
+        .maybeSingle(),
+    ]);
+
+    const selectedPlan = rawPlan
+      ? findSubscriptionPlan(rawPlan)
+      : (findSubscriptionPlan(
+          (accountRow as { subscription_plan?: string | null } | null)
+            ?.subscription_plan,
+        ) ?? DEFAULT_SUBSCRIPTION_PLAN);
+
+    if (!selectedPlan) {
+      return NextResponse.json(
+        {
+          error:
+            "Invalid subscription plan. Choose Starter (₹499/mo) or Pro (₹899/mo).",
+        },
+        { status: 400 },
+      );
+    }
 
     const fullName =
       (profile?.full_name as string | null)?.trim() || ctx.account.name || "WatBot User";
@@ -43,9 +73,11 @@ export async function POST() {
 
     const order = await createRazorpayOrder({
       receipt,
+      amountPaise: selectedPlan.amountPaise,
       notes: {
-        plan_code: ANNUAL_SUBSCRIPTION.planCode,
-        billing_period: ANNUAL_SUBSCRIPTION.billingPeriod,
+        plan_key: selectedPlan.planKey,
+        plan_code: selectedPlan.planCode,
+        billing_period: selectedPlan.billingPeriod,
         flow: "renewal",
         account_id: ctx.accountId,
         user_id: ctx.userId,
@@ -59,10 +91,10 @@ export async function POST() {
       email: email || `${ctx.userId}@watbot.local`,
       full_name: fullName,
       workspace_name: ctx.account.name,
-      plan_code: ANNUAL_SUBSCRIPTION.planCode,
-      billing_period: ANNUAL_SUBSCRIPTION.billingPeriod,
-      amount_paise: ANNUAL_SUBSCRIPTION.amountPaise,
-      currency: ANNUAL_SUBSCRIPTION.currency,
+      plan_code: selectedPlan.planCode,
+      billing_period: selectedPlan.billingPeriod,
+      amount_paise: selectedPlan.amountPaise,
+      currency: selectedPlan.currency,
       status: "created",
       account_id: ctx.accountId,
       user_id: ctx.userId,
@@ -81,13 +113,15 @@ export async function POST() {
 
     return NextResponse.json({
       orderId: order.id,
-      amount: ANNUAL_SUBSCRIPTION.amountPaise,
-      amountInr: ANNUAL_SUBSCRIPTION.amountInr,
-      currency: ANNUAL_SUBSCRIPTION.currency,
+      amount: selectedPlan.amountPaise,
+      amountInr: selectedPlan.amountInr,
+      currency: selectedPlan.currency,
       keyId: config.keyId,
-      planName: ANNUAL_SUBSCRIPTION.planName,
-      billingPeriod: ANNUAL_SUBSCRIPTION.billingPeriod,
-      formattedPrice: ANNUAL_SUBSCRIPTION.formattedPrice,
+      planKey: selectedPlan.planKey,
+      planCode: selectedPlan.planCode,
+      planName: selectedPlan.planName,
+      billingPeriod: selectedPlan.billingPeriod,
+      formattedPrice: selectedPlan.formattedPrice,
       email,
       fullName,
     });

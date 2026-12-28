@@ -4,6 +4,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import { issuePartnerOnboardingLink } from '@/lib/partner/provision-merchant'
 
 /**
@@ -48,6 +49,18 @@ export async function POST(
   if (!link.ok) {
     return NextResponse.json({ error: link.error }, { status: 500 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.whatsapp.embedded_signup_started',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'POST',
+    path: `/api/partner/v1/merchants/${id}/embedded-signup`,
+    statusCode: 200,
+    summary: 'Generated Meta Embedded Signup onboarding link',
+    metadata: { coexistence_default: link.coexistence_default },
+  })
 
   return NextResponse.json({
     url: link.url,

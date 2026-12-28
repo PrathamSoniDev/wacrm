@@ -6,6 +6,7 @@ interface BrandLogoProps {
   size?: "sm" | "md" | "lg";
   variant?: "compact" | "full";
   showSubtitle?: boolean;
+  priority?: boolean;
   className?: string;
   textClassName?: string;
 }
@@ -32,9 +33,14 @@ const COMPACT_SIZE = {
 } as const;
 
 const FULL_SIZE = {
-  sm: { width: 124, height: 44, className: "h-10 w-auto" },
-  md: { width: 169, height: 60, className: "h-14 w-auto" },
-  lg: { width: 225, height: 80, className: "h-18 w-auto" },
+  sm: { width: 124, height: 44, sizes: "124px", className: "h-10 w-auto" },
+  md: { width: 169, height: 60, sizes: "169px", className: "h-14 w-auto" },
+  lg: {
+    width: 225,
+    height: 80,
+    sizes: "(max-width: 640px) 180px, 225px",
+    className: "h-18 w-auto",
+  },
 } as const;
 
 /**
@@ -49,6 +55,7 @@ export function BrandLogo({
   size = "md",
   variant = "compact",
   showSubtitle = false,
+  priority = false,
   className,
   textClassName,
 }: BrandLogoProps) {
@@ -66,7 +73,9 @@ export function BrandLogo({
           alt={`${BRAND.fullName} — ${BRAND.tagline}`}
           width={f.width}
           height={f.height}
-          priority
+          sizes={f.sizes}
+          quality={75}
+          priority={priority}
           className={cn("object-contain", f.className)}
         />
       </div>

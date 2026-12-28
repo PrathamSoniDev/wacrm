@@ -107,12 +107,12 @@ export function DashboardPreview() {
                 inbox with 5 agents?
               </div>
               <div className="ml-auto max-w-[88%] rounded-xl rounded-tr-sm bg-primary px-3 py-2 text-primary-foreground">
-                <div className="mb-1 flex items-center gap-1 text-[10px] font-semibold opacity-90">
+                <div className="mb-1 flex items-center gap-1 text-[10px] font-semibold">
                   <Sparkles className="size-3" />
                   AI Draft · Grounded in Knowledge Base
                 </div>
                 <AiDraftTypewriter text="Yes! WatBot supports shared team workspaces with role-based access (Owner, Admin, Agent, Viewer) and official WhatsApp Business API routing." />
-                <div className="mt-1 flex items-center justify-end gap-1 text-[10px] opacity-80">
+                <div className="mt-1 flex items-center justify-end gap-1 text-[10px]">
                   <span>09:42</span>
                   <CheckCheck className="size-3" />
                 </div>

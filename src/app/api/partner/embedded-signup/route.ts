@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import { hashPartnerToken } from '@/lib/partner/auth'
 import {
   completeEmbeddedSignupForAccount,
@@ -175,6 +176,17 @@ export async function POST(request: Request) {
         .from('partner_onboarding_tokens')
         .update({ consumed_at: new Date().toISOString() })
         .eq('id', check.row.id)
+
+      void logPartnerAuditEvent(db, {
+        partnerSource: 'ballx',
+        action: 'partner.whatsapp.embedded_signup_completed',
+        accountId: check.row.account_id,
+        method: 'POST',
+        path: '/api/partner/embedded-signup',
+        statusCode: 200,
+        summary: 'Completed Meta Embedded Signup connection',
+        metadata: { coexistence },
+      })
     }
 
     return NextResponse.json({

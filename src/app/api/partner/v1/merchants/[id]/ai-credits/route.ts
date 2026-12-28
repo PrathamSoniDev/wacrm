@@ -4,6 +4,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 
 /**
  * POST /api/partner/v1/merchants/[id]/ai-credits
@@ -111,6 +112,18 @@ export async function POST(
       { status: 500 },
     )
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.ai_credits.granted',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'POST',
+    path: `/api/partner/v1/merchants/${id}/ai-credits`,
+    statusCode: 201,
+    summary: `Granted ${credits} AI credits (order ${orderId})`,
+    metadata: { order_id: orderId, credits_added: credits, pack_type: packType, ai_extra_credits: nextExtra },
+  })
 
   return NextResponse.json(
     {

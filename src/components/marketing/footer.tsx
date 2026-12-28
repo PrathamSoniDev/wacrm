@@ -153,7 +153,7 @@ export async function MarketingFooter() {
               rel="noopener noreferrer"
               className="font-medium text-foreground hover:underline"
             >
-              {BRAND.website}
+              {BRAND.companyName}
             </a>
           </p>
         </div>

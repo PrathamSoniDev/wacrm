@@ -2,8 +2,9 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/flows/admin-client";
 import {
-  ANNUAL_SUBSCRIPTION,
+  DEFAULT_SUBSCRIPTION_PLAN,
   createRazorpayOrder,
+  findSubscriptionPlan,
   getRazorpayConfig,
   isRazorpayConfigured,
 } from "@/lib/billing/razorpay";
@@ -18,15 +19,32 @@ export async function POST(request: Request) {
       fullName?: unknown;
       email?: unknown;
       workspaceName?: unknown;
+      plan?: unknown;
     };
     try {
       body = (await request.json()) as {
         fullName?: unknown;
         email?: unknown;
         workspaceName?: unknown;
+        plan?: unknown;
       };
     } catch {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
+
+    const rawPlan =
+      typeof body.plan === "string" ? body.plan.trim() : "";
+    const selectedPlan = rawPlan
+      ? findSubscriptionPlan(rawPlan)
+      : DEFAULT_SUBSCRIPTION_PLAN;
+    if (!selectedPlan) {
+      return NextResponse.json(
+        {
+          error:
+            "Invalid subscription plan. Choose Starter (₹499/mo) or Pro (₹899/mo).",
+        },
+        { status: 400 },
+      );
     }
 
     const fullName =
@@ -94,9 +112,11 @@ export async function POST(request: Request) {
 
     const order = await createRazorpayOrder({
       receipt,
+      amountPaise: selectedPlan.amountPaise,
       notes: {
-        plan_code: ANNUAL_SUBSCRIPTION.planCode,
-        billing_period: ANNUAL_SUBSCRIPTION.billingPeriod,
+        plan_key: selectedPlan.planKey,
+        plan_code: selectedPlan.planCode,
+        billing_period: selectedPlan.billingPeriod,
         email,
         full_name: fullName.slice(0, 100),
         ...(workspaceName ? { workspace_name: workspaceName.slice(0, 100) } : {}),
@@ -109,10 +129,10 @@ export async function POST(request: Request) {
       email,
       full_name: fullName,
       workspace_name: workspaceName || null,
-      plan_code: ANNUAL_SUBSCRIPTION.planCode,
-      billing_period: ANNUAL_SUBSCRIPTION.billingPeriod,
-      amount_paise: ANNUAL_SUBSCRIPTION.amountPaise,
-      currency: ANNUAL_SUBSCRIPTION.currency,
+      plan_code: selectedPlan.planCode,
+      billing_period: selectedPlan.billingPeriod,
+      amount_paise: selectedPlan.amountPaise,
+      currency: selectedPlan.currency,
       status: "created",
     });
 
@@ -132,13 +152,15 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       orderId: order.id,
-      amount: ANNUAL_SUBSCRIPTION.amountPaise,
-      amountInr: ANNUAL_SUBSCRIPTION.amountInr,
-      currency: ANNUAL_SUBSCRIPTION.currency,
+      amount: selectedPlan.amountPaise,
+      amountInr: selectedPlan.amountInr,
+      currency: selectedPlan.currency,
       keyId: config.keyId,
-      planName: ANNUAL_SUBSCRIPTION.planName,
-      billingPeriod: ANNUAL_SUBSCRIPTION.billingPeriod,
-      formattedPrice: ANNUAL_SUBSCRIPTION.formattedPrice,
+      planKey: selectedPlan.planKey,
+      planCode: selectedPlan.planCode,
+      planName: selectedPlan.planName,
+      billingPeriod: selectedPlan.billingPeriod,
+      formattedPrice: selectedPlan.formattedPrice,
     });
   } catch (err) {
     console.error("[POST /api/billing/razorpay/create-order] error:", err);

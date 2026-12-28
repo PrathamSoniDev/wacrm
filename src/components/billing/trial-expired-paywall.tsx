@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CheckCircle2, Lock, LogOut, MessageCircle, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/hooks/use-auth";
@@ -8,12 +9,34 @@ import { Button } from "@/components/ui/button";
 import { RazorpayRenewalButton } from "@/components/billing/razorpay-renewal-button";
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { getWhatsAppSupportUrl } from "@/lib/brand";
+import {
+  SUBSCRIPTION_PLANS,
+  type SubscriptionPlanKey,
+} from "@/lib/billing/razorpay";
+import { cn } from "@/lib/utils";
+
+const PLAN_FEATURES: Record<SubscriptionPlanKey, string[]> = {
+  starter: [
+    "Official WhatsApp Cloud API & Shared Inbox",
+    "Contacts & Lead CRM with Tags & Notes",
+    "Sales Pipelines & Deal Tracking",
+    "Approved Template Broadcasts & Monthly Reports",
+  ],
+  pro: [
+    "Everything in Starter Plan",
+    "AI Reply Drafts & Bounded Auto-Replies (Knowledge Base RAG)",
+    "Visual Flow Builder & Multi-Step Automations",
+    "Embeddable Website Widget, REST API & Signed Webhooks",
+  ],
+};
 
 export function TrialExpiredPaywall() {
   const { subscriptionAccess, refreshProfile, signOut, account, profile } =
     useAuth();
   const t = useTranslations("Trial");
-  const features = (t.raw("planFeatures") as string[]) ?? [];
+  const [selectedPlan, setSelectedPlan] =
+    useState<SubscriptionPlanKey>("starter");
+  const activePlan = SUBSCRIPTION_PLANS[selectedPlan];
   const isTrialExpired = subscriptionAccess.status === "trial_expired";
 
   return (
@@ -35,7 +58,7 @@ export function TrialExpiredPaywall() {
         </div>
       </header>
 
-      <main className="mx-auto my-auto flex w-full max-w-xl flex-col items-center py-10">
+      <main className="mx-auto my-auto flex w-full max-w-2xl flex-col items-center py-10">
         <div className="w-full rounded-2xl border border-emerald-500/25 bg-card/95 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
           <div className="flex flex-col items-center text-center">
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/15 text-amber-500">
@@ -64,40 +87,64 @@ export function TrialExpiredPaywall() {
             ) : null}
           </div>
 
-          <div className="mt-6 rounded-xl border border-primary/25 bg-primary/5 p-5">
-            <div className="flex items-baseline justify-between gap-4 border-b border-border/80 pb-4">
-              <div>
-                <p className="text-sm font-bold text-foreground">
-                  {t("planName")}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Full CRM, AI &amp; Website Widget
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-2xl font-bold text-foreground">
-                  {t("planPrice")}
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  {t("planPeriod")}
-                </p>
-              </div>
-            </div>
-
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {features.map((feat) => (
-                <li key={feat} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
-                  <span className="text-foreground">{feat}</span>
-                </li>
-              ))}
-            </ul>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            {(["starter", "pro"] as const).map((key) => {
+              const plan = SUBSCRIPTION_PLANS[key];
+              const isSelected = selectedPlan === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setSelectedPlan(key)}
+                  className={cn(
+                    "flex flex-col rounded-xl border p-4 text-left transition-colors",
+                    isSelected
+                      ? "border-primary bg-primary/10 ring-1 ring-primary/30"
+                      : "border-border bg-muted/30 hover:border-primary/40",
+                  )}
+                >
+                  <div className="flex w-full items-start justify-between gap-2 border-b border-border/70 pb-3">
+                    <div>
+                      <p className="text-sm font-bold text-foreground">
+                        {plan.planName}
+                      </p>
+                      {key === "pro" ? (
+                        <span className="mt-1 inline-flex rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                          Most Popular
+                        </span>
+                      ) : (
+                        <span className="mt-1 inline-flex text-[11px] text-muted-foreground">
+                          Essential CRM
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xl font-bold text-foreground">
+                        {plan.formattedPrice}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {plan.periodLabel}
+                      </p>
+                    </div>
+                  </div>
+                  <ul className="mt-3 space-y-2 text-xs">
+                    {PLAN_FEATURES[key].map((feat) => (
+                      <li key={feat} className="flex items-start gap-2">
+                        <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                        <span className="text-foreground">{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </button>
+              );
+            })}
           </div>
 
           <div className="mt-6 flex flex-col gap-3">
             <RazorpayRenewalButton
+              planKey={selectedPlan}
               size="lg"
-              label={t("renewButton")}
+              label={`Subscribe to ${activePlan.planName} — ${activePlan.formattedPrice}/mo`}
               className="h-12 w-full text-sm"
               onSuccess={refreshProfile}
             />

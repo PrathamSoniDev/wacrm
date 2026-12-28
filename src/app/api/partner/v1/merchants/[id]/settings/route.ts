@@ -4,6 +4,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -126,6 +127,20 @@ export async function PATCH(request: Request, { params }: Params) {
       .update({ mirror_inbound_media: body.mirror_inbound_media })
       .eq('account_id', account.id)
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.settings.updated',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'PATCH',
+    path: `/api/partner/v1/merchants/${id}/settings`,
+    statusCode: 200,
+    summary: 'Updated workspace settings',
+    metadata: {
+      updated_fields: Object.keys(body),
+    },
+  })
 
   return NextResponse.json({ ok: true })
 }

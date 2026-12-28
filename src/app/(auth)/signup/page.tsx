@@ -28,6 +28,10 @@ import {
 } from "lucide-react";
 import { AuthSplitShell } from "@/components/auth/auth-split-shell";
 import { BRAND } from "@/lib/brand";
+import {
+  SUBSCRIPTION_PLANS,
+  type SubscriptionPlanKey,
+} from "@/lib/billing/razorpay";
 import { cn } from "@/lib/utils";
 
 interface RazorpayPaymentSuccess {
@@ -78,11 +82,19 @@ function SignupPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const inviteToken = searchParams.get("invite");
+  const planParam = searchParams.get("plan")?.toLowerCase();
+  const initialPlanKey: SubscriptionPlanKey =
+    planParam === "pro" ? "pro" : "starter";
   const initialMode =
-    searchParams.get("plan") === "annual" ? "annual" : "trial";
+    planParam === "starter" || planParam === "pro" || planParam === "monthly"
+      ? "paid"
+      : "trial";
   const t = useTranslations("SignupPage");
 
-  const [signupMode, setSignupMode] = useState<"trial" | "annual">(initialMode);
+  const [signupMode, setSignupMode] = useState<"trial" | "paid">(initialMode);
+  const [selectedPlan, setSelectedPlan] =
+    useState<SubscriptionPlanKey>(initialPlanKey);
+  const activePlan = SUBSCRIPTION_PLANS[selectedPlan];
   const [fullName, setFullName] = useState("");
   const [workspaceName, setWorkspaceName] = useState("");
   const [email, setEmail] = useState("");
@@ -177,6 +189,7 @@ function SignupPageInner() {
         fullName: fullName.trim(),
         email: email.trim(),
         workspaceName: workspaceName.trim() || undefined,
+        plan: selectedPlan,
       }),
     });
 
@@ -187,6 +200,7 @@ function SignupPageInner() {
       currency?: string;
       keyId?: string;
       planName?: string;
+      planKey?: SubscriptionPlanKey;
     };
 
     if (!orderRes.ok || !orderBody.orderId || !orderBody.keyId) {
@@ -206,18 +220,19 @@ function SignupPageInner() {
 
     const rzp = new RazorpayCtor({
       key: orderBody.keyId,
-      amount: orderBody.amount ?? 1499900,
+      amount: orderBody.amount ?? activePlan.amountPaise,
       currency: orderBody.currency ?? "INR",
       name: BRAND.name,
-      description: `${orderBody.planName ?? "WatBot Annual Plan"} (Annual)`,
+      description: `${orderBody.planName ?? activePlan.planName} (Monthly)`,
       order_id: orderBody.orderId,
       prefill: {
         name: fullName.trim(),
         email: email.trim(),
       },
       notes: {
-        plan: "watbot_annual",
-        billing_period: "annual",
+        plan: activePlan.planCode,
+        plan_key: selectedPlan,
+        billing_period: "monthly",
       },
       theme: { color: "#00C875" },
       modal: {
@@ -399,11 +414,11 @@ function SignupPageInner() {
         ? t("preparingCheckout")
         : phase === "verifying"
           ? t("verifyingPayment")
-          : t("payAndCreate");
+          : `Pay ${activePlan.formattedPrice}/mo & Create Account`;
 
   return (
     <AuthSplitShell>
-      {!inviteToken && signupMode === "annual" ? (
+      {!inviteToken && signupMode === "paid" ? (
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"
           strategy="afterInteractive"
@@ -458,14 +473,14 @@ function SignupPageInner() {
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={signupMode === "annual"}
+                  aria-selected={signupMode === "paid"}
                   onClick={() => {
-                    setSignupMode("annual");
+                    setSignupMode("paid");
                     setError(null);
                   }}
                   className={cn(
                     "rounded-md px-3 py-2 text-xs font-semibold transition-colors",
-                    signupMode === "annual"
+                    signupMode === "paid"
                       ? "bg-background text-primary shadow-sm"
                       : "text-muted-foreground hover:text-foreground",
                   )}
@@ -474,25 +489,69 @@ function SignupPageInner() {
                 </button>
               </div>
 
+              {signupMode === "paid" ? (
+                <div className="mb-3 grid grid-cols-2 gap-2">
+                  {(["starter", "pro"] as const).map((key) => {
+                    const p = SUBSCRIPTION_PLANS[key];
+                    const active = selectedPlan === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => {
+                          setSelectedPlan(key);
+                          setError(null);
+                        }}
+                        className={cn(
+                          "rounded-xl border px-3 py-2.5 text-left transition-colors",
+                          active
+                            ? "border-primary bg-primary/10 text-foreground"
+                            : "border-border bg-muted/40 text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-xs font-semibold text-foreground">
+                            {key === "starter" ? "Starter" : "Pro"}
+                          </span>
+                          {key === "pro" ? (
+                            <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                              Popular
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="mt-1 text-base font-bold text-foreground">
+                          {p.formattedPrice}
+                          <span className="text-[11px] font-normal text-muted-foreground">
+                            /mo
+                          </span>
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+
               <div className="mb-5 rounded-xl border border-primary/25 bg-primary/5 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <span className="inline-flex items-center rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold text-primary">
                       {signupMode === "trial"
                         ? t("trialBadge")
-                        : t("planBadge")}
+                        : selectedPlan === "pro"
+                          ? "Pro Plan · Most Popular"
+                          : "Starter Plan"}
                     </span>
                     <p className="mt-1.5 text-sm font-semibold text-foreground">
                       {signupMode === "trial"
                         ? t("trialTitle")
-                        : t("planTitle")}
+                        : activePlan.planName}
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="text-xl font-bold text-foreground">
                       {signupMode === "trial"
                         ? t("trialPrice")
-                        : t("planPrice")}
+                        : activePlan.formattedPrice}
                     </p>
                     <p className="text-[11px] text-muted-foreground">
                       {signupMode === "trial"
@@ -616,7 +675,7 @@ function SignupPageInner() {
             >
               {loading ? (
                 <Loader2 className="size-4 animate-spin" />
-              ) : !inviteToken && signupMode === "annual" ? (
+              ) : !inviteToken && signupMode === "paid" ? (
                 <CreditCard className="size-4" />
               ) : !inviteToken && signupMode === "trial" ? (
                 <Sparkles className="size-4" />

@@ -144,12 +144,16 @@ export async function GET(request: Request) {
         status: (a.status as string) ?? "active",
         suspended_at: (a.suspended_at as string | null) ?? null,
         suspension_reason: (a.suspension_reason as string | null) ?? null,
-        subscription_plan: (a.subscription_plan as string | null) ?? "annual",
+        subscription_plan: (a.subscription_plan as string | null) ?? "starter",
         subscription_status: (a.subscription_status as string | null) ?? "active",
         subscription_amount_inr:
           typeof a.subscription_amount_inr === "number"
             ? a.subscription_amount_inr
-            : 14999,
+            : a.subscription_plan === "trial"
+              ? 0
+              : a.subscription_plan === "pro"
+                ? 899
+                : 499,
         subscription_ends_at: (a.subscription_ends_at as string | null) ?? null,
         razorpay_payment_id: (a.razorpay_payment_id as string | null) ?? null,
         created_at: a.created_at as string,

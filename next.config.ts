@@ -28,6 +28,10 @@ const SECURITY_HEADERS = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
+    key: "Cross-Origin-Opener-Policy",
+    value: "same-origin-allow-popups",
+  },
+  {
     // Microphone is allowed for same-origin (`self`) so the inbox
     // composer can record voice notes via MediaRecorder. Everything
     // else stays denied — a compromised dependency can't silently grab
@@ -56,7 +60,7 @@ const SECURITY_HEADERS = [
       "media-src 'self' blob: https://*.supabase.co",
       "font-src 'self' data:",
       // Supabase REST + realtime (WSS) + Razorpay + Meta Embedded Signup JS SDK.
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.razorpay.com https://lumberjack.razorpay.com https://graph.facebook.com https://www.facebook.com https://business.facebook.com",
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.razorpay.com https://lumberjack.razorpay.com https://connect.facebook.net https://graph.facebook.com https://www.facebook.com https://business.facebook.com",
       "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://www.facebook.com https://web.facebook.com https://business.facebook.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
@@ -79,6 +83,9 @@ const nextConfig: NextConfig = {
   // Docker image can run without node_modules or the Next CLI.
   // Harmless outside Docker: `next start` keeps working as before.
   output: "standalone",
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   experimental: {
     turbopackPluginRuntimeStrategy: "workerThreads",
     cpus: 4,

@@ -7,6 +7,7 @@ import { generateReply } from '@/lib/ai/generate'
 import { retrieveKnowledge } from '@/lib/ai/knowledge'
 import { latestUserMessage } from '@/lib/ai/query'
 import { formatUserFriendlyAiError } from '@/lib/ai/user-errors'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import { logAiUsage } from '@/lib/ai/usage'
 import {
   authenticatePartnerRequest,
@@ -94,6 +95,18 @@ export async function POST(request: Request, { params }: Params) {
     } catch {
       // Usage logging must never block returning the draft.
     }
+
+    void logPartnerAuditEvent(db, {
+      partnerSource: auth.partnerSource,
+      action: 'partner.ai.draft_generated',
+      externalMerchantId: account.external_merchant_id,
+      accountId: account.id,
+      method: 'POST',
+      path: `/api/partner/v1/merchants/${id}/conversations/${conversationId}/draft`,
+      statusCode: 200,
+      summary: 'Generated AI reply draft',
+      metadata: { conversation_id: conversationId, tokens: usage?.totalTokens ?? 0 },
+    })
 
     return NextResponse.json({ draft: text })
   } catch (err) {

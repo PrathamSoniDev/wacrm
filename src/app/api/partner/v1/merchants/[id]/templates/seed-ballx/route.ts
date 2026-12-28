@@ -4,6 +4,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import { seedBallxBillingTemplates } from '@/lib/partner/ballx-billing-templates'
 
 type Params = { params: Promise<{ id: string }> }
@@ -24,6 +25,17 @@ export async function POST(request: Request, { params }: Params) {
   if (!account) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.templates.seeded',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'POST',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Seeded BALLX billing templates (POST)',
+  })
 
   const output = await seedBallxBillingTemplates(db, account.id)
   if (!output.ok && output.results.length === 0) {

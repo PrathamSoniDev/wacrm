@@ -6,6 +6,7 @@ import {
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
 import { emitPartnerWebhook } from '@/lib/partner/webhooks'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import { seedBallxBillingTemplates } from '@/lib/partner/ballx-billing-templates'
 import { encrypt } from '@/lib/whatsapp/encryption'
 import {
@@ -254,6 +255,22 @@ export async function POST(request: Request, { params }: Params) {
     })
   }
 
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.whatsapp.connected',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'POST',
+    path: `/api/partner/v1/merchants/${id}/whatsapp`,
+    statusCode: 200,
+    summary: `Connected WhatsApp ${phoneInfo.display_phone_number ?? phoneNumberId}`,
+    metadata: {
+      display_phone_number: phoneInfo.display_phone_number ?? null,
+      verified_name: phoneInfo.verified_name ?? null,
+      connection_method: 'manual',
+    },
+  })
+
   return NextResponse.json({
     connected: true,
     status: 'connected',
@@ -299,6 +316,17 @@ export async function DELETE(request: Request, { params }: Params) {
     accountId: account.id,
     eventType: 'merchant.whatsapp_disconnected',
     data: { external_merchant_id: account.external_merchant_id },
+  })
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.whatsapp.disconnected',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'DELETE',
+    path: `/api/partner/v1/merchants/${id}/whatsapp`,
+    statusCode: 200,
+    summary: 'Disconnected WhatsApp number',
   })
 
   return NextResponse.json({ connected: false, status: 'disconnected' })

@@ -5,6 +5,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { normalizeStatus } from '@/lib/whatsapp/template-status-normalize'
 import type { TemplateButton, TemplateSampleValues } from '@/types'
@@ -164,6 +165,17 @@ export async function POST(request: Request, { params }: Params) {
   if (!account) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.template.created',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'POST',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Managed WhatsApp template (POST)',
+  })
 
   const action = typeof body?.action === 'string' ? body.action.trim().toLowerCase() : 'create'
 
@@ -345,6 +357,17 @@ export async function DELETE(request: Request, { params }: Params) {
   if (!account) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.template.deleted',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'DELETE',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Managed WhatsApp template (DELETE)',
+  })
 
   const { error } = await db
     .from('message_templates')

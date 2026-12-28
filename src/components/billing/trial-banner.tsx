@@ -50,7 +50,9 @@ export function TrialBanner() {
       </div>
 
       <RazorpayRenewalButton
+        planKey="starter"
         size="sm"
+        label="Upgrade — from ₹499/mo"
         className="shrink-0"
         onSuccess={refreshProfile}
       />

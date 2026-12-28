@@ -10,22 +10,55 @@ import {
   MOBILE_BREAKPOINT_PX,
   MOBILE_POSES,
 } from '@/lib/motion/scene-math'
-import {
-  createHeroRippleLens,
-  type HeroRippleController,
-} from '@/lib/motion/hero-ripple-webgl'
-import {
-  createWatBotRobot3D,
-  type WatBot3DController,
-} from '@/lib/motion/watbot-robot-3d'
+import type { HeroRippleController } from '@/lib/motion/hero-ripple-webgl'
+import type { WatBot3DController } from '@/lib/motion/watbot-robot-3d'
 
 interface WatBotSceneBackgroundProps {
   modelUrl?: string
 }
 
+const SOFTWARE_RENDERER_RE =
+  /swiftshader|llvmpipe|software|microsoft basic render|mesa offscreen/i
+
+/**
+ * Detects whether the browser has a hardware-accelerated WebGL context.
+ * Returns false on headless/software renderers (e.g. SwiftShader) so we
+ * never stall the main thread compiling shaders or running 60fps CPU WebGL.
+ */
+function hasHardwareAcceleratedWebGL(): boolean {
+  try {
+    const canvas = document.createElement('canvas')
+    const opts: WebGLContextAttributes = { failIfMajorPerformanceCaveat: true }
+    const gl =
+      (canvas.getContext('webgl2', opts) as WebGL2RenderingContext | null) ||
+      (canvas.getContext('webgl', opts) as WebGLRenderingContext | null)
+    if (!gl) return false
+
+    const debugInfo = gl.getExtension('WEBGL_debug_renderer_info')
+    if (debugInfo) {
+      const renderer = String(
+        gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) ?? '',
+      )
+      if (SOFTWARE_RENDERER_RE.test(renderer)) {
+        gl.getExtension('WEBGL_lose_context')?.loseContext()
+        return false
+      }
+    }
+
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return true
+  } catch {
+    return false
+  }
+}
+
 /**
  * Fixed full-viewport atmospheric + WebGL + Three.js background stack
  * positioned cleanly at `z-index: 0` behind all WatBot page content.
+ *
+ * Scroll crossfades run immediately with zero WebGL/Three.js bundle cost.
+ * Heavy 3D & WebGL ripple modules are dynamically imported only on
+ * hardware-accelerated devices after first interaction or idle time.
  */
 export function WatBotSceneBackground({
   modelUrl,
@@ -91,29 +124,30 @@ export function WatBotSceneBackground({
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     let reducedMotion = motionQuery.matches
 
-    let rippleCtrl: HeroRippleController | null = null
-    if (!reducedMotion) {
-      rippleCtrl = createHeroRippleLens(heroCanvas)
-      if (!rippleCtrl) {
-        heroCanvas.style.display = 'none'
-      }
-    } else {
+    const canRunWebGL = !reducedMotion && hasHardwareAcceleratedWebGL()
+    if (!canRunWebGL) {
       heroCanvas.style.display = 'none'
+      robotCanvas.style.display = 'none'
     }
 
-    const robotCtrl: WatBot3DController | null = createWatBotRobot3D(
-      robotCanvas,
-      { modelUrl, reducedMotion },
-    )
+    let cancelled = false
+    let webglStarted = false
+    let rafId = 0
+    let idleId: number | null = null
+    let fallbackTimer: number | null = null
+    let rippleCtrl: HeroRippleController | null = null
+    let robotCtrl: WatBot3DController | null = null
 
     let lastScrollY = window.scrollY
     let lastScrollTs = performance.now()
+    let latestInstantVel = 0
+    let latestPauseHero = false
 
     const applyScrollState = () => {
       const y = window.scrollY
       const now = performance.now()
       const dtMs = Math.max(8, now - lastScrollTs)
-      const instantVel = ((y - lastScrollY) / dtMs) * 1000
+      latestInstantVel = ((y - lastScrollY) / dtMs) * 1000
       lastScrollY = y
       lastScrollTs = now
 
@@ -123,6 +157,7 @@ export function WatBotSceneBackground({
         innerHeight: h,
         endTop: endTopRef.current,
       })
+      latestPauseHero = cf.pauseHeroFx
 
       if (heroLayerRef.current) {
         heroLayerRef.current.style.opacity = String(cf.heroOpacity)
@@ -151,7 +186,7 @@ export function WatBotSceneBackground({
             : DESKTOP_POSES
         const pose = interpolateRobotPose(anchorsRef.current, poses, y)
         robotCtrl.setTargetPose(pose)
-        robotCtrl.setScrollVelocity(instantVel)
+        robotCtrl.setScrollVelocity(latestInstantVel)
         if (reducedMotion) {
           robotCtrl.step(0.016, 0)
         }
@@ -163,6 +198,107 @@ export function WatBotSceneBackground({
     measureSections()
     applyScrollState()
 
+    const clearDeferredTriggers = () => {
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId)
+        idleId = null
+      }
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer)
+        fallbackTimer = null
+      }
+      window.removeEventListener('pointermove', onFirstInteract)
+      window.removeEventListener('scroll', onFirstInteract)
+      window.removeEventListener('touchstart', onFirstInteract)
+      window.removeEventListener('keydown', onFirstInteract)
+    }
+
+    const startWebGLScene = () => {
+      if (cancelled || webglStarted || reducedMotion || !canRunWebGL) return
+      webglStarted = true
+      clearDeferredTriggers()
+
+      Promise.all([
+        import('@/lib/motion/hero-ripple-webgl'),
+        import('@/lib/motion/watbot-robot-3d'),
+      ])
+        .then(([rippleMod, robotMod]) => {
+          if (cancelled) return
+
+          rippleCtrl = rippleMod.createHeroRippleLens(heroCanvas)
+          if (!rippleCtrl) {
+            heroCanvas.style.display = 'none'
+          } else {
+            heroCanvas.style.display = 'block'
+            rippleCtrl.setPaused(latestPauseHero || reducedMotion)
+          }
+
+          robotCtrl = robotMod.createWatBotRobot3D(robotCanvas, {
+            modelUrl,
+            reducedMotion,
+          })
+          if (!robotCtrl) {
+            robotCanvas.style.display = 'none'
+          } else {
+            robotCanvas.style.display = 'block'
+          }
+
+          applyScrollState()
+
+          let lastFrameTime = performance.now()
+          const startTime = lastFrameTime
+
+          const tick = (now: number) => {
+            if (cancelled) return
+            const dt = (now - lastFrameTime) / 1000
+            const elapsed = (now - startTime) / 1000
+            lastFrameTime = now
+
+            if (!reducedMotion) {
+              rippleCtrl?.step(dt, elapsed)
+            }
+            robotCtrl?.step(dt, elapsed)
+
+            rafId = window.requestAnimationFrame(tick)
+          }
+
+          rafId = window.requestAnimationFrame(tick)
+        })
+        .catch(() => {
+          heroCanvas.style.display = 'none'
+          robotCanvas.style.display = 'none'
+        })
+    }
+
+    function onFirstInteract() {
+      startWebGLScene()
+    }
+
+    if (canRunWebGL) {
+      window.addEventListener('pointermove', onFirstInteract, {
+        once: true,
+        passive: true,
+      })
+      window.addEventListener('scroll', onFirstInteract, {
+        once: true,
+        passive: true,
+      })
+      window.addEventListener('touchstart', onFirstInteract, {
+        once: true,
+        passive: true,
+      })
+      window.addEventListener('keydown', onFirstInteract, {
+        once: true,
+        passive: true,
+      })
+
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(startWebGLScene, { timeout: 2500 })
+      } else {
+        fallbackTimer = window.setTimeout(startWebGLScene, 1500)
+      }
+    }
+
     const onScroll = () => applyScrollState()
     const onResize = () => {
       measureSections()
@@ -172,7 +308,7 @@ export function WatBotSceneBackground({
     }
 
     const onPointerMove = (e: PointerEvent) => {
-      if (reducedMotion) return
+      if (reducedMotion || (!rippleCtrl && !robotCtrl)) return
       const w = Math.max(window.innerWidth, 1)
       const h = Math.max(window.innerHeight, 1)
       const nx = (e.clientX / w) * 2 - 1
@@ -188,10 +324,14 @@ export function WatBotSceneBackground({
 
     const onMotionChange = (e: MediaQueryListEvent) => {
       reducedMotion = e.matches
-      if (heroCanvas) {
-        heroCanvas.style.display = reducedMotion || !rippleCtrl ? 'none' : 'block'
+      if (reducedMotion) {
+        clearDeferredTriggers()
+        heroCanvas.style.display = 'none'
+        rippleCtrl?.setPaused(true)
+      } else if (rippleCtrl) {
+        heroCanvas.style.display = 'block'
+        rippleCtrl.setPaused(latestPauseHero)
       }
-      rippleCtrl?.setPaused(reducedMotion)
       robotCtrl?.setReducedMotion(reducedMotion)
       applyScrollState()
     }
@@ -217,27 +357,10 @@ export function WatBotSceneBackground({
       attributeFilter: ['data-mode', 'data-theme'],
     })
 
-    let rafId = 0
-    let lastFrameTime = performance.now()
-    const startTime = lastFrameTime
-
-    const tick = (now: number) => {
-      const dt = (now - lastFrameTime) / 1000
-      const elapsed = (now - startTime) / 1000
-      lastFrameTime = now
-
-      if (!reducedMotion) {
-        rippleCtrl?.step(dt, elapsed)
-      }
-      robotCtrl?.step(dt, elapsed)
-
-      rafId = window.requestAnimationFrame(tick)
-    }
-
-    rafId = window.requestAnimationFrame(tick)
-
     return () => {
-      window.cancelAnimationFrame(rafId)
+      cancelled = true
+      clearDeferredTriggers()
+      if (rafId) window.cancelAnimationFrame(rafId)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
       window.removeEventListener('pointermove', onPointerMove)

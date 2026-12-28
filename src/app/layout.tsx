@@ -13,10 +13,6 @@ import {
   SEO_PRIMARY_TOPICS,
 } from "@/config/seo.config";
 import {
-  DEFAULT_META_APP_ID,
-  META_JS_SDK_VERSION,
-} from "@/lib/whatsapp/embedded-signup-config";
-import {
   DEFAULT_MODE,
   DEFAULT_THEME,
   MODE_STORAGE_KEY,
@@ -129,22 +125,6 @@ const THEME_BOOT_SCRIPT = `
 })();
 `;
 
-const META_APP_ID_FOR_SDK =
-  process.env.NEXT_PUBLIC_META_APP_ID?.trim() || DEFAULT_META_APP_ID;
-
-const META_FB_SDK_INIT_SCRIPT = `
-window.fbAsyncInit = function() {
-  if (typeof FB !== "undefined") {
-    FB.init({
-      appId: ${JSON.stringify(META_APP_ID_FOR_SDK)},
-      autoLogAppEvents: true,
-      xfbml: true,
-      version: ${JSON.stringify(META_JS_SDK_VERSION)}
-    });
-  }
-};
-`;
-
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -182,19 +162,6 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-full bg-background text-foreground font-sans">
-        <Script
-          id="meta-fb-async-init"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{ __html: META_FB_SDK_INIT_SCRIPT }}
-        />
-        <Script
-          id="facebook-jssdk"
-          src="https://connect.facebook.net/en_US/sdk.js"
-          strategy="afterInteractive"
-          async
-          defer
-          crossOrigin="anonymous"
-        />
         <NextIntlClientProvider messages={messages} locale={locale}>
           <ThemeProvider>
             {children}

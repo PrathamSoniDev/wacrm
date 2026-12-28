@@ -5,6 +5,7 @@ import {
   PLATFORM_MANAGED_KEY_MARKER,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -140,6 +141,22 @@ export async function PATCH(request: Request, { params }: Params) {
       )
     }
 
+    void logPartnerAuditEvent(db, {
+      partnerSource: auth.partnerSource,
+      action: 'partner.ai_config.updated',
+      externalMerchantId: account.external_merchant_id,
+      accountId: account.id,
+      method: 'PATCH',
+      path: `/api/partner/v1/merchants/${id}/ai-config`,
+      statusCode: 200,
+      summary: 'Initialized AI assistant configuration',
+      metadata: {
+        is_active: created.is_active,
+        auto_reply_enabled: created.auto_reply_enabled,
+        auto_reply_max_per_conversation: created.auto_reply_max_per_conversation,
+      },
+    })
+
     return NextResponse.json({ ok: true, ...created })
   }
 
@@ -159,6 +176,22 @@ export async function PATCH(request: Request, { params }: Params) {
       { status: 500 },
     )
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.ai_config.updated',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'PATCH',
+    path: `/api/partner/v1/merchants/${id}/ai-config`,
+    statusCode: 200,
+    summary: 'Updated AI assistant configuration',
+    metadata: {
+      is_active: updated.is_active,
+      auto_reply_enabled: updated.auto_reply_enabled,
+      auto_reply_max_per_conversation: updated.auto_reply_max_per_conversation,
+    },
+  })
 
   return NextResponse.json({ ok: true, ...updated })
 }

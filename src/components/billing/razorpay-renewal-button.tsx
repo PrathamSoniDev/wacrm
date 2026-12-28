@@ -8,6 +8,10 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { BRAND } from "@/lib/brand";
+import {
+  SUBSCRIPTION_PLANS,
+  type SubscriptionPlanKey,
+} from "@/lib/billing/razorpay";
 import { cn } from "@/lib/utils";
 
 interface RazorpaySuccessResponse {
@@ -45,12 +49,14 @@ declare global {
 }
 
 export function RazorpayRenewalButton({
+  planKey = "starter",
   label,
   size = "default",
   variant = "default",
   className,
   onSuccess,
 }: {
+  planKey?: SubscriptionPlanKey;
   label?: string;
   size?: "sm" | "default" | "lg";
   variant?: "default" | "outline" | "secondary";
@@ -62,6 +68,7 @@ export function RazorpayRenewalButton({
   const [phase, setPhase] = useState<"idle" | "creating" | "verifying">("idle");
   const [scriptError, setScriptError] = useState(false);
 
+  const selectedPlan = SUBSCRIPTION_PLANS[planKey];
   const busy = phase !== "idle";
 
   const startRenewal = async () => {
@@ -75,6 +82,8 @@ export function RazorpayRenewalButton({
     try {
       const orderRes = await fetch("/api/billing/razorpay/create-renewal-order", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: planKey }),
       });
       const orderBody = (await orderRes.json()) as {
         error?: string;
@@ -102,17 +111,18 @@ export function RazorpayRenewalButton({
 
       const rzp = new RazorpayCtor({
         key: orderBody.keyId,
-        amount: orderBody.amount ?? 1499900,
+        amount: orderBody.amount ?? selectedPlan.amountPaise,
         currency: orderBody.currency ?? "INR",
         name: BRAND.name,
-        description: `${orderBody.planName ?? "WatBot Annual Plan"} (Renewal)`,
+        description: `${orderBody.planName ?? selectedPlan.planName} (Monthly)`,
         order_id: orderBody.orderId,
         prefill: {
           name: orderBody.fullName || undefined,
           email: orderBody.email || undefined,
         },
         notes: {
-          plan: "watbot_annual",
+          plan: selectedPlan.planCode,
+          plan_key: planKey,
           flow: "renewal",
         },
         theme: { color: "#00C875" },

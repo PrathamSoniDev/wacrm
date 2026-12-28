@@ -75,7 +75,9 @@ WatBot is a multi-tenant SaaS platform designed to help sales and support teams 
 
 ## 5. Subscription & Onboarding
 
-- **Annual Workspace Subscription**: ₹14,999/year (INR) processed securely via Razorpay during signup, granting full access to WatBot CRM, automations, broadcasts, AI features, and monthly reporting.
+- **Starter Plan**: ₹499/month (INR) processed securely via Razorpay — official WhatsApp Cloud API shared inbox, CRM, sales pipelines, broadcasts, quick replies, and monthly reports.
+- **Pro Plan**: ₹899/month (INR) processed securely via Razorpay — everything in Starter plus AI reply drafts & auto-replies (Knowledge Base RAG), visual flow builder, multi-step automations, embeddable website chat widget, scoped REST API, and signed webhooks.
+- **7-Day Free Trial**: Every new workspace can test WatBot free for 7 days with no card required.
 - **WhatsApp Business Onboarding**: Connect official WhatsApp Business numbers via Settings or guided Meta onboarding support from Sell Tech IND. Productions.
 
 ---
@@ -83,8 +85,8 @@ WatBot is a multi-tenant SaaS platform designed to help sales and support teams 
 ## 6. Frequently Asked Questions
 
 - **What is WatBot?** WatBot is a WhatsApp CRM and business automation platform developed by Sell Tech IND. Productions featuring a shared team inbox, contact CRM, Kanban sales pipelines, template broadcasts, workflow automations, visual flows, AI reply assistance, and monthly reporting.
-- **How does WatBot work?** After activating your annual workspace subscription on signup, connect your official WhatsApp Business API credentials inside Settings. Inbound messages arrive via verified webhooks into your shared inbox for agents, automations, flows, or AI responses.
+- **How does WatBot work?** Start with a 7-day free trial or activate either the Starter (₹499/month) or Pro (₹899/month) monthly plan on signup, then connect your official WhatsApp Business API credentials inside Settings. Inbound messages arrive via verified webhooks into your shared inbox for agents, automations, flows, or AI responses.
 - **Do I need a WhatsApp Business Account?** Yes. WatBot connects with an official WhatsApp Business Account, and support assists with onboarding whenever required.
-- **How does pricing work?** ₹14,999/year (INR) billed annually via Razorpay during workspace signup with full platform module access.
+- **How does pricing work?** Two simple monthly plans via Razorpay: Starter at ₹499/month (INR) and Pro at ₹899/month (INR), after a 7-day free trial.
 - **Can multiple team members manage conversations?** Yes, via secure one-time invite links across Owner, Admin, Agent, and Viewer roles.
 - **Does WatBot support AI-powered replies?** Yes, using your own Gemini, OpenAI, Anthropic, or compatible API key grounded in your workspace Knowledge Base.

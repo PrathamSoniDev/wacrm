@@ -227,8 +227,10 @@ export default function AdminAccountsPage() {
                         </Badge>
                         {a.subscription_plan ? (
                           <div className="mt-1 text-[11px] text-muted-foreground">
-                            {a.subscription_plan} · ₹
-                            {(a.subscription_amount_inr ?? 14999).toLocaleString("en-IN")}
+                            {a.subscription_plan} ·{" "}
+                            {a.subscription_plan === "trial"
+                              ? "Free"
+                              : `₹${(a.subscription_amount_inr ?? (a.subscription_plan === "pro" ? 899 : 499)).toLocaleString("en-IN")}`}
                             {a.subscription_ends_at
                               ? ` (til ${new Date(a.subscription_ends_at).toLocaleDateString()})`
                               : ""}

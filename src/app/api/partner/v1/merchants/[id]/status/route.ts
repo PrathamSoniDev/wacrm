@@ -4,6 +4,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 
 const ALLOWED_STATUSES = new Set(['active', 'suspended', 'canceled'])
 
@@ -53,6 +54,18 @@ export async function PATCH(
       { status: 500 },
     )
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.merchant.status_updated',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'PATCH',
+    path: `/api/partner/v1/merchants/${id}/status`,
+    statusCode: 200,
+    summary: `Changed status from ${account.partner_status} to ${nextStatus}`,
+    metadata: { previous_status: account.partner_status, next_status: nextStatus },
+  })
 
   return NextResponse.json({
     account_id: account.id,

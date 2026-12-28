@@ -91,7 +91,9 @@ beforeEach(() => {
     email: "founder@example.com",
     full_name: "Priya Sharma",
     workspace_name: "Acme India",
-    amount_paise: 1499900,
+    plan_code: "watbot_starter_monthly",
+    billing_period: "monthly",
+    amount_paise: 49900,
     currency: "INR",
     status: "created",
     account_id: null,
@@ -125,7 +127,7 @@ describe("POST /api/billing/razorpay/verify-signup", () => {
     expect(body.error).toMatch(/signature/i);
   });
 
-  it("rejects when payment amount from Razorpay differs from ₹14,999", async () => {
+  it("rejects when payment amount from Razorpay differs from plan price", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -162,7 +164,7 @@ describe("POST /api/billing/razorpay/verify-signup", () => {
     expect(accountUpdateCalls).toHaveLength(0);
   });
 
-  it("creates user, updates workspace annual subscription, and logs audit event", async () => {
+  it("creates user, updates workspace Starter ₹499 monthly subscription, and logs audit event", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -170,7 +172,7 @@ describe("POST /api/billing/razorpay/verify-signup", () => {
           JSON.stringify({
             id: "pay_Valid01",
             entity: "payment",
-            amount: 1499900,
+            amount: 49900,
             currency: "INR",
             status: "captured",
             order_id: "order_Valid01",
@@ -199,14 +201,14 @@ describe("POST /api/billing/razorpay/verify-signup", () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toMatchObject({ ok: true, accountId: "acct-123" });
+    expect(body).toMatchObject({ ok: true, accountId: "acct-123", planKey: "starter" });
     expect(body.subscriptionEndsAt).toBeTruthy();
 
     expect(accountUpdateCalls[0]).toMatchObject({
       name: "Acme India",
-      subscription_plan: "annual",
+      subscription_plan: "starter",
       subscription_status: "active",
-      subscription_amount_inr: 14999,
+      subscription_amount_inr: 499,
       subscription_currency: "INR",
       razorpay_order_id: "order_Valid01",
       razorpay_payment_id: "pay_Valid01",
@@ -219,11 +221,61 @@ describe("POST /api/billing/razorpay/verify-signup", () => {
     });
 
     expect(auditInserts[0]).toMatchObject({
-      action: "subscription.annual_paid",
+      action: "subscription.starter_monthly_paid",
       target_type: "account",
       target_id: "acct-123",
     });
     expect(JSON.stringify(auditInserts[0])).not.toContain("password123");
+  });
+
+  it("activates Pro ₹899 monthly subscription when order plan_code is watbot_pro_monthly", async () => {
+    mockOrderRow = {
+      ...mockOrderRow,
+      plan_code: "watbot_pro_monthly",
+      amount_paise: 89900,
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({
+            id: "pay_Pro01",
+            entity: "payment",
+            amount: 89900,
+            currency: "INR",
+            status: "captured",
+            order_id: "order_Pro01",
+            method: "card",
+          }),
+          { status: 200 },
+        ),
+      ),
+    );
+
+    const res = await POST(
+      new Request("https://app.test/api/billing/razorpay/verify-signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          razorpay_order_id: "order_Pro01",
+          razorpay_payment_id: "pay_Pro01",
+          razorpay_signature: sign("order_Pro01", "pay_Pro01"),
+          fullName: "Priya Sharma",
+          email: "founder@example.com",
+          password: "password123",
+          workspaceName: "Acme Pro",
+        }),
+      }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(accountUpdateCalls[0]).toMatchObject({
+      subscription_plan: "pro",
+      subscription_amount_inr: 899,
+    });
+    expect(auditInserts[0]).toMatchObject({
+      action: "subscription.pro_monthly_paid",
+    });
   });
 
   it("handles idempotent replay when order was already provisioned", async () => {

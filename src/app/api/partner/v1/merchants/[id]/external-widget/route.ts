@@ -6,6 +6,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import { isBusinessCatalogPlan } from '@/lib/partner/ballx-catalog-api'
 import {
   EXTERNAL_WOO_CONNECTOR_ENABLED,
@@ -193,6 +194,23 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: 'Failed to save external widget config.' }, { status: 500 })
   }
 
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.widget.updated',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'PATCH',
+    path: `/api/partner/v1/merchants/${id}/external-widget`,
+    statusCode: 200,
+    summary: `Updated external widget settings (${currentCfg.external_widget_enabled ? 'enabled' : 'disabled'})`,
+    metadata: {
+      enabled: Boolean(currentCfg.external_widget_enabled),
+      domains_count: Array.isArray(currentCfg.external_widget_domains)
+        ? currentCfg.external_widget_domains.length
+        : 0,
+    },
+  })
+
   return NextResponse.json(
     formatWidgetResponse({ partner_plan: account.partner_plan, partner_config: currentCfg }),
   )
@@ -234,6 +252,16 @@ export async function POST(request: Request, { params }: Params) {
     if (error) {
       return NextResponse.json({ error: 'Failed to rotate widget key.' }, { status: 500 })
     }
+    void logPartnerAuditEvent(db, {
+      partnerSource: auth.partnerSource,
+      action: 'partner.widget.key_rotated',
+      externalMerchantId: account.external_merchant_id,
+      accountId: account.id,
+      method: 'POST',
+      path: `/api/partner/v1/merchants/${id}/external-widget`,
+      statusCode: 200,
+      summary: 'Rotated external chat widget public key',
+    })
     return NextResponse.json(
       formatWidgetResponse({ partner_plan: account.partner_plan, partner_config: currentCfg }),
     )

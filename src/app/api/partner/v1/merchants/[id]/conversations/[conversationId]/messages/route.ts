@@ -4,6 +4,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import { resolveAuditUserId } from '@/lib/api/v1/contacts'
 import { sendMessageToConversation, SendMessageError } from '@/lib/whatsapp/send-message'
 
@@ -121,6 +122,25 @@ export async function POST(
             contentText: text,
             senderId: auditUserId,
           })
+
+    void logPartnerAuditEvent(db, {
+      partnerSource: auth.partnerSource,
+      action: 'partner.message.sent',
+      externalMerchantId: account.external_merchant_id,
+      accountId: account.id,
+      method: 'POST',
+      path: `/api/partner/v1/merchants/${id}/conversations/${conversationId}/messages`,
+      statusCode: 201,
+      summary:
+        messageType === 'template'
+          ? `Sent WhatsApp template "${templateName}"`
+          : 'Sent WhatsApp reply message',
+      metadata: {
+        conversation_id: conversationId,
+        message_type: messageType,
+        message_id: result.messageId,
+      },
+    })
 
     return NextResponse.json(
       {

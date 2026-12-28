@@ -4,6 +4,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import {
   CONTACT_SELECT,
   resolveAuditUserId,
@@ -46,6 +47,17 @@ export async function PATCH(
   if (!account) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.lead.item',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'PATCH',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Modified CRM lead (PATCH)',
+  })
 
   const { data: existing } = await db
     .from('contacts')
@@ -156,6 +168,17 @@ export async function DELETE(
   if (!account) {
     return NextResponse.json({ error: 'Merchant not found.' }, { status: 404 })
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.lead.item',
+    externalMerchantId: account.external_merchant_id,
+    accountId: account.id,
+    method: 'DELETE',
+    path: new URL(request.url).pathname,
+    statusCode: 200,
+    summary: 'Modified CRM lead (DELETE)',
+  })
 
   const { data: existing } = await db
     .from('contacts')

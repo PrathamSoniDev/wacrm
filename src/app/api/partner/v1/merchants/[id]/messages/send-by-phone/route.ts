@@ -5,6 +5,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 import { normalizeVerifiedPhone } from '@/lib/partner/ballx-store-tools'
 import {
   sendMessageToConversation,
@@ -199,6 +200,26 @@ export async function POST(request: Request, { params }: Params) {
             contentText: messageText,
             senderId: auditUserId,
           })
+
+    void logPartnerAuditEvent(db, {
+      partnerSource: auth.partnerSource,
+      action: 'partner.message.sent_by_phone',
+      externalMerchantId: account.external_merchant_id,
+      accountId: account.id,
+      method: 'POST',
+      path: `/api/partner/v1/merchants/${id}/messages/send-by-phone`,
+      statusCode: 201,
+      summary:
+        sendVia === 'template'
+          ? `Sent template "${templateName}" to ${cleanPhone}`
+          : `Sent message to ${cleanPhone}`,
+      metadata: {
+        sent_via: sendVia,
+        conversation_id: conversationId,
+        contact_id: contactId,
+        message_id: result.messageId,
+      },
+    })
 
     return NextResponse.json(
       {

@@ -27,6 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { PartnerAuditLogsCard } from "@/components/admin/partner-audit-logs-card";
 import type { BallxAnalyticsSummary } from "@/lib/admin/ballx-analytics";
 
 export default function AdminBallxAnalyticsPage() {
@@ -370,6 +371,9 @@ export default function AdminBallxAnalyticsPage() {
               )}
             </CardContent>
           </Card>
+
+          {/* Partner Audit Logs */}
+          <PartnerAuditLogsCard range={range} />
         </>
       ) : null}
     </div>

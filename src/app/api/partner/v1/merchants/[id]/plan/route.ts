@@ -4,6 +4,7 @@ import {
   authenticatePartnerRequest,
   resolvePartnerAccount,
 } from '@/lib/partner/auth'
+import { logPartnerAuditEvent } from '@/lib/partner/audit'
 
 /**
  * PATCH /api/partner/v1/merchants/[id]/plan
@@ -77,6 +78,22 @@ export async function PATCH(
       { status: 500 },
     )
   }
+
+  void logPartnerAuditEvent(db, {
+    partnerSource: auth.partnerSource,
+    action: 'partner.merchant.plan_updated',
+    externalMerchantId: data.external_merchant_id,
+    accountId: data.id,
+    method: 'PATCH',
+    path: `/api/partner/v1/merchants/${id}/plan`,
+    statusCode: 200,
+    summary: `Updated plan to ${data.partner_plan}`,
+    metadata: {
+      previous_plan: account.partner_plan,
+      next_plan: data.partner_plan,
+      ai_monthly_reply_limit: data.ai_monthly_reply_limit,
+    },
+  })
 
   return NextResponse.json({
     account_id: data.id,
