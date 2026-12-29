@@ -20,6 +20,20 @@ import {
   createBallxCatalogToolRuntime,
   resolveCatalogConfig,
 } from '@/lib/partner/ballx-catalog-api'
+import {
+  buildBallxPartnerToolsInstruction,
+  createBallxPartnerToolsRuntime,
+  mergeGeminiToolRuntimes,
+} from '@/lib/partner/ballx-partner-tools'
+import {
+  buildBallxRaffleSystemInstruction,
+  createBallxRaffleToolRuntime,
+  fetchPendingRaffleNotices,
+  markRaffleNoticesSeen,
+  resolveRaffleConfig,
+} from '@/lib/partner/ballx-raffle-tools'
+import { logPlatformEvent } from '@/lib/admin/activity'
+import type { GeminiToolRuntime } from './types'
 
 interface DispatchArgs {
   /** Tenancy key — drives config, contact, and whatsapp_config lookups. */
@@ -113,11 +127,23 @@ export async function dispatchInboundToAiReply(
     if (convErr || !conv) return
     if (conv.assigned_agent_id) return // a human owns this thread
     if (conv.ai_autoreply_disabled) return // handed off / turned off here
+    const effectiveMaxReplies =
+      config.autoReplyMaxOverride === 0
+        ? 999_999
+        : typeof config.autoReplyMaxOverride === 'number' &&
+            config.autoReplyMaxOverride > 0
+          ? config.autoReplyMaxOverride
+          : config.autoReplyMaxPerConversation
     // Cheap early-out; the authoritative cap check is the atomic claim
     // below (this read can race a concurrent inbound).
-    if (conv.ai_reply_count >= config.autoReplyMaxPerConversation) return
+    if (conv.ai_reply_count >= effectiveMaxReplies) return
 
-    const messages = await buildConversationContext(db, conversationId)
+    const messages = await buildConversationContext(
+      db,
+      conversationId,
+      undefined,
+      { includeLocation: config.locationContextEnabled !== false },
+    )
     if (messages.length === 0) return
 
     // Account-wide throttle on the shared BYO key. The per-conversation
@@ -159,6 +185,7 @@ export async function dispatchInboundToAiReply(
       userPrompt: config.systemPrompt,
       mode: 'auto_reply',
       knowledge,
+      ...(config.faqFirstHandoff ? { faqFirstHandoff: true } : {}),
     })
 
     // Read-only BALLX Store lookup (orders, raffles, partners, store info).
@@ -187,15 +214,23 @@ export async function dispatchInboundToAiReply(
           ? parseInt(partnerCfg.ballx_vendor_id, 10)
           : 0
 
-    if (partnerCfg.bot_api_enabled === true && latestInbound) {
+    let contactPhone = ''
+    const needContactPhone =
+      partnerCfg.bot_api_enabled === true ||
+      partnerCfg.ballx_raffle_tools_enabled === true
+    if (needContactPhone) {
       const { data: contactRow } = await db
         .from('contacts')
         .select('phone')
         .eq('id', contactId)
         .eq('account_id', accountId)
         .maybeSingle()
+      contactPhone = typeof contactRow?.phone === 'string' ? contactRow.phone : ''
+    }
+
+    if (partnerCfg.bot_api_enabled === true && latestInbound) {
       const storeCtx = await fetchBallxStoreContext({
-        verifiedPhone: contactRow?.phone,
+        verifiedPhone: contactPhone || undefined,
         messageText: latestInbound,
         apiKey: scopedStoreApiKey,
         isInternalBallx,
@@ -206,24 +241,86 @@ export async function dispatchInboundToAiReply(
       }
     }
 
-    // Function 4 — BALLX Bot API Phase 1 Sales System (plan-gated Pro vs Business)
+    // Compose Catalog + Dynamic Partner Tools + BALLX Rifa 2.7.2 Tools
+    const toolRuntimes: GeminiToolRuntime[] = []
     const catalogCfg = resolveCatalogConfig(partnerCfg)
-    const catalogTools =
-      partnerAcct?.partner_source === 'ballx' && merchantVendorId > 0 && catalogCfg
-        ? createBallxCatalogToolRuntime({
-            cfg: catalogCfg,
-            vendorId: merchantVendorId,
-            plan: partnerAcct.partner_plan,
-            cartSession: {
-              db,
-              accountId,
-              sessionKey: `conv:${conversationId}`,
-            },
-          })
-        : undefined
-    if (catalogTools) {
+    if (partnerAcct?.partner_source === 'ballx' && merchantVendorId > 0 && catalogCfg) {
+      toolRuntimes.push(
+        createBallxCatalogToolRuntime({
+          cfg: catalogCfg,
+          vendorId: merchantVendorId,
+          plan: partnerAcct.partner_plan,
+          cartSession: {
+            db,
+            accountId,
+            sessionKey: `conv:${conversationId}`,
+          },
+        }),
+      )
       systemPrompt = `${systemPrompt}\n\n${buildBallxSalesSystemInstruction(partnerAcct?.partner_plan)}`
     }
+
+    const onToolCallAudit = (info: {
+      toolName: string
+      args: Record<string, unknown>
+      ok: boolean
+      status?: number
+    }) => {
+      void logPlatformEvent(db, {
+        action: 'ai.tool.executed',
+        targetType: 'conversation',
+        targetId: conversationId,
+        actorEmail: partnerAcct?.external_merchant_id
+          ? `partner:${partnerAcct.partner_source}:${partnerAcct.external_merchant_id}`
+          : 'ai:auto-reply',
+        metadata: {
+          account_id: accountId,
+          tool_name: info.toolName,
+          ok: info.ok,
+          status: info.status ?? null,
+          args: info.args,
+        },
+      })
+    }
+
+    if (partnerCfg.ballx_partner_tools_enabled === true && catalogCfg) {
+      toolRuntimes.push(
+        createBallxPartnerToolsRuntime({
+          cfg: catalogCfg,
+          defaultPartnerId: merchantVendorId > 0 ? merchantVendorId : null,
+          onToolCall: onToolCallAudit,
+        }),
+      )
+      systemPrompt = `${systemPrompt}\n\n${buildBallxPartnerToolsInstruction()}`
+    }
+
+    const raffleResolved =
+      partnerCfg.ballx_raffle_tools_enabled === true
+        ? resolveRaffleConfig(partnerCfg, {
+            isInternalBallx,
+            fallbackStoreKey: scopedStoreApiKey ?? null,
+          })
+        : null
+    const raffleDefaultLoja =
+      raffleResolved?.isPlatformKey
+        ? 'todas'
+        : merchantVendorId > 0
+          ? String(merchantVendorId)
+          : ''
+
+    if (raffleResolved && raffleDefaultLoja) {
+      toolRuntimes.push(
+        createBallxRaffleToolRuntime({
+          cfg: raffleResolved.cfg,
+          defaultLoja: raffleDefaultLoja,
+          isPlatformKey: raffleResolved.isPlatformKey,
+          onToolCall: onToolCallAudit,
+        }),
+      )
+      systemPrompt = `${systemPrompt}\n\n${buildBallxRaffleSystemInstruction()}`
+    }
+
+    const combinedTools = mergeGeminiToolRuntimes(toolRuntimes)
 
     // Monthly partner quota enforcement (before spending LLM tokens).
     if (typeof partnerAcct?.ai_monthly_reply_limit === 'number') {
@@ -279,7 +376,7 @@ export async function dispatchInboundToAiReply(
         config,
         systemPrompt,
         messages,
-        ...(catalogTools ? { tools: catalogTools } : {}),
+        ...(combinedTools ? { tools: combinedTools } : {}),
       })
     } catch (aiErr) {
       console.error(
@@ -342,6 +439,18 @@ export async function dispatchInboundToAiReply(
           reason: 'outage',
         })
       }
+
+      void logPlatformEvent(db, {
+        action: 'ai.auto_reply.fallback_handoff',
+        targetType: 'conversation',
+        targetId: conversationId,
+        actorEmail: 'ai:auto-reply',
+        metadata: {
+          account_id: accountId,
+          external_merchant_id: partnerAcct?.external_merchant_id ?? null,
+          fallback_sent: fallbackSent,
+        },
+      })
 
       if (partnerAcct?.partner_source) {
         try {
@@ -436,7 +545,7 @@ export async function dispatchInboundToAiReply(
       'claim_ai_reply_slot',
       {
         conversation_id: conversationId,
-        max_replies: config.autoReplyMaxPerConversation,
+        max_replies: effectiveMaxReplies,
       },
     )
     if (claimErr) {
@@ -457,6 +566,51 @@ export async function dispatchInboundToAiReply(
       text,
       aiGenerated: true,
     })
+
+    // BALLX Rifa 2.7.2: deliver pending result notices verbatim right AFTER
+    // the normal reply (free inside the 24h session window), then mark seen.
+    if (raffleResolved && raffleDefaultLoja && contactPhone) {
+      try {
+        const notices = await fetchPendingRaffleNotices(
+          raffleResolved.cfg,
+          raffleDefaultLoja,
+          contactPhone,
+        )
+        const deliveredIds: number[] = []
+        for (const notice of notices) {
+          await engineSendText({
+            accountId,
+            userId: configOwnerUserId,
+            conversationId,
+            contactId,
+            text: notice.texto,
+            aiGenerated: true,
+          })
+          deliveredIds.push(notice.aviso)
+        }
+        if (deliveredIds.length > 0) {
+          await markRaffleNoticesSeen(
+            raffleResolved.cfg,
+            raffleDefaultLoja,
+            contactPhone,
+            deliveredIds,
+          )
+          void logPlatformEvent(db, {
+            action: 'partner.raffle.notice_delivered',
+            targetType: 'conversation',
+            targetId: conversationId,
+            actorEmail: `partner:${partnerAcct?.partner_source ?? 'ballx'}`,
+            metadata: {
+              account_id: accountId,
+              external_merchant_id: partnerAcct?.external_merchant_id ?? null,
+              aviso_ids: deliveredIds,
+            },
+          })
+        }
+      } catch (noticeErr) {
+        console.warn('[ai auto-reply] raffle notices skipped:', noticeErr)
+      }
+    }
   } catch (err) {
     console.error('[ai auto-reply] dispatch failed:', err)
   }

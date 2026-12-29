@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { PLATFORM_MANAGED_KEY_MARKER } from '@/lib/partner/auth'
-import type { AiConfig, AiProvider } from './types'
+import type { AiConfig, AiProvider, GeminiThinkingLevel } from './types'
 
 interface AiConfigRow {
   provider: AiProvider
@@ -53,13 +53,33 @@ export async function loadAiConfig(
   // edit could leave it empty. If the workspace uses WatBot's managed
   // platform Gemini key (BALLX partner workspaces), resolve it from
   // PLATFORM_GEMINI_API_KEY without ever storing or exposing it in DB/UI.
-  let resolvedApiKey: string
-  if (row.api_key === PLATFORM_MANAGED_KEY_MARKER) {
-    const { data: acct } = await db
+  // Read account flags (platform AI key + partner_config AI overrides).
+  interface AcctFlags {
+    use_platform_ai?: boolean | null
+    partner_status?: string | null
+    partner_config?: Record<string, unknown> | null
+  }
+  let acct: AcctFlags | null = null
+  try {
+    const { data: acctData } = await db
       .from('accounts')
-      .select('use_platform_ai, partner_status')
+      .select('use_platform_ai, partner_status, partner_config')
       .eq('id', accountId)
       .maybeSingle()
+    acct = (acctData as AcctFlags | null) ?? null
+  } catch {
+    acct = null
+  }
+
+  const partnerCfg =
+    acct?.partner_config &&
+    typeof acct.partner_config === 'object' &&
+    !Array.isArray(acct.partner_config)
+      ? acct.partner_config
+      : {}
+
+  let resolvedApiKey: string
+  if (row.api_key === PLATFORM_MANAGED_KEY_MARKER) {
     const platformKey = process.env.PLATFORM_GEMINI_API_KEY?.trim()
     if (!acct?.use_platform_ai || acct.partner_status !== 'active' || !platformKey) {
       return null
@@ -86,6 +106,38 @@ export async function loadAiConfig(
       embeddingsApiKey = null
     }
   }
+  // When semantic search is enabled via platform Gemini embeddings (1536-dim
+  // gemini-embedding-001), reuse PLATFORM_GEMINI_API_KEY automatically.
+  if (
+    !embeddingsApiKey &&
+    partnerCfg.ai_semantic_search_enabled === true &&
+    process.env.PLATFORM_GEMINI_API_KEY?.trim()
+  ) {
+    embeddingsApiKey = process.env.PLATFORM_GEMINI_API_KEY.trim()
+  }
+
+  const rawThinking =
+    typeof partnerCfg.ai_thinking_level === 'string'
+      ? partnerCfg.ai_thinking_level.trim().toLowerCase()
+      : ''
+  const thinkingLevel: GeminiThinkingLevel | null =
+    rawThinking === 'low' || rawThinking === 'medium' || rawThinking === 'high'
+      ? rawThinking
+      : null
+  const faqFirstHandoff =
+    typeof partnerCfg.ai_faq_first_handoff === 'boolean'
+      ? partnerCfg.ai_faq_first_handoff
+      : undefined
+  const autoReplyMaxOverride =
+    typeof partnerCfg.ai_auto_reply_max_override === 'number' &&
+    Number.isFinite(partnerCfg.ai_auto_reply_max_override) &&
+    partnerCfg.ai_auto_reply_max_override >= 0
+      ? Math.floor(partnerCfg.ai_auto_reply_max_override)
+      : undefined
+  const locationContextEnabled =
+    typeof partnerCfg.ai_location_context_enabled === 'boolean'
+      ? partnerCfg.ai_location_context_enabled
+      : undefined
 
   return {
     provider: row.provider,
@@ -98,6 +150,10 @@ export async function loadAiConfig(
     autoReplyMaxPerConversation: row.auto_reply_max_per_conversation,
     handoffAgentId: row.handoff_agent_id,
     embeddingsApiKey,
+    ...(thinkingLevel ? { thinkingLevel } : {}),
+    ...(faqFirstHandoff !== undefined ? { faqFirstHandoff } : {}),
+    ...(autoReplyMaxOverride !== undefined ? { autoReplyMaxOverride } : {}),
+    ...(locationContextEnabled !== undefined ? { locationContextEnabled } : {}),
   }
 }
 
@@ -121,13 +177,36 @@ export async function loadEmbeddingsKey(
     .select('embeddings_api_key')
     .eq('account_id', accountId)
     .maybeSingle()
-  if (error || !data?.embeddings_api_key) return { key: null, corrupt: false }
-  try {
-    return { key: decrypt(data.embeddings_api_key), corrupt: false }
-  } catch {
-    console.error(
-      `[ai config] embeddings key for account ${accountId} could not be decrypted — check ENCRYPTION_KEY.`,
-    )
-    return { key: null, corrupt: true }
+  if (!error && data?.embeddings_api_key) {
+    try {
+      return { key: decrypt(data.embeddings_api_key), corrupt: false }
+    } catch {
+      console.error(
+        `[ai config] embeddings key for account ${accountId} could not be decrypted — check ENCRYPTION_KEY.`,
+      )
+      return { key: null, corrupt: true }
+    }
   }
+
+  try {
+    const { data: acct } = await db
+      .from('accounts')
+      .select('partner_config')
+      .eq('id', accountId)
+      .maybeSingle()
+    const cfg =
+      acct?.partner_config &&
+      typeof acct.partner_config === 'object' &&
+      !Array.isArray(acct.partner_config)
+        ? (acct.partner_config as Record<string, unknown>)
+        : {}
+    const platformKey = process.env.PLATFORM_GEMINI_API_KEY?.trim()
+    if (cfg.ai_semantic_search_enabled === true && platformKey) {
+      return { key: platformKey, corrupt: false }
+    }
+  } catch {
+    // Fall through safely if accounts lookup is unavailable in minimal mocks.
+  }
+
+  return { key: null, corrupt: false }
 }

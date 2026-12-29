@@ -9,6 +9,7 @@ function fakeDb(rows: unknown[]): SupabaseClient {
     from: () => chain,
     select: () => chain,
     eq: () => chain,
+    in: () => chain,
     order: () => chain,
     limit: () => Promise.resolve({ data: rows, error: null }),
   }
@@ -49,5 +50,30 @@ describe('buildConversationContext', () => {
       'conv-1',
     )
     expect(out).toEqual([{ role: 'user', content: 'real' }])
+  })
+
+  it('formats WhatsApp location pins with coordinates for AI context', async () => {
+    const out = await buildConversationContext(
+      fakeDb([
+        {
+          sender_type: 'customer',
+          content_type: 'location',
+          content_text: 'Praça da Sé - -23.55052,-46.633308',
+        },
+        {
+          sender_type: 'customer',
+          content_type: 'text',
+          content_text: 'Need a tow truck near here',
+        },
+      ]),
+      'conv-1',
+    )
+    expect(out).toEqual([
+      { role: 'user', content: 'Need a tow truck near here' },
+      {
+        role: 'user',
+        content: '[WhatsApp Location Pin: Praça da Sé - -23.55052,-46.633308]',
+      },
+    ])
   })
 })

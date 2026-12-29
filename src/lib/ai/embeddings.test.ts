@@ -108,4 +108,28 @@ describe('embedTexts', () => {
     )
     await expect(embedTexts('sk-x', ['a', 'b'])).rejects.toBeInstanceOf(AiError)
   })
+
+  it('uses native Gemini batchEmbedContents (1536-dim) for AIza keys', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        embeddings: [{ values: [0.1, 0.2] }, { values: [0.3, 0.4] }],
+      }),
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const out = await embedTexts('AIza-test-key', ['cashback', 'frete'])
+    expect(out).toEqual([
+      [0.1, 0.2],
+      [0.3, 0.4],
+    ])
+    const [url, opts] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toContain('gemini-embedding-001:batchEmbedContents')
+    expect((opts.headers as Record<string, string>)['x-goog-api-key']).toBe(
+      'AIza-test-key',
+    )
+    const body = JSON.parse(opts.body as string)
+    expect(body.requests[0].outputDimensionality).toBe(1536)
+  })
 })

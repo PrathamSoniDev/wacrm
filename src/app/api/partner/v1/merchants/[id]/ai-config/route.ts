@@ -34,6 +34,18 @@ export async function GET(request: Request, { params }: Params) {
     .eq('account_id', account.id)
     .maybeSingle()
 
+  const partnerCfg =
+    account.partner_config &&
+    typeof account.partner_config === 'object' &&
+    !Array.isArray(account.partner_config)
+      ? account.partner_config
+      : {}
+  const effectiveMax =
+    typeof partnerCfg.ai_auto_reply_max_override === 'number' &&
+    Number.isFinite(partnerCfg.ai_auto_reply_max_override)
+      ? partnerCfg.ai_auto_reply_max_override
+      : (cfg?.auto_reply_max_per_conversation ?? 10)
+
   return NextResponse.json({
     configured: Boolean(cfg),
     provider: cfg?.provider ?? 'gemini',
@@ -41,7 +53,13 @@ export async function GET(request: Request, { params }: Params) {
     system_prompt: cfg?.system_prompt ?? '',
     is_active: cfg?.is_active ?? true,
     auto_reply_enabled: cfg?.auto_reply_enabled ?? true,
-    auto_reply_max_per_conversation: cfg?.auto_reply_max_per_conversation ?? 10,
+    auto_reply_max_per_conversation: effectiveMax,
+    thinking_level:
+      typeof partnerCfg.ai_thinking_level === 'string'
+        ? partnerCfg.ai_thinking_level
+        : null,
+    semantic_search_enabled: partnerCfg.ai_semantic_search_enabled === true,
+    faq_first_handoff: partnerCfg.ai_faq_first_handoff === true,
     updated_at: cfg?.updated_at ?? null,
   })
 }
@@ -86,14 +104,34 @@ export async function PATCH(request: Request, { params }: Params) {
   if (typeof body.auto_reply_enabled === 'boolean') {
     patch.auto_reply_enabled = body.auto_reply_enabled
   }
-  if (
+  let overrideMax: number | undefined
+  if (body.auto_reply_max_per_conversation === null) {
+    overrideMax = 0
+    patch.auto_reply_max_per_conversation = 20
+  } else if (
     typeof body.auto_reply_max_per_conversation === 'number' &&
     Number.isFinite(body.auto_reply_max_per_conversation)
   ) {
-    patch.auto_reply_max_per_conversation = Math.max(
-      1,
-      Math.min(20, Math.floor(body.auto_reply_max_per_conversation)),
+    const requested = Math.max(
+      0,
+      Math.min(10000, Math.floor(body.auto_reply_max_per_conversation)),
     )
+    overrideMax = requested
+    // Keep legacy DB column within 1..20 CHECK constraint until migration 067 is applied;
+    // true value (0 = unlimited, or 1..10000) lives in accounts.partner_config.ai_auto_reply_max_override.
+    patch.auto_reply_max_per_conversation =
+      requested === 0 ? 20 : Math.max(1, Math.min(20, requested))
+  }
+
+  if (overrideMax !== undefined) {
+    const nextCfg = {
+      ...(account.partner_config ?? {}),
+      ai_auto_reply_max_override: overrideMax,
+    }
+    await db
+      .from('accounts')
+      .update({ partner_config: nextCfg, updated_at: new Date().toISOString() })
+      .eq('id', account.id)
   }
 
   const { data: existing } = await db
@@ -157,7 +195,12 @@ export async function PATCH(request: Request, { params }: Params) {
       },
     })
 
-    return NextResponse.json({ ok: true, ...created })
+    return NextResponse.json({
+      ok: true,
+      ...created,
+      auto_reply_max_per_conversation:
+        overrideMax ?? created.auto_reply_max_per_conversation,
+    })
   }
 
   const { data: updated, error } = await db
@@ -193,5 +236,10 @@ export async function PATCH(request: Request, { params }: Params) {
     },
   })
 
-  return NextResponse.json({ ok: true, ...updated })
+  return NextResponse.json({
+    ok: true,
+    ...updated,
+    auto_reply_max_per_conversation:
+      overrideMax ?? updated.auto_reply_max_per_conversation,
+  })
 }

@@ -28,6 +28,7 @@ import {
 } from '@/lib/whatsapp/waba-pairing'
 import { encrypt, decrypt } from '@/lib/whatsapp/encryption'
 import { resolveVerifyTokenForSave } from '@/lib/whatsapp/verify-token'
+import { logPlatformEvent } from '@/lib/admin/activity'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { emitPartnerWebhook } from '@/lib/partner/webhooks'
 import { getT } from '@/lib/i18n/translate'
@@ -558,6 +559,21 @@ export async function POST(request: Request) {
         meta: registrationMeta,
         phone_info: phoneInfo,
       })
+    }
+
+    try {
+      void logPlatformEvent(supabaseAdmin(), {
+        action: 'whatsapp.config.updated',
+        targetType: 'account',
+        targetId: accountId,
+        actorUserId: userId,
+        metadata: {
+          registered: registeredAt != null,
+          registration_skipped: registrationSkipped,
+        },
+      })
+    } catch {
+      // Best-effort audit log only.
     }
 
     return NextResponse.json({

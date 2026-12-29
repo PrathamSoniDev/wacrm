@@ -12,6 +12,7 @@ import {
   RATE_LIMITS,
 } from '@/lib/rate-limit'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
+import { logPlatformEvent } from '@/lib/admin/activity'
 import {
   completeEmbeddedSignupForAccount,
   EmbeddedSignupError,
@@ -76,8 +77,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
     }
 
+    const adminDb = supabaseAdmin()
     const result = await completeEmbeddedSignupForAccount({
-      db: supabaseAdmin(),
+      db: adminDb,
       accountId,
       actorUserId: userId,
       code: body.code ?? '',
@@ -87,6 +89,16 @@ export async function POST(request: Request) {
       pin: body.pin ?? null,
       redirectUri: body.redirect_uri,
     })
+
+    if (result.saved) {
+      void logPlatformEvent(adminDb, {
+        action: 'whatsapp.embedded_signup.completed',
+        targetType: 'account',
+        targetId: accountId,
+        actorUserId: userId,
+        metadata: { coexistence: body.coexistence === true },
+      })
+    }
 
     return NextResponse.json(result)
   } catch (error) {

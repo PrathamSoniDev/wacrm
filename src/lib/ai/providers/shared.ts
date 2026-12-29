@@ -15,6 +15,8 @@ export interface ProviderArgs {
   timeoutMs: number
   /** Custom OpenAI-compatible base URL; omitted for native providers. */
   baseUrl?: string | null
+  /** Optional Gemini reasoning/thinking level ('low' | 'medium' | 'high'). */
+  thinkingLevel?: 'low' | 'medium' | 'high' | null
 }
 
 /**

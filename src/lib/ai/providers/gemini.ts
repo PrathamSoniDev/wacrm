@@ -156,16 +156,22 @@ async function geminiHttpError(res: Response): Promise<GeminiAttemptError> {
 
 async function callSingleGeminiModel(
   modelName: string,
+  primaryModel: string,
   args: ProviderArgs & { tools?: GeminiToolRuntime },
   perAttemptTimeoutMs: number,
 ): Promise<ProviderResult> {
-  const { apiKey, systemPrompt, messages, tools } = args
+  const { apiKey, systemPrompt, messages, tools, thinkingLevel } = args
   const url = `${GEMINI_API_BASE}/${encodeURIComponent(modelName)}:generateContent`
   // Always start each model attempt with a fresh contents array so partial
   // tool-call turns from a failed layer never pollute the next model.
   const contents: GeminiContent[] = normalizeForGemini(messages)
   const hasTools = Boolean(tools && tools.declarations.length > 0)
   const maxHops = hasTools ? Math.max(1, Math.min(6, tools?.maxHops ?? 4)) : 1
+  const applyThinking =
+    Boolean(thinkingLevel) &&
+    modelName === primaryModel &&
+    /^gemini-(4|3\.[5-9]|3-)/i.test(modelName) &&
+    !/flash-lite/i.test(modelName)
 
   let promptTokens = 0
   let completionTokens = 0
@@ -173,11 +179,15 @@ async function callSingleGeminiModel(
   let sawUsage = false
 
   for (let hop = 0; hop < maxHops; hop++) {
+    const generationConfig: Record<string, unknown> = {
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
+    }
+    if (applyThinking && thinkingLevel) {
+      generationConfig.thinkingConfig = { thinkingLevel }
+    }
     const payload: Record<string, unknown> = {
       contents,
-      generationConfig: {
-        maxOutputTokens: MAX_OUTPUT_TOKENS,
-      },
+      generationConfig,
     }
     if (systemPrompt.trim()) {
       payload.systemInstruction = { parts: [{ text: systemPrompt }] }
@@ -326,7 +336,12 @@ export async function generateGemini(
     }
 
     try {
-      return await callSingleGeminiModel(candidate, args, perAttemptTimeoutMs)
+      return await callSingleGeminiModel(
+        candidate,
+        normalizedModel,
+        args,
+        perAttemptTimeoutMs,
+      )
     } catch (err) {
       if (err instanceof GeminiAttemptError) {
         lastError = err.aiError

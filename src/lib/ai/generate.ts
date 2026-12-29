@@ -37,6 +37,7 @@ export async function generateReply(args: GenerateArgs): Promise<GenerateResult>
     messages,
     timeoutMs,
     baseUrl: config.baseUrl,
+    ...(config.thinkingLevel ? { thinkingLevel: config.thinkingLevel } : {}),
   }
 
   let result: { text: string; usage: AiUsage | null }

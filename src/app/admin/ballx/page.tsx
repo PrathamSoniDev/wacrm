@@ -28,6 +28,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { PartnerAuditLogsCard } from "@/components/admin/partner-audit-logs-card";
+import { PartnerAiControlsCard } from "@/components/admin/partner-ai-controls-card";
 import type { BallxAnalyticsSummary } from "@/lib/admin/ballx-analytics";
 
 export default function AdminBallxAnalyticsPage() {
@@ -371,6 +372,9 @@ export default function AdminBallxAnalyticsPage() {
               )}
             </CardContent>
           </Card>
+
+          {/* Partner AI & Feature Controls */}
+          <PartnerAiControlsCard />
 
           {/* Partner Audit Logs */}
           <PartnerAuditLogsCard range={range} />

@@ -17,16 +17,27 @@ const t = getT('LibErrors')
 // ============================================================
 
 const OPENAI_EMBEDDINGS_URL = 'https://api.openai.com/v1/embeddings'
+const GEMINI_BATCH_EMBED_URL =
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
 
 export const EMBEDDING_MODEL = 'text-embedding-3-small'
+export const GEMINI_EMBEDDING_MODEL = 'gemini-embedding-001'
 export const EMBEDDING_DIMENSIONS = 1536
 
-// OpenAI accepts an array input; keep batches modest so a big re-index
-// stays under request-size limits and partial failures are cheap.
+// Keep batches modest so a big re-index stays under request-size limits
+// and partial failures are cheap.
 const BATCH_SIZE = 96
 
 interface EmbeddingResponse {
   data?: { embedding?: number[]; index?: number }[]
+}
+
+interface GeminiBatchEmbedResponse {
+  embeddings?: { values?: number[] }[]
+}
+
+export function isGeminiApiKey(apiKey: string): boolean {
+  return apiKey.trim().startsWith('AIza')
 }
 
 /** Format a vector for a pgvector column / RPC param: `[0.1,0.2,...]`.
@@ -36,10 +47,66 @@ export function toVectorLiteral(embedding: number[]): string {
   return `[${embedding.join(',')}]`
 }
 
+async function embedTextsGemini(
+  apiKey: string,
+  inputs: string[],
+  timeoutMs: number,
+): Promise<number[][]> {
+  const out: number[][] = []
+
+  for (let start = 0; start < inputs.length; start += BATCH_SIZE) {
+    const batch = inputs.slice(start, start + BATCH_SIZE)
+
+    let res: Response
+    try {
+      res = await fetch(GEMINI_BATCH_EMBED_URL, {
+        method: 'POST',
+        headers: {
+          'x-goog-api-key': apiKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          requests: batch.map((text) => ({
+            model: `models/${GEMINI_EMBEDDING_MODEL}`,
+            content: { parts: [{ text }] },
+            outputDimensionality: EMBEDDING_DIMENSIONS,
+          })),
+        }),
+        signal: AbortSignal.timeout(timeoutMs),
+      })
+    } catch (err) {
+      throw toNetworkError(err)
+    }
+
+    if (!res.ok) {
+      throw await providerHttpError('Gemini embeddings', res)
+    }
+
+    const data = (await res.json().catch(() => null)) as GeminiBatchEmbedResponse | null
+    const rows = data?.embeddings
+    if (!rows || rows.length !== batch.length) {
+      throw new AiError(t('ai.embeddingsMalformed'), {
+        code: 'embeddings_malformed',
+      })
+    }
+
+    for (const row of rows) {
+      if (!Array.isArray(row.values) || row.values.length === 0) {
+        throw new AiError(t('ai.embeddingsMissingVector'), {
+          code: 'embeddings_malformed',
+        })
+      }
+      out.push(row.values)
+    }
+  }
+
+  return out
+}
+
 /**
- * Embed a list of strings, preserving input order. Batched; throws
- * `AiError` on provider/network failure so callers can decide whether
- * to degrade (retrieval) or surface (ingest).
+ * Embed a list of strings, preserving input order. Automatically uses
+ * Google Gemini `gemini-embedding-001` (1536 dims) when given a Gemini key
+ * (`AIza...`), and OpenAI `text-embedding-3-small` otherwise.
  */
 export async function embedTexts(
   apiKey: string,
@@ -47,6 +114,11 @@ export async function embedTexts(
 ): Promise<number[][]> {
   if (inputs.length === 0) return []
   const timeoutMs = aiRequestTimeoutMs()
+
+  if (isGeminiApiKey(apiKey)) {
+    return embedTextsGemini(apiKey, inputs, timeoutMs)
+  }
+
   const out: number[][] = []
 
   for (let start = 0; start < inputs.length; start += BATCH_SIZE) {

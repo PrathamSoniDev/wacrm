@@ -246,10 +246,19 @@ describe('Partner API v4 Parity', () => {
     expect(msgEqCalls).toEqual([['conversation_id', 'conv-87']])
   })
 
-  it('upserts missing ai_configs on PATCH using created_by and clamps max replies to 20', async () => {
+  it('upserts missing ai_configs on PATCH using created_by, clamps legacy column to 20, and stores true override', async () => {
     let capturedUpsert: Record<string, unknown> | null = null
+    let capturedAccountUpdate: Record<string, unknown> | null = null
     h.db = {
       from: (table: string) => {
+        if (table === 'accounts') {
+          return {
+            update: (payload: Record<string, unknown>) => {
+              capturedAccountUpdate = payload
+              return { eq: async () => ({ error: null }) }
+            },
+          }
+        }
         if (table !== 'ai_configs') throw new Error(`Unexpected table ${table}`)
         return {
           select: () => ({
@@ -293,6 +302,8 @@ describe('Partner API v4 Parity', () => {
       params: Promise.resolve({ id: 'wp-87' }),
     })
     expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.auto_reply_max_per_conversation).toBe(99)
     expect(capturedUpsert).toMatchObject({
       account_id: 'acct-1',
       created_by: 'owner-1',
@@ -301,5 +312,9 @@ describe('Partner API v4 Parity', () => {
       auto_reply_max_per_conversation: 20,
     })
     expect(capturedUpsert).not.toHaveProperty('user_id')
+    expect(
+      ((capturedAccountUpdate as { partner_config?: Record<string, unknown> } | null)?.partner_config ?? {})
+        .ai_auto_reply_max_override,
+    ).toBe(99)
   })
 })

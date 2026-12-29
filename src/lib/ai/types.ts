@@ -20,6 +20,8 @@ export function isAiProvider(value: unknown): value is AiProvider {
   return typeof value === 'string' && (AI_PROVIDERS as readonly string[]).includes(value)
 }
 
+export type GeminiThinkingLevel = 'low' | 'medium' | 'high'
+
 /**
  * Account AI setup, decrypted and ready to use. Produced by
  * `loadAiConfig` — `apiKey` is the plaintext BYO provider key
@@ -39,10 +41,18 @@ export interface AiConfig {
    *  agent's `auth.users.id`, or null to leave it unassigned (drop into
    *  the shared queue). */
   handoffAgentId: string | null
-  /** Optional OpenAI-compatible key for embeddings. When set, the
+  /** Optional OpenAI-compatible or Gemini key for embeddings. When set, the
    *  knowledge base is embedded and semantic retrieval turns on; when
    *  null, retrieval falls back to lexical full-text search. */
   embeddingsApiKey: string | null
+  /** Optional Gemini reasoning/thinking level override (e.g. 'low' for gemini-4-hydrogen). */
+  thinkingLevel?: GeminiThinkingLevel | null
+  /** When true, auto-reply prioritizes FAQ/KB answers and only hands off on explicit human request or urgent disputes. */
+  faqFirstHandoff?: boolean
+  /** Optional per-conversation cap override from partner_config (0 = unlimited). */
+  autoReplyMaxOverride?: number | null
+  /** Whether WhatsApp location pins (lat/lng) are included in AI context (defaults true). */
+  locationContextEnabled?: boolean
 }
 
 /** A single conversation turn in the shape both providers accept. */

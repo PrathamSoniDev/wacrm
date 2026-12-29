@@ -11,6 +11,8 @@ import { embedTexts } from '@/lib/ai/embeddings'
 import { AiError, isAiProvider, type AiProvider } from '@/lib/ai/types'
 import { normalizeOpenAiCompatibleBaseUrl } from '@/lib/ai/providers/openai-compatible'
 import { canReuseStoredAiKey } from '@/lib/ai/stored-key'
+import { logPlatformEvent } from '@/lib/admin/activity'
+import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -269,6 +271,24 @@ export async function POST(request: Request) {
       }
     }
 
+    try {
+      void logPlatformEvent(supabaseAdmin(), {
+        action: 'ai.config.updated',
+        targetType: 'account',
+        targetId: accountId,
+        actorUserId: userId,
+        metadata: {
+          provider,
+          model,
+          is_active: isActive,
+          auto_reply_enabled: autoReplyEnabled,
+          auto_reply_max_per_conversation: maxPer,
+        },
+      })
+    } catch {
+      // Best-effort audit log only.
+    }
+
     return NextResponse.json({ success: true })
   } catch (err) {
     return toErrorResponse(err)
@@ -283,7 +303,7 @@ export async function POST(request: Request) {
  */
 export async function DELETE() {
   try {
-    const { supabase, accountId } = await requireRole('admin')
+    const { supabase, accountId, userId } = await requireRole('admin')
     const { error } = await supabase
       .from('ai_configs')
       .delete()
@@ -295,6 +315,17 @@ export async function DELETE() {
         { status: 500 },
       )
     }
+    try {
+      void logPlatformEvent(supabaseAdmin(), {
+        action: 'ai.config.deleted',
+        targetType: 'account',
+        targetId: accountId,
+        actorUserId: userId,
+      })
+    } catch {
+      // Best-effort audit log only.
+    }
+
     return NextResponse.json({ success: true })
   } catch (err) {
     return toErrorResponse(err)
