@@ -383,7 +383,11 @@ export async function POST(request: Request) {
     })
   }
 
-  if (partnerCfg.ballx_partner_tools_enabled === true && catalogCfg) {
+  if (
+    auth.partnerSource === 'ballx' &&
+    partnerCfg.ballx_partner_tools_enabled !== false &&
+    catalogCfg
+  ) {
     webchatRuntimes.push(
       createBallxPartnerToolsRuntime({
         cfg: catalogCfg,
@@ -394,7 +398,10 @@ export async function POST(request: Request) {
     systemPrompt = `${systemPrompt}\n\n${buildBallxPartnerToolsInstruction()}`
   }
 
-  if (partnerCfg.ballx_raffle_tools_enabled === true) {
+  if (
+    auth.partnerSource === 'ballx' &&
+    partnerCfg.ballx_raffle_tools_enabled !== false
+  ) {
     const raffleResolved = resolveRaffleConfig(partnerCfg, {
       isInternalBallx,
       fallbackStoreKey: scopedStoreApiKey ?? null,

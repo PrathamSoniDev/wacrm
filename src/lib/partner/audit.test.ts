@@ -7,6 +7,10 @@ describe('sanitizeAuditMetadata', () => {
     const cleaned = sanitizeAuditMetadata({
       plan: 'pro',
       api_key: 'super-secret',
+      total_tokens: 1549,
+      prompt_tokens: 1200,
+      completion_tokens: 349,
+      tokens_used: 1549,
       nested: {
         accessToken: 'tok_123',
         webhook_secret: 'whsec_abc',
@@ -20,6 +24,10 @@ describe('sanitizeAuditMetadata', () => {
 
     expect(cleaned.plan).toBe('pro')
     expect(cleaned.api_key).toBe('[REDACTED]')
+    expect(cleaned.total_tokens).toBe(1549)
+    expect(cleaned.prompt_tokens).toBe(1200)
+    expect(cleaned.completion_tokens).toBe(349)
+    expect(cleaned.tokens_used).toBe(1549)
     expect(cleaned.nested).toEqual({
       accessToken: '[REDACTED]',
       webhook_secret: '[REDACTED]',

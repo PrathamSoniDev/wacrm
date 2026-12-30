@@ -324,12 +324,15 @@ export async function generateGemini(
   const chain = buildGeminiFallbackChain(normalizedModel)
   // Primary gets 1 immediate attempt + 1 backoff retry, then layers 2–5 once each.
   const attempts = [chain[0], ...chain]
-  const perAttemptTimeoutMs = Math.min(timeoutMs, 15_000)
 
   let lastError: AiError | null = null
 
   for (let idx = 0; idx < attempts.length; idx++) {
     const candidate = attempts[idx]
+    const attemptTimeoutMs =
+      idx < attempts.length - 1
+        ? Math.min(timeoutMs, 8_000)
+        : Math.min(timeoutMs, 15_000)
     if (idx > 0) {
       const delay = FALLBACK_BACKOFF_MS[idx - 1] ?? 500
       await sleepMs(delay)
@@ -340,13 +343,26 @@ export async function generateGemini(
         candidate,
         normalizedModel,
         args,
-        perAttemptTimeoutMs,
+        attemptTimeoutMs,
       )
     } catch (err) {
       if (err instanceof GeminiAttemptError) {
         lastError = err.aiError
         if (!err.retryable || idx === attempts.length - 1) {
           throw err.aiError
+        }
+        // Skip the duplicate retry of layer 1 when it times out or hits 429 quota
+        // so we cascade immediately to faster fallback layers.
+        if (
+          idx === 0 &&
+          attempts[1] === candidate &&
+          (err.aiError.code === 'timeout' || err.aiError.code === 'rate_limited')
+        ) {
+          console.warn(
+            `[ai/gemini] attempt 1/${attempts.length} (${candidate}) failed (${err.aiError.code}): ${err.aiError.message}; skipping retry and falling back immediately...`,
+          )
+          idx++
+          continue
         }
         console.warn(
           `[ai/gemini] attempt ${idx + 1}/${attempts.length} (${candidate}) failed (${err.aiError.code}): ${err.aiError.message}; falling back...`,

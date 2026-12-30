@@ -217,7 +217,8 @@ export async function dispatchInboundToAiReply(
     let contactPhone = ''
     const needContactPhone =
       partnerCfg.bot_api_enabled === true ||
-      partnerCfg.ballx_raffle_tools_enabled === true
+      (partnerAcct?.partner_source === 'ballx' &&
+        partnerCfg.ballx_raffle_tools_enabled !== false)
     if (needContactPhone) {
       const { data: contactRow } = await db
         .from('contacts')
@@ -283,7 +284,11 @@ export async function dispatchInboundToAiReply(
       })
     }
 
-    if (partnerCfg.ballx_partner_tools_enabled === true && catalogCfg) {
+    if (
+      partnerAcct?.partner_source === 'ballx' &&
+      partnerCfg.ballx_partner_tools_enabled !== false &&
+      catalogCfg
+    ) {
       toolRuntimes.push(
         createBallxPartnerToolsRuntime({
           cfg: catalogCfg,
@@ -295,7 +300,8 @@ export async function dispatchInboundToAiReply(
     }
 
     const raffleResolved =
-      partnerCfg.ballx_raffle_tools_enabled === true
+      partnerAcct?.partner_source === 'ballx' &&
+      partnerCfg.ballx_raffle_tools_enabled !== false
         ? resolveRaffleConfig(partnerCfg, {
             isInternalBallx,
             fallbackStoreKey: scopedStoreApiKey ?? null,

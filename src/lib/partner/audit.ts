@@ -2,6 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 const SENSITIVE_KEY_RE =
   /secret|token|password|api_?key|authorization|signature|access_token|private_?key|credential/i
+const SAFE_METRIC_KEYS = new Set([
+  'total_tokens',
+  'prompt_tokens',
+  'completion_tokens',
+  'tokens_used',
+])
 const MAX_STRING_LEN = 500
 const MAX_DEPTH = 4
 
@@ -36,7 +42,7 @@ function sanitizeValue(value: unknown, depth: number): unknown {
   if (typeof value === 'object') {
     const out: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (SENSITIVE_KEY_RE.test(k)) {
+      if (!SAFE_METRIC_KEYS.has(k.toLowerCase()) && SENSITIVE_KEY_RE.test(k)) {
         out[k] = '[REDACTED]'
       } else {
         out[k] = sanitizeValue(v, depth + 1)

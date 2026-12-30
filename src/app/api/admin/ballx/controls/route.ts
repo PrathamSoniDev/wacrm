@@ -121,8 +121,8 @@ export async function GET() {
           semanticSearchEnabled: pcfg.ai_semantic_search_enabled === true,
           faqFirstHandoff: pcfg.ai_faq_first_handoff === true,
           locationContextEnabled: pcfg.ai_location_context_enabled !== false,
-          partnerToolsEnabled: pcfg.ballx_partner_tools_enabled === true,
-          raffleToolsEnabled: pcfg.ballx_raffle_tools_enabled === true,
+          partnerToolsEnabled: pcfg.ballx_partner_tools_enabled !== false,
+          raffleToolsEnabled: pcfg.ballx_raffle_tools_enabled !== false,
           hasPlatformBotKey:
             (typeof pcfg.ballx_platform_bot_key_enc === 'string' &&
               pcfg.ballx_platform_bot_key_enc.length > 0) ||

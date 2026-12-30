@@ -590,4 +590,69 @@ describe('generateGemini — 5-layer fallback chain', () => {
     expect(fetchMock).toHaveBeenCalledTimes(6)
     warn.mockRestore()
   })
+
+  it('skips duplicate layer-1 retry on 429 rate_limited and falls back immediately to layer 2', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        errResponse(429, { error: { message: 'Quota exceeded' } }),
+      )
+      .mockResolvedValueOnce(
+        okResponse({
+          candidates: [
+            { content: { parts: [{ text: 'Immediate fallback on 429!' }] } },
+          ],
+        }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const res = await generateReply({
+      config: config({
+        provider: 'gemini',
+        model: 'gemini-4-hydrogen',
+        apiKey: 'AIza-test-key',
+      }),
+      systemPrompt: 'sys',
+      messages: [{ role: 'user', content: 'Hi' }],
+    })
+
+    expect(res.text).toBe('Immediate fallback on 429!')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls[0][0]).toContain('/gemini-4-hydrogen:')
+    expect(fetchMock.mock.calls[1][0]).toContain('/gemini-3.5-flash-lite:')
+    warn.mockRestore()
+  })
+
+  it('skips duplicate layer-1 retry on timeout and falls back immediately to layer 2', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const timeoutErr = new DOMException('The operation was aborted due to timeout', 'TimeoutError')
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(timeoutErr)
+      .mockResolvedValueOnce(
+        okResponse({
+          candidates: [
+            { content: { parts: [{ text: 'Immediate fallback on timeout!' }] } },
+          ],
+        }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const res = await generateReply({
+      config: config({
+        provider: 'gemini',
+        model: 'gemini-4-hydrogen',
+        apiKey: 'AIza-test-key',
+      }),
+      systemPrompt: 'sys',
+      messages: [{ role: 'user', content: 'Hi' }],
+    })
+
+    expect(res.text).toBe('Immediate fallback on timeout!')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls[0][0]).toContain('/gemini-4-hydrogen:')
+    expect(fetchMock.mock.calls[1][0]).toContain('/gemini-3.5-flash-lite:')
+    warn.mockRestore()
+  })
 })
