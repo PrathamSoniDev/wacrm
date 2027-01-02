@@ -3197,7 +3197,10 @@
       "terms": "이용약관",
       "signIn": "로그인",
       "whatsappSupport": "WhatsApp 지원 채팅",
-      "officialWebsite": "공식 웹사이트:"
+      "officialWebsite": "공식 웹사이트:",
+      "listingsPartnerships": "리스팅 및 공식 파트너십",
+      "officialPartnerBrazil": "공식 파트너 · 브라질",
+      "ballxPartnerAria": "BALLX — 브라질 WatBot 공식 파트너"
     }
   },
   "AuthPromo": {
