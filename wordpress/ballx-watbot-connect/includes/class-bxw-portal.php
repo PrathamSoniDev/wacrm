@@ -351,25 +351,17 @@ class BXW_Portal {
 
 	/* Dashboard */
 	public static function ajax_analytics() {
-		list( $user_id, $ext_id ) = self::require_subscribed_merchant();
-		$force                    = isset( $_POST['force'] ) && '1' === sanitize_key( wp_unslash( $_POST['force'] ) );
-		$range                    = isset( $_POST['range'] ) ? (int) $_POST['range'] : 7;
-		$res                      = BXW_API_Client::get_analytics( $ext_id, $force, $range );
-		if ( ! is_wp_error( $res ) && array_key_exists( 'whatsapp_connected', $res ) ) {
-			self::set_local_wa_flag( $user_id, $ext_id, ! empty( $res['whatsapp_connected'] ) ? 1 : 0, (string) ( $res['display_phone_number'] ?? '' ) );
-		}
-		self::respond( $res );
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$force            = isset( $_POST['force'] ) && '1' === sanitize_key( wp_unslash( $_POST['force'] ) );
+		$range            = isset( $_POST['range'] ) ? (int) $_POST['range'] : 7;
+		self::respond( BXW_API_Client::get_analytics( $ext_id, $force, $range ) );
 	}
 
 	/* WhatsApp Connection */
 	public static function ajax_wa_status() {
-		list( $user_id, $ext_id ) = self::require_subscribed_merchant();
-		$force                    = isset( $_POST['force'] ) && '1' === sanitize_key( wp_unslash( $_POST['force'] ) );
-		$res                      = BXW_API_Client::get_whatsapp_status( $ext_id, $force );
-		if ( ! is_wp_error( $res ) && array_key_exists( 'connected', $res ) ) {
-			self::set_local_wa_flag( $user_id, $ext_id, ! empty( $res['connected'] ) ? 1 : 0, (string) ( $res['display_phone_number'] ?? '' ) );
-		}
-		self::respond( $res );
+		list( , $ext_id ) = self::require_subscribed_merchant();
+		$force            = isset( $_POST['force'] ) && '1' === sanitize_key( wp_unslash( $_POST['force'] ) );
+		self::respond( BXW_API_Client::get_whatsapp_status( $ext_id, $force ) );
 	}
 
 	public static function ajax_wa_direct() {
@@ -1142,6 +1134,9 @@ class BXW_Portal {
 		</div>
 		<?php
 
+		// BALLX 7.1.0: boca — o BXW_Trial mostra a faixa "teste grátis: faltam X dias" aqui.
+		do_action( 'ballx_watbot_portal_depois_hero', $user_id, $subscribed );
+
 		if ( ! $subscribed ) {
 			self::render_paywall( $user_id );
 			echo '</div>';
@@ -1208,6 +1203,9 @@ class BXW_Portal {
 		$biz_ai          = (int) BXW_Settings::get( 'plan_business_ai_replies', 3000 );
 		$disc_pct        = BXW_Subscription::get_user_discount_pct( $user_id );
 		$ballx_holder    = BXW_Subscription::is_ballx_holder( $user_id ); // BALLX 6.0.1
+
+		// BALLX 7.1.0: boca — o BXW_Trial mostra o cartão "Testar 7 dias grátis" aqui.
+		do_action( 'ballx_watbot_portal_paywall_topo', $user_id );
 		?>
 		<div class="bxw-card">
 			<span class="bxw-pill"><?php echo esc_html__( 'Assinatura Mensal • Mercado Pago', 'ballx-watbot-connect' ); ?></span>

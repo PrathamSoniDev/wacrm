@@ -11,13 +11,33 @@ export interface BallxToolHttpConfig {
 
 export interface BallxPartnerToolContext {
   cfg: BallxToolHttpConfig
+  /** Store vendor ID passed as required `?loja=<id>` on BALLX Parceiros / Reserva routes. */
+  loja?: number | string | null
   defaultPartnerId?: number | null
+  /** Verified customer WhatsApp phone (digits-only recommended) sent as `telefone` on `/ferramenta/acao`. */
+  customerPhone?: string | null
   onToolCall?: (info: {
     toolName: string
     args: Record<string, unknown>
     ok: boolean
     status?: number
   }) => void
+}
+
+function normalizeDigits(raw: unknown): string {
+  if (typeof raw !== 'string' && typeof raw !== 'number') return ''
+  return String(raw).replace(/\D+/g, '')
+}
+
+function resolveLojaParam(ctx: BallxPartnerToolContext): string {
+  if (ctx.loja !== undefined && ctx.loja !== null) {
+    const clean = String(ctx.loja).trim()
+    if (clean) return clean
+  }
+  if (ctx.defaultPartnerId && ctx.defaultPartnerId > 0) {
+    return String(ctx.defaultPartnerId)
+  }
+  return ''
 }
 
 async function partnerToolFetch(
@@ -84,7 +104,7 @@ export const BALLX_PARTNER_TOOL_DECLARATIONS: GeminiFunctionDeclaration[] = [
   {
     name: 'ballx_run_partner_tool',
     description:
-      'Execute a dynamic partner tool action previously discovered via ballx_list_partner_tools. Pass required fields inside dados (including lat/lng when the customer sends a WhatsApp location pin).',
+      'Execute a dynamic partner tool action previously discovered via ballx_list_partner_tools (including BALLX Reserva 1.8.0 actions: pontos, buscar, servicos, equipe, dias, horarios, orcamento, reservar, minhas, cancelar, promoter_quem, promoter_lista). Pass required fields inside dados (e.g. lat/lng, servico, data, inicio, saida, profissional, atributos, adultos, criancas, cafe, placa, cpf, ref, carro_ok, tem_ballx).',
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -94,16 +114,16 @@ export const BALLX_PARTNER_TOOL_DECLARATIONS: GeminiFunctionDeclaration[] = [
         },
         ferramenta: {
           type: 'STRING',
-          description: 'Tool identifier returned by ballx_list_partner_tools.',
+          description: 'Tool identifier returned by ballx_list_partner_tools (e.g. "reserva").',
         },
         acao: {
           type: 'STRING',
-          description: 'Action name returned by ballx_list_partner_tools.',
+          description: 'Action name returned by ballx_list_partner_tools (e.g. pontos, buscar, servicos, equipe, dias, horarios, orcamento, reservar, minhas, cancelar, promoter_quem, promoter_lista).',
         },
         dados: {
           type: 'OBJECT',
           description:
-            'Key-value payload matching the tool expected fields (e.g. lat, lng, cep, data, horario, observacoes).',
+            'Key-value payload matching the tool expected fields (e.g. lat, lng, cep, servico, data, mes, inicio, saida, profissional, quantidade, nome, adultos, criancas, cafe, atributos, placa, cpf, ref, carro_ok, aceite, tem_ballx).',
         },
       },
       required: ['ferramenta', 'acao'],
@@ -151,6 +171,7 @@ export async function executeBallxPartnerTool(
   ctx: BallxPartnerToolContext,
 ): Promise<Record<string, unknown>> {
   let result: { ok: true; data: Record<string, unknown> } | { ok: false; status: number; error: string }
+  const loja = resolveLojaParam(ctx)
 
   switch (name) {
     case 'ballx_list_partner_tools': {
@@ -160,10 +181,11 @@ export async function executeBallxPartnerTool(
           : ctx.defaultPartnerId
             ? String(ctx.defaultPartnerId)
             : ''
-      const query = parceiroRaw
-        ? `?parceiro=${encodeURIComponent(parceiroRaw)}`
-        : ''
-      result = await partnerToolFetch(ctx.cfg, 'GET', `/ferramentas${query}`)
+      const params = new URLSearchParams()
+      if (loja) params.set('loja', loja)
+      if (parceiroRaw) params.set('parceiro', parceiroRaw)
+      const qs = params.toString()
+      result = await partnerToolFetch(ctx.cfg, 'GET', `/ferramentas${qs ? `?${qs}` : ''}`)
       break
     }
     case 'ballx_run_partner_tool': {
@@ -179,23 +201,33 @@ export async function executeBallxPartnerTool(
           : ctx.defaultPartnerId
             ? String(ctx.defaultPartnerId)
             : ''
+      const parceiroVal: number | string | undefined = parceiroRaw
+        ? /^\d+$/.test(parceiroRaw)
+          ? Number(parceiroRaw)
+          : parceiroRaw
+        : undefined
       const dados =
         rawArgs.dados &&
         typeof rawArgs.dados === 'object' &&
         !Array.isArray(rawArgs.dados)
           ? (rawArgs.dados as Record<string, unknown>)
           : {}
+      const telefone =
+        normalizeDigits(ctx.customerPhone) || normalizeDigits(rawArgs.telefone)
       const payload: Record<string, unknown> = {
         ferramenta,
         acao,
         dados,
-        ...(parceiroRaw ? { parceiro: parceiroRaw } : {}),
+        ...(parceiroVal !== undefined ? { parceiro: parceiroVal } : {}),
+        ...(telefone ? { telefone } : {}),
       }
-      result = await partnerToolFetch(ctx.cfg, 'POST', '/ferramenta/acao', payload)
+      const query = loja ? `?loja=${encodeURIComponent(loja)}` : ''
+      result = await partnerToolFetch(ctx.cfg, 'POST', `/ferramenta/acao${query}`, payload)
       break
     }
     case 'ballx_find_nearby_partners': {
       const params = new URLSearchParams()
+      if (loja) params.set('loja', loja)
       if (typeof rawArgs.cep === 'string' && rawArgs.cep.trim()) {
         params.set('cep', rawArgs.cep.replace(/\D+/g, ''))
       }
@@ -253,12 +285,18 @@ export function createBallxPartnerToolsRuntime(
 
 export function buildBallxPartnerToolsInstruction(): string {
   return [
-    '### Ferramentas Dinâmicas de Parceiros & Localização',
+    '### Ferramentas Dinâmicas de Parceiros, Localização & BALLX Reserva 1.8.0',
     '- Quando o cliente enviar um pino de localização no WhatsApp (`[WhatsApp Location Pin: ... lat,lng]`), extraia `lat` e `lng` diretamente dessas coordenadas e use `ballx_find_nearby_partners` (ou passe `lat`/`lng` em `ballx_run_partner_tool`).',
     '- Se o cliente informar um CEP, use `ballx_find_nearby_partners` com `cep`.',
-    '- Antes de executar qualquer serviço dinâmico (guincho, agendamento, reserva, orçamento), chame `ballx_list_partner_tools` para ver os campos obrigatórios e a descrição atualizada da ferramenta.',
-    '- Só chame `ballx_run_partner_tool` depois de confirmar os dados obrigatórios com o cliente.',
-    '- Nunca invente disponibilidade, valores de orçamento ou distâncias.',
+    '- Antes de executar qualquer serviço dinâmico (guincho, agendamento, reserva, orçamento), chame `ballx_list_partner_tools` para ler as ações e campos atualizados (nunca faça hard-code). Toda resposta traz `ok` e um `texto` pronto em português que pode ser reutilizado diretamente.',
+    '- Só chame `ballx_run_partner_tool` depois de confirmar os dados obrigatórios com o cliente. Nunca invente disponibilidade, valores de orçamento ou distâncias.',
+    '- **Pagamento (Reserva):** O bot nunca cobra online — reservas feitas pelo bot são pagas no balcão. Se o cliente quiser pagar online, envie o link do serviço retornado por `servicos`.',
+    '- **Desconto BALLX:** Antes de chamar `orcamento` ou `reservar`, pergunte: "Você tem BALLX na sua carteira?". Se sim, envie `tem_ballx: true` em `orcamento` e `reservar` (o orçamento mostra o preço `com_ballx`). Se não, ofereça explicar como conseguir BALLX.',
+    '- **Barbearia / Salão (equipe):** Chame `servicos` -> `equipe` (com `servico` e `data`) para listar profissionais e horários livres -> `reservar` com `profissional` (ID retornado por `equipe`). Para 2+ serviços (ex.: corte + barba), faça chamadas `reservar` em sequência, uma por serviço.',
+    '- **Hotel:** Chame `servicos` -> peça check-in (`inicio`), check-out (`saida`), `adultos`, `criancas` e `cafe` (true/false) -> `orcamento` -> `reservar` com `nome`.',
+    '- **Locação de carros:** Chame `servicos` -> datas e opções (`atributos`) -> peça confirmação de idade mínima e CNH e só envie `carro_ok: true` depois que o cliente confirmar -> `orcamento` -> `reservar`.',
+    '- **Parceiro com várias unidades:** Se o cliente informar dia e hora, chame `buscar` (verifica todas as unidades); caso contrário, chame `pontos` e pergunte qual unidade prefere.',
+    '- **Lista VIP / Promoters / Oficina:** Se a primeira mensagem contiver `(ref: ...)`, envie esse texto em `ref` (pode deixar `inicio` vazio). Promoters usam `promoter_quem` -> `promoter_lista`. Oficina/estética automotiva exige `placa`.',
   ].join('\n')
 }
 

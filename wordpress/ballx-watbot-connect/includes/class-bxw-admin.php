@@ -539,6 +539,11 @@ class BXW_Admin {
 			<span id="bxw-provision-status" class="bxw-inline-status" aria-live="polite"></span>
 		</div>
 
+		<?php
+		// BALLX 7.1.0: boca — o BXW_Trial mostra a lista "Em teste grátis" aqui.
+		do_action( 'bxw_admin_overview_depois', $s );
+		?>
+
 		<div class="bxw-admin-card">
 			<h2><?php echo esc_html__( 'Lojistas & Parceiros Conectados', 'ballx-watbot-connect' ); ?></h2>
 			<?php if ( empty( $rows ) ) : ?>
@@ -793,6 +798,9 @@ class BXW_Admin {
 	}
 
 	private static function render_payout_section() {
+		// BALLX 7.2.0: boca — o BXW_Repasse_Envio mostra os contadores, o envio (USDT) e a confirmação aqui.
+		do_action( 'bxw_payout_topo' );
+
 		$rows = wp_cache_get( 'bxw_payout_rows', 'bxw' );
 		if ( false === $rows || ! is_array( $rows ) ) {
 			global $wpdb;

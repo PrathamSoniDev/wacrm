@@ -78,11 +78,14 @@ class BXW_Assistant_Widget {
 				'restUrl'        => esc_url_raw( rest_url( BXW_REST_NS . '/assistant/chat' ) ),
 				'ajaxUrl'        => esc_url_raw( admin_url( 'admin-ajax.php' ) ),
 				'nonce'          => wp_create_nonce( self::NONCE_ACTION ),
+				// 7.0.3: crachá do próprio WordPress — sem ele, cliente LOGADO vira "visitante"
+				// na API e o crachá acima não bate ("Sessão expirada").
+				'restNonce'      => wp_create_nonce( 'wp_rest' ),
 				'title'          => (string) BXW_Settings::get( 'assistant_title', 'Assistente BALLX' ),
 				'subtitle'       => (string) BXW_Settings::get( 'assistant_subtitle', 'Suporte oficial em tempo real' ),
 				'greeting'       => (string) BXW_Settings::get( 'assistant_greeting', '' ),
 				'placeholder'    => (string) BXW_Settings::get( 'assistant_placeholder', 'Escreva sua dúvida...' ),
-				'whatsappNumber' => BXW_Utils::normalize_phone( BXW_Settings::get( 'assistant_whatsapp_number', '' ) ),
+				'whatsappNumber' => self::handoff_number( $vendor_id ), // 7.0.3: loja da página ou número BALLX
 				'showBranding'   => '1' === BXW_Settings::get( 'assistant_show_branding', '1' ),
 				'brandingLabel'  => 'Powered by Sell Tech • WatBot',
 				'brandingUrl'    => 'https://watbot.selltechindproductions.in/',
@@ -204,6 +207,29 @@ class BXW_Assistant_Widget {
 			'product_id' => isset( $body['product_id'] ) ? (int) $body['product_id'] : 0,
 			'vendor_id'  => isset( $body['vendor_id'] ) ? (int) $body['vendor_id'] : 0,
 		];
+
+		// ===== INÍCIO BLOCO BALLX 7.0.3 — ORIGEM DA VISITA (ANÚNCIO) =====
+		// O navegador manda de onde a pessoa veio (utm_*, fbclid, gclid).
+		// came_from_ad = true → a IA conduz para fechar a venda ou criar a conta.
+		if ( isset( $body['origem'] ) && is_array( $body['origem'] ) ) {
+			$origem = [];
+			foreach ( [ 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'landing' ] as $k ) {
+				if ( isset( $body['origem'][ $k ] ) && is_string( $body['origem'][ $k ] ) && '' !== $body['origem'][ $k ] ) {
+					$origem[ $k ] = sanitize_text_field( substr( $body['origem'][ $k ], 0, 200 ) );
+				}
+			}
+			$from_click = ! empty( $body['origem']['fbclid'] ) || ! empty( $body['origem']['gclid'] );
+			if ( ! empty( $body['origem']['fbclid'] ) ) {
+				$origem['click_from'] = 'meta';
+			} elseif ( ! empty( $body['origem']['gclid'] ) ) {
+				$origem['click_from'] = 'google';
+			}
+			if ( ! empty( $origem ) ) {
+				$visitor['traffic_source'] = $origem;
+				$visitor['came_from_ad']   = $from_click || isset( $origem['utm_source'] );
+			}
+		}
+		// ===== FIM BLOCO BALLX 7.0.3 — ORIGEM DA VISITA =====
 		if ( is_user_logged_in() ) {
 			$user = wp_get_current_user();
 			if ( $user && 0 < $user->ID ) {
@@ -243,7 +269,7 @@ class BXW_Assistant_Widget {
 			'body'   => [
 				'reply'                => (string) ( $response['reply'] ?? '' ),
 				'handoff'              => ! empty( $response['handoff'] ),
-				'whatsapp_handoff_url' => ! empty( $response['whatsapp_handoff_url'] ) ? esc_url_raw( (string) $response['whatsapp_handoff_url'] ) : null,
+				'whatsapp_handoff_url' => self::handoff_url( $response, (int) $visitor['vendor_id'] ), // 7.0.3: loja ou BALLX
 				'handoff_store_name'   => ! empty( $response['handoff_store_name'] ) ? sanitize_text_field( (string) $response['handoff_store_name'] ) : null,
 				'handoff_store_url'    => ! empty( $response['handoff_store_url'] ) ? esc_url_raw( (string) $response['handoff_store_url'] ) : null,
 				'branding'             => $response['branding'] ?? null,
@@ -265,7 +291,7 @@ class BXW_Assistant_Widget {
 		$subtitle      = (string) BXW_Settings::get( 'assistant_subtitle', 'Suporte oficial em tempo real' );
 		$placeholder   = (string) BXW_Settings::get( 'assistant_placeholder', 'Escreva sua dúvida...' );
 		$show_branding = ( '1' === BXW_Settings::get( 'assistant_show_branding', '1' ) );
-		$wa_number     = BXW_Utils::normalize_phone( BXW_Settings::get( 'assistant_whatsapp_number', '' ) );
+		$wa_number     = self::handoff_number( self::page_vendor_id() ); // 7.0.3: loja da página ou número BALLX
 		$watbot_logo   = BXW_URL . 'assets/img/watbot-logo.png';
 		$selltech_logo = BXW_URL . 'assets/img/selltech-logo.png';
 		?>
@@ -331,4 +357,58 @@ class BXW_Assistant_Widget {
 		<?php
 	}
 	/* ===== FIM BLOCO 3 — RENDERIZAÇÃO DO WIDGET (END BLOCK 3) ===== */
+
+	/* =====================================================================
+	 * INÍCIO BLOCO 4 — WHATSAPP DINÂMICO (BALLX 7.0.3)
+	 * Página de produto/loja → WhatsApp da LOJA (telefone do Dokan).
+	 * Resto do site (ou loja sem telefone) → "WhatsApp de Suporte" (BALLX).
+	 * ===================================================================== */
+
+	/** Loja (vendedor) da página atual: produto → autor; página da loja → dono */
+	public static function page_vendor_id() {
+		$vendor_id = 0;
+		if ( function_exists( 'is_product' ) && is_product() ) {
+			$vendor_id = (int) get_post_field( 'post_author', (int) get_the_ID() );
+		} elseif ( function_exists( 'dokan_is_store_page' ) && dokan_is_store_page() ) {
+			$vendor_id = (int) get_query_var( 'author' );
+			if ( 0 >= $vendor_id ) {
+				$slug = (string) get_query_var( 'store' );
+				$user = '' !== $slug ? get_user_by( 'slug', $slug ) : false;
+				$vendor_id = $user ? (int) $user->ID : 0;
+			}
+		}
+		return $vendor_id;
+	}
+
+	/** Número para o "Continuar no WhatsApp": loja primeiro, BALLX como reserva */
+	public static function handoff_number( $vendor_id ) {
+		$vendor_id = (int) $vendor_id;
+		if ( 0 < $vendor_id && function_exists( 'dokan_get_store_info' ) ) {
+			$info  = dokan_get_store_info( $vendor_id );
+			$phone = is_array( $info ) ? BXW_Utils::normalize_phone( $info['phone'] ?? '' ) : '';
+			if ( 10 <= strlen( $phone ) && 11 >= strlen( $phone ) ) {
+				$phone = '55' . $phone; // número brasileiro sem o +55
+			}
+			if ( 12 <= strlen( $phone ) ) {
+				return $phone;
+			}
+		}
+		$ballx = BXW_Utils::normalize_phone( BXW_Settings::get( 'assistant_whatsapp_number', '' ) );
+		return 12 <= strlen( $ballx ) ? $ballx : '';
+	}
+
+	/** Link de "falar com alguém": usa o nosso número; se não houver, mantém o da Sell Tech */
+	private static function handoff_url( $response, $vendor_id ) {
+		// 7.0.4: o botão "Continuar no WhatsApp" só aparece quando a IA REALMENTE
+		// passa a conversa para um humano (handoff = true), e não em toda resposta.
+		if ( empty( $response['handoff'] ) || empty( $response['whatsapp_handoff_url'] ) ) {
+			return null;
+		}
+		$numero = self::handoff_number( $vendor_id );
+		if ( '' === $numero ) {
+			return esc_url_raw( (string) $response['whatsapp_handoff_url'] );
+		}
+		return esc_url_raw( 'https://wa.me/' . $numero . '?text=' . rawurlencode( 'Olá! Vim pelo Assistente BALLX.' ) );
+	}
+	/* ===== FIM BLOCO 4 — WHATSAPP DINÂMICO ===== */
 }

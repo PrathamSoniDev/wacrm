@@ -391,7 +391,9 @@ export async function POST(request: Request) {
     webchatRuntimes.push(
       createBallxPartnerToolsRuntime({
         cfg: catalogCfg,
+        loja: activeVendorId > 0 ? activeVendorId : null,
         defaultPartnerId: activeVendorId > 0 ? activeVendorId : null,
+        customerPhone: verifiedPhone || null,
         onToolCall: onWebchatToolCall,
       }),
     )

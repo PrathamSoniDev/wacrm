@@ -1851,15 +1851,6 @@
         load();
     }
 
-    var heroWaBadge = document.getElementById('bxw-hero-wa-badge');
-    if (heroWaBadge && heroWaBadge.classList.contains('bxw-badge-warn') && activeTab !== 'dashboard' && activeTab !== 'overview' && activeTab !== 'settings' && activeTab !== 'whatsapp') {
-        ajax('bxw_portal_wa_status', { force: '1' }).then(function (wa) {
-            if (wa && typeof wa.connected === 'boolean') {
-                updateHeroWaBadge(wa.connected);
-            }
-        }).catch(function () {});
-    }
-
     if (activeTab === 'dashboard' || activeTab === 'overview') renderDashboard();
     else if (activeTab === 'inbox') renderInbox();
     else if (activeTab === 'contacts' || activeTab === 'crm') renderContacts();

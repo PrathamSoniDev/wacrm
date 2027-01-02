@@ -36,6 +36,33 @@
             sessionId = 'sess_' + Date.now().toString(36);
         }
 
+
+        // ===== INÍCIO BLOCO BALLX 7.0.3 — ORIGEM DA VISITA (ANÚNCIO) =====
+        // Se a pessoa chegou por um link com utm_ (ou fbclid/gclid de anúncio),
+        // guarda na sessão do navegador (vale enquanto ela navega pelo site)
+        // e manda junto com cada mensagem, para a IA saber que veio de anúncio.
+        var ORIGEM_KEY = 'bxw_assistant_origem';
+        var origem = null;
+        try {
+            var qs = new URLSearchParams(window.location.search || '');
+            var achou = {};
+            ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) {
+                var v = qs.get(k);
+                if (v) achou[k] = String(v).slice(0, 100);
+            });
+            if (qs.get('fbclid')) achou.fbclid = '1';
+            if (qs.get('gclid')) achou.gclid = '1';
+            if (Object.keys(achou).length && !window.sessionStorage.getItem(ORIGEM_KEY)) {
+                achou.landing = String(window.location.pathname || '/').slice(0, 200);
+                window.sessionStorage.setItem(ORIGEM_KEY, JSON.stringify(achou));
+            }
+            var salvo = window.sessionStorage.getItem(ORIGEM_KEY);
+            origem = salvo ? JSON.parse(salvo) : null;
+        } catch (e) {
+            origem = null;
+        }
+        // ===== FIM BLOCO BALLX 7.0.3 — ORIGEM DA VISITA =====
+
         var history = [];
         var greetingShown = false;
         var busy = false;
@@ -48,6 +75,39 @@
             msgList.scrollTop = msgList.scrollHeight;
             return bubble;
         }
+
+
+        // ===== INÍCIO BLOCO BALLX 7.0.4 — LINKS CLICÁVEIS NA RESPOSTA =====
+        // Transforma os endereços (https://...) da resposta da IA em links azuis que abrem.
+        // Continua seguro: o texto entra como texto (nunca como HTML) e só https vira link.
+        function fillWithLinks(el, text) {
+            el.textContent = '';
+            var re = /https?:\/\/[^\s<>"']+/g;
+            var last = 0, m;
+            while ((m = re.exec(text)) !== null) {
+                var url = m[0];
+                var tail = '';
+                while (/[.,;:!?)\]]$/.test(url)) { tail = url.slice(-1) + tail; url = url.slice(0, -1); }
+                if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
+                if (/^https:\/\//.test(url)) {
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    a.textContent = url;
+                    a.style.color = '#1D4ED8';
+                    a.style.textDecoration = 'underline';
+                    a.style.wordBreak = 'break-all';
+                    el.appendChild(a);
+                } else {
+                    el.appendChild(document.createTextNode(url));
+                }
+                if (tail) el.appendChild(document.createTextNode(tail));
+                last = m.index + m[0].length;
+            }
+            if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
+        }
+        // ===== FIM BLOCO BALLX 7.0.4 — LINKS CLICÁVEIS =====
 
         function appendHandoffLink(url, storeName) {
             if (!url || !/^https:\/\/wa\.me\//.test(url)) return;
@@ -112,7 +172,8 @@
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-BXW-Nonce': cfg.nonce
+                    'X-BXW-Nonce': cfg.nonce,
+                    'X-WP-Nonce': cfg.restNonce || '' // 7.0.3: mantém o cliente LOGADO reconhecido
                 },
                 body: JSON.stringify(payload)
             }).then(function (res) {
@@ -138,11 +199,9 @@
             });
         }
 
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
+        function sendQuestion(text, eventOrigem) {
             if (busy) return;
-
-            var text = (input.value || '').trim();
+            text = (text || '').trim();
             if (!text) return;
 
             busy = true;
@@ -168,10 +227,15 @@
                 history: history.slice(-10),
                 page_url: cfg.pageUrl || window.location.href,
                 product_id: cfg.productId || 0,
-                vendor_id: cfg.vendorId || 0
+                vendor_id: cfg.vendorId || 0,
+                origem: origem // 7.0.3: veio de anúncio? (utm/fbclid/gclid)
             };
+            if (eventOrigem) {
+                payload.trigger_origem = String(eventOrigem).slice(0, 64);
+            }
 
             postViaRest(payload)
+                .then(function (r) { return (r && r.status === 403) ? postViaAjax(payload) : r; }) // 7.0.3: crachá recusado → tenta pelo admin-ajax
                 .catch(function () { return postViaAjax(payload); })
                 .then(function (res) {
                     if (!res || !res.ok || !res.data || !res.data.reply) {
@@ -182,7 +246,7 @@
                         thinking.textContent = errText;
                         return;
                     }
-                    thinking.textContent = String(res.data.reply);
+                    fillWithLinks(thinking, String(res.data.reply)); // 7.0.4: links clicáveis
                     history.push({ role: 'user', content: text });
                     history.push({ role: 'assistant', content: String(res.data.reply) });
                     if (history.length > 16) history = history.slice(-16);
@@ -203,6 +267,25 @@
                     sendBtn.disabled = false;
                     input.focus();
                 });
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            sendQuestion(input.value || '', '');
+        });
+
+        // ===== BLOCO SELL TECH 7.3.1 — EVENTO ballx:assistente =====
+        document.addEventListener('ballx:assistente', function (e) {
+            var detail = (e && e.detail && typeof e.detail === 'object') ? e.detail : {};
+            var pergunta = typeof detail.pergunta === 'string' ? detail.pergunta.trim() : '';
+            var evOrigem = typeof detail.origem === 'string' ? detail.origem.trim() : '';
+            if (typeof e.preventDefault === 'function') {
+                e.preventDefault();
+            }
+            setOpen(true);
+            if (pergunta && !busy) {
+                sendQuestion(pergunta, evOrigem);
+            }
         });
 
         return true;

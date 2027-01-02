@@ -3,7 +3,7 @@
  * Plugin Name:       BALLX WatBot Connect
  * Plugin URI:        https://watbot.selltechindproductions.in/
  * Description:       Integração oficial entre ballx.store e WatBot by Sell Tech IND. Productions. Painel completo de WhatsApp, atendimento, contatos, vendas, campanhas, automações e assistente virtual direto dentro do painel BALLX, com pagamento mensal via Mercado Pago.
- * Version:           7.0.2
+ * Version:           7.3.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Sell Tech IND. Productions × BALLX
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /* =====================================================================
  * INÍCIO BLOCO 1 — CONSTANTES (START BLOCK 1 — CONSTANTS)
  * ===================================================================== */
-define( 'BXW_VERSION', '7.0.2' ); // BALLX: 7.0.0 da Sell Tech + correções BALLX (botão Facebook 7.0.2, Whoops Dokan, trava do cartão, preços, vagas, saldo BALLX)
+define( 'BXW_VERSION', '7.3.1' ); // SELL TECH: 7.3.1 (listener ballx:assistente) · BALLX: 7.3.0 +1 classe (fotos dos planos e pacotes de IA, vindas do plugin) · 7.2.0 +1 classe (envio do repasse Sell Tech em USDT, hodômetro + contador a repassar, confirmação da Sell Tech) · 7.1.0 +1 classe (teste grátis de 7 dias, Business completo) · 7.0.0 da Sell Tech + correções BALLX (links clicáveis + WhatsApp só no handoff 7.0.4, chat logado + WhatsApp dinâmico + origem do anúncio 7.0.3, botão Facebook 7.0.2, Whoops Dokan, trava do cartão, preços, vagas, saldo BALLX)
 define( 'BXW_FILE', __FILE__ );
 define( 'BXW_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BXW_URL', plugin_dir_url( __FILE__ ) );
@@ -49,6 +49,9 @@ require_once BXW_PATH . 'includes/class-bxw-card-profile.php';
 require_once BXW_PATH . 'includes/class-bxw-autopay.php';
 require_once BXW_PATH . 'includes/class-bxw-subscription.php';
 require_once BXW_PATH . 'includes/class-bxw-billing-cron.php';
+require_once BXW_PATH . 'includes/class-bxw-trial.php'; // BALLX 7.1.0: teste grátis de 7 dias
+require_once BXW_PATH . 'includes/class-bxw-repasse-envio.php'; // BALLX 7.2.0: envio do repasse Sell Tech
+require_once BXW_PATH . 'includes/class-bxw-produto-fotos.php'; // BALLX 7.3.0: fotos dos planos e pacotes
 require_once BXW_PATH . 'includes/class-bxw-billing-email.php';
 require_once BXW_PATH . 'includes/class-bxw-whatsapp-sender.php';
 require_once BXW_PATH . 'includes/class-bxw-portal.php';
@@ -116,6 +119,9 @@ final class BALLX_WatBot_Connect {
 			'BXW_Autopay',
 			'BXW_Subscription',
 			'BXW_Billing_Cron',
+			'BXW_Trial', // BALLX 7.1.0
+			'BXW_Repasse_Envio', // BALLX 7.2.0
+			'BXW_Produto_Fotos', // BALLX 7.3.0
 			'BXW_Billing_Email',
 			'BXW_WhatsApp_Sender',
 			'BXW_Portal',

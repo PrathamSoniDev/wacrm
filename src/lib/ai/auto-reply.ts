@@ -218,7 +218,8 @@ export async function dispatchInboundToAiReply(
     const needContactPhone =
       partnerCfg.bot_api_enabled === true ||
       (partnerAcct?.partner_source === 'ballx' &&
-        partnerCfg.ballx_raffle_tools_enabled !== false)
+        (partnerCfg.ballx_raffle_tools_enabled !== false ||
+          partnerCfg.ballx_partner_tools_enabled !== false))
     if (needContactPhone) {
       const { data: contactRow } = await db
         .from('contacts')
@@ -292,7 +293,9 @@ export async function dispatchInboundToAiReply(
       toolRuntimes.push(
         createBallxPartnerToolsRuntime({
           cfg: catalogCfg,
+          loja: merchantVendorId > 0 ? merchantVendorId : null,
           defaultPartnerId: merchantVendorId > 0 ? merchantVendorId : null,
+          customerPhone: contactPhone || null,
           onToolCall: onToolCallAudit,
         }),
       )

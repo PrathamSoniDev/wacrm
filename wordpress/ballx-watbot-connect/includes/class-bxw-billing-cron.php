@@ -61,6 +61,12 @@ class BXW_Billing_Cron {
 			if ( ! $exp_ts || 0 >= $user_id ) {
 				continue;
 			}
+			// ===== INÍCIO BALLX 7.1.0 — QUEM ESTÁ EM TESTE GRÁTIS É CUIDADO PELO BXW_Trial =====
+			if ( class_exists( 'BXW_Trial' ) && BXW_Trial::em_teste( $user_id ) ) {
+				continue;
+			}
+			// ===== FIM BALLX 7.1.0 =====
+
 			$exp_date = gmdate( 'Y-m-d', $exp_ts );
 			$status   = (string) $row['subscription_status'];
 			$mode     = (string) ( $row['billing_mode'] ?? 'pix_link' );

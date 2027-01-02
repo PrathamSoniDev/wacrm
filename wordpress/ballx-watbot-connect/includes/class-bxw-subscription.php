@@ -924,10 +924,17 @@ class BXW_Subscription {
 		}
 		$expires_at = gmdate( 'Y-m-d H:i:s', $base_ts + ( max( 1, (int) $days ) * DAY_IN_SECONDS ) );
 
+		// ===== INÍCIO BALLX 7.1.0 — TESTE GRÁTIS (quem decide é o BXW_Trial) =====
+		// Ativação de teste: sem vaga de piloto, sem extrato de repasse, sem "pagamento confirmado".
+		$is_trial = class_exists( 'BXW_Trial' ) && BXW_Trial::ativando();
+		// ===== FIM BALLX 7.1.0 =====
+
 		// Pilot Business 5-slot lock for 1 year
 		$plan_slug          = $tier;
 		$pilot_locked_until = is_array( $existing ) ? ( $existing['pilot_locked_until'] ?? null ) : null;
-		if ( is_array( $existing ) && 'business_pilot' === (string) ( $existing['plan'] ?? '' ) && ! empty( $pilot_locked_until ) && strtotime( (string) $pilot_locked_until ) > $now_ts ) {
+		if ( $is_trial ) {
+			$plan_slug = 'business'; // BALLX 7.1.0: teste = Business completo, nunca ocupa vaga do piloto
+		} elseif ( is_array( $existing ) && 'business_pilot' === (string) ( $existing['plan'] ?? '' ) && ! empty( $pilot_locked_until ) && strtotime( (string) $pilot_locked_until ) > $now_ts ) {
 			$plan_slug = 'business_pilot';
 		} elseif ( 'business' === $tier && ( ! is_array( $existing ) || 0 === (int) ( $existing['last_order_id'] ?? 0 ) ) && self::is_pilot_business_available() ) {
 			// BALLX 6.0.1: antes exigia "plan" vazio, mas o registro nasce com plan = 'founders'
@@ -1027,6 +1034,13 @@ class BXW_Subscription {
 			wp_cache_delete( 'bxw_merchant_user_' . (int) $user->ID, 'bxw' );
 			wp_cache_delete( 'bxw_admin_overview', 'bxw' );
 		}
+
+		// ===== INÍCIO BALLX 7.1.0 — TESTE GRÁTIS NÃO LANÇA NO EXTRATO NEM AVISA "PAGAMENTO CONFIRMADO" =====
+		if ( $is_trial ) {
+			do_action( 'ballx_watbot_subscription_activated', (int) $user->ID, 0, $expires_at );
+			return;
+		}
+		// ===== FIM BALLX 7.1.0 =====
 
 		self::record_ledger_entry( $user->ID, $external_id, 'subscription', $order_id, $gross_brl, $is_staging, $share_pct );
 		do_action( 'ballx_watbot_subscription_activated', (int) $user->ID, (int) $order_id, $expires_at );
